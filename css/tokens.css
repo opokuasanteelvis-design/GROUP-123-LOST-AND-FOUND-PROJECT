@@ -1,0 +1,95 @@
+/* ==========================================================
+   QuadFind design tokens
+   Tuned to harmonize with the royal-indigo & violet-magenta
+   wireframe wave background.
+   ========================================================== */
+:root {
+  /* Brand & action colors (indigo-violet + orchid-magenta) */
+  --primary: #4338CA;
+  --on-primary: #FFFFFF;
+  --primary-container: #3730A3;
+  --primary-gradient: linear-gradient(135deg, #4338CA 0%, #6D28D9 55%, #8B5CF6 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #3730A3 0%, #5B21B6 55%, #7C3AED 100%);
+  --header-cta-gradient: linear-gradient(135deg, #7C3AED 0%, #C026D3 100%);
+  --header-cta-gradient-hover: linear-gradient(135deg, #6D28D9 0%, #A21CAF 100%);
+
+  /* Secondary & status tones */
+  --secondary: #58508D;
+  --secondary-container: #EAE6FF;
+  --on-secondary-container: #2E1065;
+  --accent: #A21CAF;
+  --accent-container: #F5E8FF;
+  --on-accent-container: #581C87;
+  --success-container: #DCFCE7;
+  --on-success-container: #14532D;
+  --error: #BE123C;
+  --error-container: #FFE4E6;
+  --on-error-container: #881337;
+
+  /* Cool lavender-tinted light surfaces inside glass cards */
+  --background: #1A125C;
+  --surface: #F6F6FC;
+  --surface-lowest: #FFFFFF;
+  --surface-low: #F2F2FA;
+  --surface-container: #EAEAF7;
+  --surface-high: #E0E0F2;
+  --on-surface: #17152E;
+  --on-surface-variant: #4B486B;
+  --outline: #79759C;
+  --outline-variant: #CCC9E8;
+  --inverse-surface: #1E1848;
+  --inverse-on-surface: #F3F1FF;
+
+  /* Canvas (dark indigo-violet wave background) */
+  --canvas-bg: #1A125C;
+  --on-canvas: #FFFFFF;
+  --on-canvas-muted: rgba(240, 237, 255, 0.86);
+  --on-canvas-accent: #DDD6FE;
+
+  /* Glass surfaces & tinted shadows */
+  --glass: rgba(255, 255, 255, 0.92);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --glass-border: rgba(255, 255, 255, 0.62);
+  --header-bg: rgba(18, 12, 62, 0.76);
+  --shadow-glass: 0 18px 36px -10px rgba(10, 6, 44, 0.38), 0 6px 14px -4px rgba(10, 6, 44, 0.22);
+  --shadow-primary: 0 8px 20px -4px rgba(79, 70, 229, 0.44);
+  --shadow-primary-hover: 0 12px 26px -4px rgba(109, 40, 217, 0.56);
+  --shadow-sm: 0 1px 3px rgba(23, 21, 46, 0.1);
+  --shadow-md: 0 6px 14px -3px rgba(23, 21, 46, 0.16);
+  --shadow-xl: 0 24px 36px -8px rgba(12, 8, 48, 0.42), 0 10px 16px -6px rgba(12, 8, 48, 0.24);
+
+  /* Shapes */
+  --r-sm: 4px;
+  --r: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-full: 9999px;
+
+  /* Spacing (4px / 8px grid) */
+  --g-xs: 4px;
+  --g-sm: 8px;
+  --g-md: 16px;
+  --g-lg: 24px;
+  --g-xl: 32px;
+  --section: 64px;
+  --page-margin: 32px;
+  --max-w: 1280px;
+
+  /* Fonts */
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+
+  /* Motion */
+  --t-state: 180ms;
+  --t-card: 260ms;
+  --t-enter: 360ms;
+  --t-exit: 200ms;
+  --t-drawer: 360ms;
+  --t-glide: 280ms;
+  --ease-state: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse items — QuadFind</title>
+  <meta name="description" content="Search recent campus turn-ins and lost item alerts by building, category, and status.">
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="browse">
+  <div class="page-shell">
+    <div id="site-header"></div>
+
+    <main id="browse" class="page-main">
+      <div class="container stack gap-lg">
+
+        <div class="page-head">
+          <div>
+            <h1 class="display-md">Campus lost &amp; found</h1>
+            <p class="body-lg muted" style="margin-top:4px">Search recent turn-ins or filter by building, category, and status.</p>
+          </div>
+          <div class="pill">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="count-label" class="label-sm muted" aria-live="polite">Showing 0 of 0 items</span>
+          </div>
+        </div>
+
+        <!-- Search and filter controls -->
+        <section class="glass controls" aria-label="Search and filter controls">
+          <div class="controls-top">
+            <label class="input-icon search">
+              <span class="sr-only">Search items by name, building, or ID</span>
+              <span class="material-symbols-outlined" aria-hidden="true">search</span>
+              <input id="search-input" class="input" type="search" placeholder="Search items, buildings, or ID...">
+            </label>
+            <label>
+              <span class="sr-only">Filter by campus building</span>
+              <select id="building-select" class="select"><option value="all">All campus buildings</option></select>
+            </label>
+            <label>
+              <span class="sr-only">Sort items</span>
+              <select id="sort-select" class="select">
+                <option value="newest">Sort: Most recent</option>
+                <option value="oldest">Sort: Oldest first</option>
+                <option value="az">Sort: Name (A–Z)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="controls-bottom">
+            <div role="tablist" aria-label="Filter by item status" class="tabs inline small" id="status-tabs">
+              <button type="button" role="tab" class="tab" data-status="all" aria-selected="true">All</button>
+              <button type="button" role="tab" class="tab" data-status="Found" aria-selected="false">Found</button>
+              <button type="button" role="tab" class="tab" data-status="Lost" aria-selected="false">Lost</button>
+              <button type="button" role="tab" class="tab" data-status="Returned" aria-selected="false">Returned</button>
+            </div>
+            <div class="chips" role="group" aria-label="Filter by category" id="cat-chips"></div>
+          </div>
+        </section>
+
+        <!-- Results -->
+        <section aria-label="Campus items">
+          <div id="items-grid" class="items-grid"></div>
+          <div id="empty-state" class="empty" hidden>
+            <span class="icon-wrap"><span class="material-symbols-outlined icon-28" aria-hidden="true">search_off</span></span>
+            <div>
+              <h2 class="headline-md">No matching campus items</h2>
+              <p class="body-md muted" style="margin-top:4px">Try clearing a filter or searching by building name.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="reset-filters">Clear all filters</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <!-- Claim drawer -->
+  <div id="claim-backdrop" class="drawer-backdrop">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="claim-title">
+      <div class="stack gap-md">
+        <div class="row between">
+          <span id="claim-code" class="mono-sm muted"></span>
+          <button type="button" class="btn-icon" id="claim-close" aria-label="Close dialog"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+        </div>
+        <div id="claim-media"></div>
+        <div>
+          <h2 id="claim-title" class="headline-md"></h2>
+          <p id="claim-meta" class="body-md muted" style="margin-top:4px"></p>
+          <p id="claim-details" class="body-md" style="margin-top:8px" hidden></p>
+        </div>
+
+        <form id="claim-form" class="stack gap-md" style="padding-top:16px;border-top:1px solid var(--outline-variant)" novalidate>
+          <label class="field">
+            <span class="label" id="claim-label">Ownership check</span>
+            <span class="body-md muted" id="claim-question"></span>
+            <input class="input" id="claim-answer" type="text" required placeholder="Describe a unique detail..." autocomplete="off">
+          </label>
+          <div class="form-error" id="claim-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="claim-submit">Verify &amp; claim item</button>
+        </form>
+
+        <div id="claim-feedback" class="feedback" role="status" hidden>
+          <span class="material-symbols-outlined fill" aria-hidden="true">check_circle</span><span></span>
+        </div>
+      </div>
+      <p class="drawer-foot" id="claim-foot">Pickup desk holds verified items for 14 days.</p>
+    </aside>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/browse.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My claims — QuadFind</title>
+  <meta name="description" content="Track your claims and the items you reported on QuadFind.">
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="my-claims">
+  <div class="page-shell">
+    <div id="site-header"></div>
+
+    <main class="page-main">
+      <div class="container">
+        <div class="page-head">
+          <div>
+            <h1 class="display-md">My claims</h1>
+            <p class="body-lg muted" style="margin-top:4px">Follow your claims and manage the items you reported.</p>
+          </div>
+        </div>
+
+        <div id="gate" class="glass gate" hidden>
+          <span class="icon-wrap" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:9999px;background:var(--surface-container);color:var(--primary)"><span class="material-symbols-outlined icon-28" aria-hidden="true">lock</span></span>
+          <div>
+            <h2 class="headline-md">Log in to see your claims</h2>
+            <p class="body-md muted" style="margin-top:4px">Your claims and reports are tied to your <span class="mono-sm text-primary">.edu</span> account.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="login">Log in with .edu</button>
+        </div>
+
+        <div id="content" hidden>
+          <h2 class="headline-md section-title">Claims and messages</h2>
+          <div id="claims-list" class="list"></div>
+
+          <h2 class="headline-md section-title">My reports</h2>
+          <div id="reports-list" class="list"></div>
+        </div>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/my-claims.js"></script>
+</body>
+</html>

@@ -1,0 +1,800 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuadFind — Campus Lost &amp; Found</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004C22',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#166534',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#49654D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CBEBCC',
+        'on-secondary-container': '#1B3621',
+        'accent': '#D97706',
+        'on-accent': '#2A2A2A',
+        'accent-container': '#FFEDE3',
+        'on-accent-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF3',
+        'on-background': '#181D18',
+        'surface': '#F7FAF3',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5ED',
+        'surface-container': '#EBEFE8',
+        'surface-container-high': '#E6E9E2',
+        'on-surface': '#181D18',
+        'on-surface-variant': '#404940',
+        'outline': '#707A6F',
+        'outline-variant': '#BFC9BD',
+        'inverse-surface': '#2D322D',
+        'inverse-on-surface': '#EEF2EB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '220ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'drawer-slide': '360ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'drawer-slide': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes riseIn {
+      from {
+        transform: translateY(14px);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1.5deg);
+      }
+      50% {
+        transform: translateY(-10px) rotate(1deg);
+      }
+    }
+
+    @keyframes floatSlowAlt {
+      0%, 100% {
+        transform: translateY(0px) rotate(1.5deg);
+      }
+      50% {
+        transform: translateY(9px) rotate(-1deg);
+      }
+    }
+
+    @keyframes marqueeScroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    .animate-enter-1 {
+      animation: riseIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .animate-enter-2 {
+      animation: riseIn 480ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+    }
+    .animate-float-a {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+    .animate-float-b {
+      animation: floatSlowAlt 6.2s ease-in-out infinite;
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 32s linear infinite;
+    }
+    .marquee-wrap:hover .animate-marquee {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-enter-1,
+      .animate-enter-2,
+      .animate-float-a,
+      .animate-float-b,
+      .animate-marquee {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-surface via-secondary-container/30 to-accent-container/25 text-on-surface font-body antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Site Navigation -->
+    <header class="sticky top-0 z-30 bg-surface/75 backdrop-blur-md border-b border-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">explore</span>
+          </span>
+          <span class="font-display text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">QuadFind</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#recent-finds" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-lg">Recent finds</a>
+          <a href="#how-it-works" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-lg">How it works</a>
+          <a href="#campus-desks" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-lg">Campus desks</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-secondary-sm -->
+          <button data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary" type="button" onclick="openAuthDrawer(&#39;login&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-surface-container-lowest/80 backdrop-blur-sm text-on-surface border border-outline-variant/70 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-lowest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span data-design-text-token="label-lg">Log in</span>
+          </button>
+
+          <!-- COMPONENT: button-primary-sm -->
+          <button data-component-id="button-primary-sm" data-component-type="button" data-component-variant="primary" type="button" onclick="openAuthDrawer(&#39;signup&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:bg-primary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span data-design-text-token="label-lg">Sign up</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Centered Editorial Hero with Floating Campus Item Badges + Inline Sign Up / Log In Card -->
+      <section class="relative overflow-hidden py-gutter-xl lg:py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin relative">
+
+          <!-- Floating Item Badge Left (Desktop) -->
+          <div class="hidden xl:flex items-center gap-gutter-sm p-gutter-sm pr-gutter-md rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 shadow-lg shadow-primary/5 absolute left-6 top-16 animate-float-a">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEj5ZP_wJrNE6LxoJXDW2Au0lprymcS1zkfiKtC-BrMlD0ExcFcfW1MmVK6d5BMQ1RpYcyCqvaikimg-ciiAS1mVvkdswDNMgBUDi9fKGfFoOjlpHlVEpqwMAhOGyJQW-VBLkWRe_UgWberTeAd-GliSvq1R5KczhxtPbYyUdfe7BVKzvLirXDYJXvyoIbFQEGrd7lVZUmNWRw6zu7KFfaJXA1URLv_uOYZpBX8ZdxEcQJc5s" alt="AirPods Pro found in Science Library" class="w-12 h-12 rounded object-cover">
+            <div>
+              <p class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">AirPods Pro Case</p>
+              <p class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">Science Library · 14m</p>
+            </div>
+          </div>
+
+          <!-- Floating Item Badge Right (Desktop) -->
+          <div class="hidden xl:flex items-center gap-gutter-sm p-gutter-sm pr-gutter-md rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 shadow-lg shadow-primary/5 absolute right-6 top-28 animate-float-b">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFx2gDFxwKo9hCm6ts61UTUVNh3P5ubzE8HsAZ4cGnkNIbxarO0mx-m6oMUoCB00jRtqtqbiLkRMp6FgpaVcm9ApEl6C2_F5t7HTWU848auA_meEvdGKxMuCHMi5UW1HVwiXcX6Ta6JocMISAFTPNV_uU-oNbWIB3NHmaVfwDb8x8dhssqydgv5JDUsgMiWcRaCzXZyXAc9B2JslenfI8yOJNRgegcFjfBruKVvXTS6Ora1wmfaFIj7A" alt="Green Hydro Flask found at North Gym" class="w-12 h-12 rounded object-cover">
+            <div>
+              <p class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Hydro Flask 32oz</p>
+              <p class="font-mono text-mono-sm text-on-accent-container" data-design-text-token="mono-sm">North Gym · 42m</p>
+            </div>
+          </div>
+
+          <!-- Centered Headline & Copy -->
+          <div class="max-w-2xl mx-auto text-center flex flex-col items-center gap-gutter-md animate-enter-1">
+            <div class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-surface-container-lowest/70 backdrop-blur-md border border-outline-variant/60 shadow-sm">
+              <!-- COMPONENT: badge-dot -->
+              <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Live campus feed active" class="inline-block w-2.5 h-2.5 rounded-full bg-primary"></span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">48 items returned across campus this week</span>
+            </div>
+
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+              Lost on campus? Find it before your next class.
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Sign in with your <span class="font-mono text-mono-sm text-primary">.edu</span> email to browse live campus turn-ins, post a lost item alert, or verify ownership at the nearest student desk.
+            </p>
+          </div>
+
+          <!-- Inline Interactive Sign Up / Log In Card -->
+          <div id="auth" class="max-w-md mx-auto mt-gutter-xl animate-enter-2">
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-lg shadow-lg shadow-primary/5">
+              <!-- COMPONENT: tabs-horizontal -->
+              <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+                <div role="tablist" aria-label="Student authentication" class="grid grid-cols-2 p-1 rounded bg-surface-container border border-outline-variant gap-1">
+                  <button role="tab" id="hero-tab-signup" aria-selected="true" aria-controls="hero-panel-signup" tabindex="0" onclick="switchHeroAuth(&#39;signup&#39;)" class="py-2 px-4 rounded bg-surface-container-lowest text-primary font-label text-label-lg shadow-sm transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Sign up</span>
+                  </button>
+                  <button role="tab" id="hero-tab-login" aria-selected="false" aria-controls="hero-panel-login" tabindex="-1" onclick="switchHeroAuth(&#39;login&#39;)" class="py-2 px-4 rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Log in</span>
+                  </button>
+                </div>
+
+                <!-- Sign Up Panel -->
+                <form id="hero-panel-signup" role="tabpanel" aria-labelledby="hero-tab-signup" onsubmit="handleAuthSubmit(event, &#39;signup&#39;, &#39;hero-auth-feedback&#39;)" class="pt-gutter-lg flex flex-col gap-gutter-md">
+                  <!-- COMPONENT: input-field-text -->
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Full name</span>
+                    <input type="text" required placeholder="Maya Lin" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+                  </label>
+
+                  <!-- COMPONENT: input-field-icon -->
+                  <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">University email</span>
+                    <div class="relative flex items-center">
+                      <span class="material-symbols-outlined text-title-lg text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">school</span>
+                      <input type="email" required placeholder="mlin@campus.edu" inputmode="email" class="w-full rounded border border-outline-variant bg-surface-container-lowest pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+                    </div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Requires an active .edu address</span>
+                  </label>
+
+                  <!-- COMPONENT: input-field-password -->
+                  <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs w-full">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</span>
+                    <input type="password" required placeholder="At least 8 characters" autocomplete="new-password" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+                  </label>
+
+                  <!-- COMPONENT: button-primary -->
+                  <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:bg-primary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <span data-design-text-token="label-lg">Create student account</span>
+                  </button>
+                </form>
+
+                <!-- Log In Panel -->
+                <form id="hero-panel-login" role="tabpanel" aria-labelledby="hero-tab-login" hidden onsubmit="handleAuthSubmit(event, &#39;login&#39;, &#39;hero-auth-feedback&#39;)" class="pt-gutter-lg flex flex-col gap-gutter-md">
+                  <!-- COMPONENT: input-field-email-login -->
+                  <label data-component-id="input-field-email-login" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">University email</span>
+                    <div class="relative flex items-center">
+                      <span class="material-symbols-outlined text-title-lg text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">school</span>
+                      <input type="email" required placeholder="mlin@campus.edu" inputmode="email" class="w-full rounded border border-outline-variant bg-surface-container-lowest pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+                    </div>
+                  </label>
+
+                  <!-- COMPONENT: input-field-password-login -->
+                  <label data-component-id="input-field-password-login" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs w-full">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</span>
+                      <button type="button" onclick="openAuthDrawer(&#39;login&#39;)" class="font-label text-label-sm text-primary hover:underline">Forgot password?</button>
+                    </div>
+                    <input type="password" required placeholder="Enter your password" autocomplete="current-password" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+                  </label>
+
+                  <!-- COMPONENT: button-primary -->
+                  <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:bg-primary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <span data-design-text-token="label-lg">Log in with .edu</span>
+                  </button>
+                </form>
+
+                <!-- Feedback Toast inside Hero Card -->
+                <div id="hero-auth-feedback" hidden class="mt-gutter-md p-3 rounded bg-secondary-container text-on-secondary-container flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Verified! Opening your campus feed...</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Marquee of Recently Returned & Found Campus Items -->
+      <section id="recent-finds" class="py-gutter-xl border-y border-outline-variant bg-surface-container-low overflow-hidden">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin mb-gutter-lg flex flex-wrap items-end justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Recently turned in on campus</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Hover any item to pause. Sign in to view exact desk pickup hours or file a claim.</p>
+          </div>
+          <button type="button" onclick="openAuthDrawer(&#39;signup&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+            <span data-design-text-token="label-lg">Browse all 34 active items</span>
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+
+        <div class="marquee-wrap w-full overflow-hidden">
+          <div class="animate-marquee gap-gutter-md px-gutter-md">
+            <!-- Card 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-80 shrink-0 rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEj5ZP_wJrNE6LxoJXDW2Au0lprymcS1zkfiKtC-BrMlD0ExcFcfW1MmVK6d5BMQ1RpYcyCqvaikimg-ciiAS1mVvkdswDNMgBUDi9fKGfFoOjlpHlVEpqwMAhOGyJQW-VBLkWRe_UgWberTeAd-GliSvq1R5KczhxtPbYyUdfe7BVKzvLirXDYJXvyoIbFQEGrd7lVZUmNWRw6zu7KFfaJXA1URLv_uOYZpBX8ZdxEcQJc5s" alt="AirPods Pro charging case on library desk" class="w-full h-40 object-cover rounded">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                  <!-- COMPONENT: badge-status-found -->
+                  <span data-component-id="badge-status-found" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+                    <span data-design-text-token="label-sm">Found</span>
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">#QF-4082 · 14m ago</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">AirPods Pro (2nd Gen)</h3>
+                <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">3rd floor quiet study table, Science Library.</p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Science Library</span>
+                <button type="button" onclick="openAuthDrawer(&#39;login&#39;)" class="font-label text-label-lg text-primary hover:underline">
+                  <span data-design-text-token="label-lg">Claim item</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-80 shrink-0 rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFx2gDFxwKo9hCm6ts61UTUVNh3P5ubzE8HsAZ4cGnkNIbxarO0mx-m6oMUoCB00jRtqtqbiLkRMp6FgpaVcm9ApEl6C2_F5t7HTWU848auA_meEvdGKxMuCHMi5UW1HVwiXcX6Ta6JocMISAFTPNV_uU-oNbWIB3NHmaVfwDb8x8dhssqydgv5JDUsgMiWcRaCzXZyXAc9B2JslenfI8yOJNRgegcFjfBruKVvXTS6Ora1wmfaFIj7A" alt="Matte green Hydro Flask on bench" class="w-full h-40 object-cover rounded">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                  <span data-component-id="badge-status-found" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+                    <span data-design-text-token="label-sm">Found</span>
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">#QF-4079 · 42m ago</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Matte Green Hydro Flask</h3>
+                <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Left by court 2 bleachers at North Gym.</p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">North Gym Desk</span>
+                <button type="button" onclick="openAuthDrawer(&#39;login&#39;)" class="font-label text-label-lg text-primary hover:underline">
+                  <span data-design-text-token="label-lg">Claim item</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-80 shrink-0 rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrACH12iPCoVpUfTwWU_-7pfA-5GYNSmAj7jaswmx19Qch4JFkVKwPrPxnTS9G9Vse5w0KLPVnG1FrwEsrnPSXwOv2cO272FjU7xESGpItQP97S8tEKxp2ka707Plw7lVHE0et0Y7UfisJ-OG727DN3TzkP3ki0PAn1UkNej11Bj0eoLULq8LVL_S84yMQkR7ErlfLxmtTcnKCNAE134RM_MVnTDEBkjEMO5n8pk1N91UwUmT8UF" alt="Olive canvas backpack on campus bench" class="w-full h-40 object-cover rounded">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                  <!-- COMPONENT: badge-status-returned -->
+                  <span data-component-id="badge-status-returned" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+                    <span data-design-text-token="label-sm">Returned</span>
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">#QF-4074 · 2h ago</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Olive Canvas Backpack</h3>
+                <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Picked up by owner at Student Union Desk.</p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Student Union</span>
+                <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Verified</span>
+              </footer>
+            </article>
+
+            <!-- Card 4 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-80 shrink-0 rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md">
+              <div class="w-full h-40 rounded bg-surface-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-display-md text-primary" aria-hidden="true">badge</span>
+              </div>
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                  <span data-component-id="badge-status-found" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+                    <span data-design-text-token="label-sm">Found</span>
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">#QF-4071 · 3h ago</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Student ID #2049</h3>
+                <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Found outside Engineering Hall Room 104.</p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Engineering Desk</span>
+                <button type="button" onclick="openAuthDrawer(&#39;login&#39;)" class="font-label text-label-lg text-primary hover:underline">
+                  <span data-design-text-token="label-lg">Claim item</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Duplicate Set for Seamless Marquee Loop -->
+            <article aria-hidden="true" class="w-80 shrink-0 rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEj5ZP_wJrNE6LxoJXDW2Au0lprymcS1zkfiKtC-BrMlD0ExcFcfW1MmVK6d5BMQ1RpYcyCqvaikimg-ciiAS1mVvkdswDNMgBUDi9fKGfFoOjlpHlVEpqwMAhOGyJQW-VBLkWRe_UgWberTeAd-GliSvq1R5KczhxtPbYyUdfe7BVKzvLirXDYJXvyoIbFQEGrd7lVZUmNWRw6zu7KFfaJXA1URLv_uOYZpBX8ZdxEcQJc5s" alt class="w-full h-40 object-cover rounded">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">Found</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">#QF-4082 · 14m ago</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface">AirPods Pro (2nd Gen)</h3>
+                <p class="font-body text-body-md text-on-surface-variant mt-1">3rd floor quiet study table, Science Library.</p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant">Science Library</span>
+                <button type="button" tabindex="-1" onclick="openAuthDrawer(&#39;login&#39;)" class="font-label text-label-lg text-primary hover:underline">Claim item</button>
+              </footer>
+            </article>
+
+            <article aria-hidden="true" class="w-80 shrink-0 rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFx2gDFxwKo9hCm6ts61UTUVNh3P5ubzE8HsAZ4cGnkNIbxarO0mx-m6oMUoCB00jRtqtqbiLkRMp6FgpaVcm9ApEl6C2_F5t7HTWU848auA_meEvdGKxMuCHMi5UW1HVwiXcX6Ta6JocMISAFTPNV_uU-oNbWIB3NHmaVfwDb8x8dhssqydgv5JDUsgMiWcRaCzXZyXAc9B2JslenfI8yOJNRgegcFjfBruKVvXTS6Ora1wmfaFIj7A" alt class="w-full h-40 object-cover rounded">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">Found</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">#QF-4079 · 42m ago</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface">Matte Green Hydro Flask</h3>
+                <p class="font-body text-body-md text-on-surface-variant mt-1">Left by court 2 bleachers at North Gym.</p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant">North Gym Desk</span>
+                <button type="button" tabindex="-1" onclick="openAuthDrawer(&#39;login&#39;)" class="font-label text-label-lg text-primary hover:underline">Claim item</button>
+              </footer>
+            </article>
+
+            <article aria-hidden="true" class="w-80 shrink-0 rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-md transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrACH12iPCoVpUfTwWU_-7pfA-5GYNSmAj7jaswmx19Qch4JFkVKwPrPxnTS9G9Vse5w0KLPVnG1FrwEsrnPSXwOv2cO272FjU7xESGpItQP97S8tEKxp2ka707Plw7lVHE0et0Y7UfisJ-OG727DN3TzkP3ki0PAn1UkNej11Bj0eoLULq8LVL_S84yMQkR7ErlfLxmtTcnKCNAE134RM_MVnTDEBkjEMO5n8pk1N91UwUmT8UF" alt class="w-full h-40 object-cover rounded">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Returned</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">#QF-4074 · 2h ago</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface">Olive Canvas Backpack</h3>
+                <p class="font-body text-body-md text-on-surface-variant mt-1">Picked up by owner at Student Union Desk.</p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant">Student Union</span>
+                <span class="font-label text-label-sm text-primary">Verified</span>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Verification Timeline -->
+      <section id="how-it-works" class="py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <h2 class="font-display text-display-md-mobile md:text-display-md text-on-surface text-balance" data-design-text-token="display-md">
+              Verified student handoffs, zero guesswork.
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              Every claim is protected by <span class="font-mono text-mono-sm text-primary">.edu</span> authentication and a quick ownership check before pickup.
+            </p>
+
+            <div class="flex flex-col gap-gutter-sm mt-gutter-sm" role="tablist" aria-label="Verification steps">
+              <button type="button" role="tab" id="step-btn-1" aria-selected="true" onclick="selectTimelineStep(1)" class="text-left p-gutter-md rounded-md border border-primary bg-surface-container-lowest transition-colors duration-state-change">
+                <span class="font-label text-label-lg text-primary block" data-design-text-token="label-lg">1. Spot or post in 30 seconds</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Tag the campus building and snap a quick photo.</span>
+              </button>
+
+              <button type="button" role="tab" id="step-btn-2" aria-selected="false" onclick="selectTimelineStep(2)" class="text-left p-gutter-md rounded-md border border-outline-variant bg-surface-container-low hover:bg-surface-container-lowest transition-colors duration-state-change">
+                <span class="font-label text-label-lg text-on-surface block" data-design-text-token="label-lg">2. Answer one ownership detail</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Confirm a sticker, case color, or lock-screen photo.</span>
+              </button>
+
+              <button type="button" role="tab" id="step-btn-3" aria-selected="false" onclick="selectTimelineStep(3)" class="text-left p-gutter-md rounded-md border border-outline-variant bg-surface-container-low hover:bg-surface-container-lowest transition-colors duration-state-change">
+                <span class="font-label text-label-lg text-on-surface block" data-design-text-token="label-lg">3. Pick up with your student ID</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Collect from the building desk or meet at Student Union.</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <article class="rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-xl shadow-sm transition-opacity duration-surface-enter" id="timeline-preview-card">
+              <div class="flex items-center justify-between mb-gutter-lg">
+                <span id="step-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Step 1 of 3</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" id="step-code">#QF-FLOW-01</span>
+              </div>
+              <h3 id="step-title" class="font-headline text-headline-lg text-on-surface mb-gutter-sm" data-design-text-token="headline-lg">Tag the building, keep it simple</h3>
+              <p id="step-desc" class="font-body text-body-lg text-on-surface-variant mb-gutter-lg text-pretty" data-design-text-token="body-lg">
+                Students who find an item drop it at the nearest desk or snap a photo. QuadFind automatically notifies anyone who posted a matching lost alert in that building.
+              </p>
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-headline-md text-primary shrink-0" id="step-icon" aria-hidden="true">location_on</span>
+                  <div>
+                    <p class="font-label text-label-lg text-on-surface" id="step-highlight-title" data-design-text-token="label-lg">Science Library · 3rd Floor</p>
+                    <p class="font-body text-body-md text-on-surface-variant" id="step-highlight-sub" data-design-text-token="body-md">Instant alert sent to 3 matching students</p>
+                  </div>
+                </div>
+                <button type="button" onclick="openAuthDrawer(&#39;signup&#39;)" class="shrink-0 inline-flex items-center justify-center px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Get started</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Campus Desks Strip -->
+      <section id="campus-desks" class="py-gutter-xl bg-surface-container-low border-t border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <article class="rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-lg h-full flex flex-col justify-between">
+            <div>
+              <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Student Union Desk</h3>
+              <p class="font-body text-body-md text-on-surface-variant mt-1 text-pretty" data-design-text-token="body-md">Central drop-off for IDs, keys, and wallets.</p>
+            </div>
+            <p class="font-mono text-mono-sm text-primary mt-gutter-md" data-design-text-token="mono-sm">Mon–Sun · 7:00 AM – 11:00 PM</p>
+          </article>
+
+          <article class="rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-lg h-full flex flex-col justify-between">
+            <div>
+              <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Science Library Desk</h3>
+              <p class="font-body text-body-md text-on-surface-variant mt-1 text-pretty" data-design-text-token="body-md">Chargers, earbuds, and study room gear.</p>
+            </div>
+            <p class="font-mono text-mono-sm text-primary mt-gutter-md" data-design-text-token="mono-sm">Mon–Fri · 8:00 AM – Midnight</p>
+          </article>
+
+          <article class="rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-lg h-full flex flex-col justify-between">
+            <div>
+              <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">North Gym Desk</h3>
+              <p class="font-body text-body-md text-on-surface-variant mt-1 text-pretty" data-design-text-token="body-md">Water bottles, gym bags, and locker keys.</p>
+            </div>
+            <p class="font-mono text-mono-sm text-primary mt-gutter-md" data-design-text-token="mono-sm">Daily · 6:00 AM – 10:00 PM</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-outline-variant py-gutter-lg">
+      <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-display text-title-lg text-on-surface" data-design-text-token="title-lg">QuadFind</span>
+          <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Campus Lost &amp; Found Network</span>
+        </div>
+        <div class="flex items-center gap-gutter-lg">
+          <button type="button" onclick="openAuthDrawer(&#39;signup&#39;)" class="font-label text-label-lg text-on-surface-variant hover:text-primary" data-design-text-token="label-lg">Student Sign Up</button>
+          <button type="button" onclick="openAuthDrawer(&#39;login&#39;)" class="font-label text-label-lg text-on-surface-variant hover:text-primary" data-design-text-token="label-lg">Student Log In</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Slide-over Auth Drawer (Triggered by Header CTAs or Item Claim Buttons) -->
+    <div id="auth-drawer-backdrop" class="fixed inset-0 z-50 bg-on-surface/40 hidden justify-end transition-opacity duration-drawer-slide">
+      <aside id="auth-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-heading" class="w-full max-w-md bg-surface-container-lowest h-full min-h-[1024px] border-l border-outline-variant p-gutter-xl flex flex-col justify-between shadow-xl translate-x-full transition-transform duration-drawer-slide ease-drawer-slide" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div>
+          <div class="flex items-center justify-between mb-gutter-lg">
+            <h2 id="drawer-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Student access</h2>
+            <!-- COMPONENT: button-icon -->
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="closeAuthDrawer()" aria-label="Close dialog" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div role="tablist" aria-label="Drawer authentication" class="grid grid-cols-2 p-1 rounded bg-surface-container border border-outline-variant gap-1 mb-gutter-lg">
+            <button role="tab" id="drawer-tab-signup" aria-selected="true" onclick="switchDrawerAuth(&#39;signup&#39;)" class="py-2 px-4 rounded bg-surface-container-lowest text-primary font-label text-label-lg shadow-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Sign up</span>
+            </button>
+            <button role="tab" id="drawer-tab-login" aria-selected="false" onclick="switchDrawerAuth(&#39;login&#39;)" class="py-2 px-4 rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Log in</span>
+            </button>
+          </div>
+
+          <form id="drawer-panel-signup" onsubmit="handleAuthSubmit(event, &#39;signup&#39;, &#39;drawer-auth-feedback&#39;)" class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-on-surface">Full name</span>
+              <input type="text" required placeholder="Maya Lin" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-on-surface">University email</span>
+              <input type="email" required placeholder="mlin@campus.edu" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-on-surface">Password</span>
+              <input type="password" required placeholder="At least 8 characters" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            </label>
+            <button type="submit" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Create student account</span>
+            </button>
+          </form>
+
+          <form id="drawer-panel-login" hidden onsubmit="handleAuthSubmit(event, &#39;login&#39;, &#39;drawer-auth-feedback&#39;)" class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-on-surface">University email</span>
+              <input type="email" required placeholder="mlin@campus.edu" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-on-surface">Password</span>
+              <input type="password" required placeholder="Enter your password" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            </label>
+            <button type="submit" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Log in with .edu</span>
+            </button>
+          </form>
+
+          <div id="drawer-auth-feedback" hidden class="mt-gutter-md p-3 rounded bg-secondary-container text-on-secondary-container flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-sm">Verified! Opening your campus feed...</span>
+          </div>
+        </div>
+
+        <p class="font-body text-body-md text-on-surface-variant border-t border-outline-variant pt-gutter-md" data-design-text-token="body-md">
+          Only verified campus <span class="font-mono text-mono-sm text-primary">.edu</span> accounts can view exact desk locations and submit item claims.
+        </p>
+      </aside>
+    </div>
+
+  </div>
+
+  <script>
+    function switchHeroAuth(mode) {
+      const signupTab = document.getElementById('hero-tab-signup');
+      const loginTab = document.getElementById('hero-tab-login');
+      const signupPanel = document.getElementById('hero-panel-signup');
+      const loginPanel = document.getElementById('hero-panel-login');
+
+      if (mode === 'signup') {
+        signupTab.setAttribute('aria-selected', 'true');
+        signupTab.className = 'py-2 px-4 rounded bg-surface-container-lowest text-primary font-label text-label-lg shadow-sm transition-colors duration-state-change';
+        loginTab.setAttribute('aria-selected', 'false');
+        loginTab.className = 'py-2 px-4 rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change';
+        signupPanel.hidden = false;
+        loginPanel.hidden = true;
+      } else {
+        loginTab.setAttribute('aria-selected', 'true');
+        loginTab.className = 'py-2 px-4 rounded bg-surface-container-lowest text-primary font-label text-label-lg shadow-sm transition-colors duration-state-change';
+        signupTab.setAttribute('aria-selected', 'false');
+        signupTab.className = 'py-2 px-4 rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change';
+        loginPanel.hidden = false;
+        signupPanel.hidden = true;
+      }
+    }
+
+    function switchDrawerAuth(mode) {
+      const signupTab = document.getElementById('drawer-tab-signup');
+      const loginTab = document.getElementById('drawer-tab-login');
+      const signupPanel = document.getElementById('drawer-panel-signup');
+      const loginPanel = document.getElementById('drawer-panel-login');
+
+      if (mode === 'signup') {
+        signupTab.setAttribute('aria-selected', 'true');
+        signupTab.className = 'py-2 px-4 rounded bg-surface-container-lowest text-primary font-label text-label-lg shadow-sm transition-colors duration-state-change';
+        loginTab.setAttribute('aria-selected', 'false');
+        loginTab.className = 'py-2 px-4 rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change';
+        signupPanel.hidden = false;
+        loginPanel.hidden = true;
+      } else {
+        loginTab.setAttribute('aria-selected', 'true');
+        loginTab.className = 'py-2 px-4 rounded bg-surface-container-lowest text-primary font-label text-label-lg shadow-sm transition-colors duration-state-change';
+        signupTab.setAttribute('aria-selected', 'false');
+        signupTab.className = 'py-2 px-4 rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change';
+        loginPanel.hidden = false;
+        signupPanel.hidden = true;
+      }
+    }
+
+    function openAuthDrawer(mode) {
+      const backdrop = document.getElementById('auth-drawer-backdrop');
+      const panel = document.getElementById('auth-drawer-panel');
+      switchDrawerAuth(mode || 'signup');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      requestAnimationFrame(() => {
+        panel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeAuthDrawer() {
+      const backdrop = document.getElementById('auth-drawer-backdrop');
+      const panel = document.getElementById('auth-drawer-panel');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }, 320);
+    }
+
+    function handleAuthSubmit(e, mode, feedbackId) {
+      e.preventDefault();
+      const feedback = document.getElementById(feedbackId);
+      feedback.hidden = false;
+    }
+
+    const timelineData = {
+      1: {
+        badge: 'Step 1 of 3',
+        code: '#QF-FLOW-01',
+        title: 'Tag the building, keep it simple',
+        desc: 'Students who find an item drop it at the nearest desk or snap a photo. QuadFind automatically notifies anyone who posted a matching lost alert in that building.',
+        icon: 'location_on',
+        highlightTitle: 'Science Library · 3rd Floor',
+        highlightSub: 'Instant alert sent to 3 matching students'
+      },
+      2: {
+        badge: 'Step 2 of 3',
+        code: '#QF-FLOW-02',
+        title: 'Verify ownership in one quick question',
+        desc: 'To prevent false claims, finders or desk staff set a private check—like describing the sticker on a laptop or the last 4 digits on a student ID.',
+        icon: 'verified_user',
+        highlightTitle: 'Private Detail Check',
+        highlightSub: 'Matched in under 2 minutes on average'
+      },
+      3: {
+        badge: 'Step 3 of 3',
+        code: '#QF-FLOW-03',
+        title: 'Pick up at the campus desk',
+        desc: 'Once verified, you receive a pickup pass with the exact building desk hours. Show your student ID and walk out with your gear.',
+        icon: 'qr_code_2',
+        highlightTitle: 'Student Union Front Desk',
+        highlightSub: 'Pickup pass #QF-4082 ready until 11:00 PM'
+      }
+    };
+
+    function selectTimelineStep(step) {
+      [1, 2, 3].forEach((n) => {
+        const btn = document.getElementById('step-btn-' + n);
+        if (n === step) {
+          btn.setAttribute('aria-selected', 'true');
+          btn.className = 'text-left p-gutter-md rounded-md border border-primary bg-surface-container-lowest transition-colors duration-state-change';
+        } else {
+          btn.setAttribute('aria-selected', 'false');
+          btn.className = 'text-left p-gutter-md rounded-md border border-outline-variant bg-surface-container-low hover:bg-surface-container-lowest transition-colors duration-state-change';
+        }
+      });
+
+      const d = timelineData[step];
+      const card = document.getElementById('timeline-preview-card');
+      card.style.opacity = '0.4';
+      setTimeout(() => {
+        document.getElementById('step-badge').textContent = d.badge;
+        document.getElementById('step-code').textContent = d.code;
+        document.getElementById('step-title').textContent = d.title;
+        document.getElementById('step-desc').textContent = d.desc;
+        document.getElementById('step-icon').textContent = d.icon;
+        document.getElementById('step-highlight-title').textContent = d.highlightTitle;
+        document.getElementById('step-highlight-sub').textContent = d.highlightSub;
+        card.style.opacity = '1';
+      }, 120);
+    }
+  </script>
+
+
+</body></html>

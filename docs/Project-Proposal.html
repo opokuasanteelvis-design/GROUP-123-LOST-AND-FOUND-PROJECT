@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Project Proposal – Lost and Found Web Application</title>
+<style>
+  @page { size: 8.5in 11in; margin: 1in; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.35; color: #222; }
+  h1 { font-size: 16pt; color: #1a3c6e; border-bottom: 1.5pt solid #1a3c6e; padding-bottom: 2pt; margin-top: 20pt; }
+  h2 { font-size: 12.5pt; color: #2b5797; margin-top: 12pt; }
+  table { border-collapse: collapse; width: 100%; margin-top: 4pt; margin-bottom: 8pt; }
+  th, td { border: 1px solid #000000; padding: 4pt 6pt; text-align: left; vertical-align: top; font-size: 10pt; }
+  th { background: none; color: #000000; font-weight: bold; }
+  td.k { background: none; font-weight: bold; width: 28%; }
+  .cover-title { font-size: 30pt; color: #1a3c6e; font-weight: bold; margin-top: 130pt; margin-bottom: 0; }
+  .cover-sub { font-size: 16pt; color: #555; margin-top: 4pt; }
+  .pb { page-break-before: always; }
+  .small { font-size: 9pt; color: #666; }
+  .ph { }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER PAGE ============ -->
+<p class="cover-title">Project Proposal</p>
+<p class="cover-sub">QuadFind: Campus Lost &amp; Found Web Application</p>
+<p>&nbsp;</p>
+<table>
+  <tr><td class="k">Prepared for</td><td><span class="ph">[Client / Organization Name]</span></td></tr>
+  <tr><td class="k">Prepared by</td><td><span class="ph">[Developer / Company Name]</span></td></tr>
+  <tr><td class="k">Contact</td><td><span class="ph">[Email] | [Phone]</span></td></tr>
+  <tr><td class="k">Proposal reference</td><td>LF-2026-001</td></tr>
+  <tr><td class="k">Date submitted</td><td>December 1, 2026</td></tr>
+  <tr><td class="k">Version</td><td>1.1 (Updated with the approved QuadFind design)</td></tr>
+  <tr><td class="k">Valid until</td><td>30 days from date submitted</td></tr>
+</table>
+<p class="small">Confidential. This document contains proposed plans and pricing intended only for the named recipient.</p>
+
+<!-- ============ DOCUMENT CONTROL + TOC ============ -->
+<h1 class="pb" style="margin-top:0">Document Control</h1>
+<table>
+  <tr><th>Version</th><th>Date</th><th>Author</th><th>Description</th></tr>
+  <tr><td>0.1</td><td>2026-12-01</td><td><span class="ph">[Author]</span></td><td>Initial draft</td></tr>
+  <tr><td>1.0</td><td>2026-12-01</td><td><span class="ph">[Author]</span></td><td>Submitted for client review</td></tr>
+  <tr><td>1.1</td><td>2026-12-01</td><td><span class="ph">[Author]</span></td><td>Updated for campus audience and the supplied QuadFind design</td></tr>
+</table>
+
+<p style="font-size:15pt;color:#1a3c6e;font-weight:bold;margin-top:10pt;margin-bottom:2pt">Table of Contents</p>
+<p>[[TOC]]</p>
+
+<!-- ============ 1 ============ -->
+<h1 class="pb">1. Executive Summary</h1>
+<p>Lost belongings are rarely recovered because owners and finders have no shared, searchable place to find each other. On a university campus, notices end up scattered across notice boards, group chats and social media, and there is no record of whether an item was returned.</p>
+<p>We propose to build <b>QuadFind</b>, a campus Lost &amp; Found web application for university students and staff. Students sign in with a campus <b>.edu</b> email, report lost or found items, search and filter the campus feed by building, category and status, and claim an item by answering an ownership check before picking it up at a campus desk. The interface follows the client-supplied <b>QuadFind design system</b>: a warm forest-green and amber palette, frosted-glass panels and purposeful motion.</p>
+<p>Version 1 will be built with standard web technologies (HTML, CSS and JavaScript) and delivered in approximately <b>10–12 working days</b>. It will be structured so that a server, database and real email verification can be added later without rebuilding the interface.</p>
+<p>This document sets out the background, objectives, scope, deliverables, approach, schedule, budget, risks, and acceptance terms for the project.</p>
+
+<!-- ============ 2 ============ -->
+<h1>2. Background and Problem Statement</h1>
+<h2>2.1 Background</h2>
+<p>University campuses lose a steady stream of personal items such as phones, earbuds, calculators, keys, student IDs, bags and water bottles. Items are handed in at different building desks (for example the Student Union, Science Library and North Gym), and owners rarely know which desk holds their item. Finders typically want to return items but do not know how.</p>
+<h2>2.2 Problem</h2>
+<ul>
+  <li>Information is fragmented across many informal channels and is difficult to search.</li>
+  <li>Finders do not know where to report an item. Owners do not know where to look.</li>
+  <li>There is no consistent way to verify ownership, so returns are risky or abandoned.</li>
+  <li>Old notices are never closed out, so listings become stale and untrustworthy.</li>
+</ul>
+<h2>2.3 Opportunity</h2>
+<p>A single, searchable, mobile-first platform with a simple claim process can increase the number of items returned, reduce the effort of managing found property, and provide a clear record of outcomes.</p>
+
+<!-- ============ 3 ============ -->
+<h1>3. Project Objectives</h1>
+<table>
+  <tr><th style="width:6%">#</th><th>Objective</th><th style="width:38%">Measure of success</th></tr>
+  <tr><td>O1</td><td>Provide one central place to report lost and found items</td><td>A listing can be submitted in under 2 minutes</td></tr>
+  <tr><td>O2</td><td>Make items quick to find</td><td>Keyword search and filters update results instantly</td></tr>
+  <tr><td>O3</td><td>Enable safe, verified return of items</td><td>.edu sign-in and an ownership-check question before any claim is accepted</td></tr>
+  <tr><td>O4</td><td>Work on any device</td><td>Fully usable from 360 px wide screens up to desktop</td></tr>
+  <tr><td>O5</td><td>Be ready to grow</td><td>Data layer separated from UI so a backend can replace it</td></tr>
+</table>
+
+<!-- ============ 4 ============ -->
+<h1>4. Proposed Solution</h1>
+<h2>4.1 Overview</h2>
+<p>A responsive multi-page website with the following user journeys:</p>
+<ul>
+  <li><b>New student:</b> lands on the home page, creates a student account with a .edu email (or logs in) from the inline card or the slide-over drawer.</li>
+  <li><b>Owner:</b> searches the campus feed, or reports a lost item with building, spot, date, details and an optional photo.</li>
+  <li><b>Finder:</b> reports a found item with the building and spot where it was found, or where it was handed in, and a photo.</li>
+  <li><b>Claimant:</b> opens an item, answers the ownership-check question in the claim drawer and receives pickup instructions for the campus desk.</li>
+  <li><b>Student:</b> follows the status of their own claims and reports on the My claims page.</li>
+</ul>
+<h2>4.2 Site Map</h2>
+<table>
+  <tr><th style="width:25%">Page</th><th>Purpose</th></tr>
+  <tr><td>Home (landing)</td><td>Hero with live-count badge and floating item badges, sign up / log in card, scrolling "recently turned in" marquee, three-step verification timeline, campus desks and opening hours, footer</td></tr>
+  <tr><td>Browse items</td><td>Search box, building filter, sort, status tabs (All / Found / Lost / Returned), category chips, animated item grid, empty state, claim drawer</td></tr>
+  <tr><td>Report an item</td><td>One form with a Lost item / Found item switch: name, category, building, spot, date and time, details, photo, alert preference, success confirmation</td></tr>
+  <tr><td>My claims</td><td>The signed-in student's claims and reports with their status</td></tr>
+  <tr><td>Auth drawer</td><td>Slide-over sign up / log in panel available from every page</td></tr>
+</table>
+<p>Item detail is shown in the claim drawer rather than on a separate page, as in the supplied design.</p>
+<h2>4.3 Technology</h2>
+<table>
+  <tr><td class="k">Front end</td><td>Semantic HTML5, hand-written CSS3 (Flexbox/Grid, CSS custom properties), vanilla JavaScript. No framework and no Tailwind dependency; the Tailwind-based design is translated into plain CSS.</td></tr>
+  <tr><td class="k">Design system</td><td>QuadFind: frosted-glass panels over the client-supplied royal-indigo and violet wireframe wave canvas (#1A125C), paired with Campus Forest green (#004C22 / #166534) actions and Warm Amber (#D97706) accents; Plus Jakarta Sans, Instrument Sans and Spline Sans Mono; Material Symbols icons; motion limited to transform, opacity and color with prefers-reduced-motion support</td></tr>
+  <tr><td class="k">Data (Version 1)</td><td>Browser localStorage behind a dedicated data-access module, including demo student accounts. Sign-up and log-in are simulated in the browser and are not secure authentication.</td></tr>
+  <tr><td class="k">Data (future)</td><td>Backend and database (for example Firebase, Supabase or Node/Express) replacing the data-access module</td></tr>
+  <tr><td class="k">Images</td><td>Client-side resize and compression before storage</td></tr>
+  <tr><td class="k">Hosting</td><td>Any static host (GitHub Pages, Netlify, Cloudflare Pages)</td></tr>
+  <tr><td class="k">Browsers</td><td>Current versions of Chrome, Edge, Firefox and Safari; iOS and Android browsers</td></tr>
+</table>
+
+<!-- ============ 5 ============ -->
+<h1>5. Scope of Work</h1>
+<h2>5.1 In Scope (Version 1)</h2>
+<ul>
+  <li>Implementation of the client-supplied QuadFind design (home, browse items, report item)</li>
+  <li>Additional pages in the same style: My claims</li>
+  <li>Simulated .edu sign-up and log-in with inline card and slide-over drawer</li>
+  <li>Combined lost / found report form with validation and photo upload</li>
+  <li>Search, building filter, status tabs, category chips and sorting of the campus feed</li>
+  <li>Claim drawer with ownership check, and claim status tracking</li>
+  <li>Home page marquee, verification timeline and campus desks section</li>
+  <li>Responsive and accessible layout (WCAG 2.1 AA target) with reduced-motion support</li>
+  <li>Cross-browser and device testing</li>
+  <li>Deployment to a static host and handover documentation</li>
+</ul>
+<h2>5.2 Out of Scope</h2>
+<ul>
+  <li>Server-side code, database and secure authentication (Version 1 simulates accounts in the browser)</li>
+  <li>Real .edu email verification, and email, SMS or push notifications</li>
+  <li>Map view and automatic lost/found matching</li>
+  <li>Native mobile applications</li>
+  <li>Content writing, logo and brand identity creation</li>
+  <li>Ongoing hosting, domain costs and post-launch support (see Section 12)</li>
+</ul>
+<p>Any request outside this scope will be handled through the change control process in Section 13.</p>
+
+<!-- ============ 6 ============ -->
+<h1>6. Requirements</h1>
+<h2>6.1 Functional Requirements</h2>
+<table>
+  <tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:12%">Priority</th></tr>
+  <tr><td>FR-01</td><td>Users can create a student account and log in with a .edu email address (simulated in Version 1)</td><td>Must</td></tr>
+  <tr><td>FR-02</td><td>Signed-in users can report a lost item (name, category, building, spot, date, time, details, optional photo)</td><td>Must</td></tr>
+  <tr><td>FR-03</td><td>Signed-in users can report a found item with the same fields</td><td>Must</td></tr>
+  <tr><td>FR-04</td><td>Users can browse the campus feed in an animated card grid</td><td>Must</td></tr>
+  <tr><td>FR-05</td><td>Users can search by name, building or item ID, and filter by building, status and category, and sort by recency or name</td><td>Must</td></tr>
+  <tr><td>FR-06</td><td>Users can open an item in a drawer to see its photo, building and time, and an ownership-check question</td><td>Must</td></tr>
+  <tr><td>FR-07</td><td>Forms validate input and display clear error messages</td><td>Must</td></tr>
+  <tr><td>FR-08</td><td>Users can submit a claim with an ownership-check answer, and see its status on the My claims page</td><td>Should</td></tr>
+  <tr><td>FR-09</td><td>Home page shows recently turned-in items, the verification steps and campus desk hours</td><td>Should</td></tr>
+  <tr><td>FR-10</td><td>Administrator or desk staff can approve claims and mark items Returned</td><td>Could</td></tr>
+  <tr><td>FR-11</td><td>Suggested matches between lost and found items</td><td>Could</td></tr>
+</table>
+<h2>6.2 Non-Functional Requirements</h2>
+<table>
+  <tr><th style="width:22%">Category</th><th>Requirement</th></tr>
+  <tr><td>Usability</td><td>Mobile-first, consistent navigation, clear calls to action</td></tr>
+  <tr><td>Performance</td><td>Pages load in under 2 seconds on a typical mobile connection; images compressed; animations limited to transform and opacity</td></tr>
+  <tr><td>Accessibility</td><td>Semantic markup, keyboard navigation, dialog focus handling, sufficient contrast, alt text, prefers-reduced-motion respected; WCAG 2.1 AA target</td></tr>
+  <tr><td>Security and privacy</td><td>Collect minimum personal data; contact details not public by default; all user input escaped before display. Version 1 accounts are a browser-only simulation, so no real passwords should be used.</td></tr>
+  <tr><td>Compatibility</td><td>Latest two versions of major browsers</td></tr>
+  <tr><td>Maintainability</td><td>Modular, commented code; separated data layer; README for handover</td></tr>
+</table>
+
+<!-- ============ 7 ============ -->
+<h1>7. Deliverables</h1>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:34%">Deliverable</th><th>Description</th></tr>
+  <tr><td>D1</td><td>Approved requirements</td><td>Confirmed scope, features and storage approach</td></tr>
+  <tr><td>D2</td><td>Project foundation</td><td>Folder structure, design tokens, shared layout and navigation</td></tr>
+  <tr><td>D3</td><td>Working application</td><td>All Version 1 pages and features in Section 5.1</td></tr>
+  <tr><td>D4</td><td>Test report</td><td>Summary of browser, device and accessibility testing and fixes</td></tr>
+  <tr><td>D5</td><td>Live deployment</td><td>Application published on a static host with a public URL</td></tr>
+  <tr><td>D6</td><td>Source code and documentation</td><td>Complete source, README, and short admin/user guide</td></tr>
+</table>
+
+<!-- ============ 8 ============ -->
+<h1>8. Methodology</h1>
+<p>The five-member team works in parallel: the designer prepares styles and components while the two developers split pages/forms and logic/data, and the tester prepares test cases from the start. The project follows a short iterative approach with a review at the end of each phase:</p>
+<ol>
+  <li><b>Discover:</b> confirm requirements, audience and content with the client.</li>
+  <li><b>Design:</b> review the client-supplied design and map it to reusable components.</li>
+  <li><b>Build:</b> develop in small increments, starting with the foundation and then the core features.</li>
+  <li><b>Test:</b> verify functionality, responsiveness, accessibility and performance.</li>
+  <li><b>Launch:</b> deploy, hand over, and collect feedback for the next phase.</li>
+</ol>
+<p>Version control (Git) will be used throughout. The client receives a demonstration at the end of each phase.</p>
+
+<!-- ============ 9 ============ -->
+<h1>9. Project Schedule</h1>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:25%">Phase</th><th>Key activities</th><th style="width:14%">Duration</th><th style="width:20%">Milestone</th></tr>
+  <tr><td>1</td><td>Requirements</td><td>Confirm audience, features, storage; sign off proposal</td><td>1 day</td><td>M1: Proposal approved</td></tr>
+  <tr><td>2</td><td>Design handoff</td><td>Review the supplied QuadFind design, define components, plan the extra screens</td><td>1 day</td><td>M2: Design accepted</td></tr>
+  <tr><td>3</td><td>Foundation</td><td>Project setup, tokens, layout, navigation</td><td>1 day</td><td>M3: Skeleton site</td></tr>
+  <tr><td>4</td><td>Core development</td><td>Forms, listings, search/filter, item details, data layer</td><td>3–4 days</td><td>M4: Features complete</td></tr>
+  <tr><td>5</td><td>Refinement</td><td>Responsive tuning, accessibility, validation, empty/error states</td><td>2 days</td><td>M5: Beta for review</td></tr>
+  <tr><td>6</td><td>Testing</td><td>Cross-browser/device testing, bug fixes</td><td>1–2 days</td><td>M6: Test sign-off</td></tr>
+  <tr><td>7</td><td>Launch</td><td>Deployment and handover</td><td>1 day</td><td>M7: Go-live</td></tr>
+</table>
+<p><b>Total estimated duration:</b> 10–12 working days from receipt of the approved design. Delays in client feedback or design delivery will move the schedule by the same amount.</p>
+
+<!-- ============ 10 ============ -->
+<h1>10. Team and Responsibilities</h1>
+<h2>10.1 Project team (five members)</h2>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:26%">Role</th><th style="width:20%">Name</th><th>Responsibilities</th></tr>
+  <tr><td>1</td><td>Project Manager / Team Lead</td><td>[Name]</td><td>Planning, scheduling, client communication, milestone tracking, risk and change control</td></tr>
+  <tr><td>2</td><td>UI/UX Designer</td><td>[Name]</td><td>Reviews the client design, builds the design tokens and component styles, checks visual accuracy and usability</td></tr>
+  <tr><td>3</td><td>Front-End Developer (Pages and Forms)</td><td>[Name]</td><td>Builds the HTML/CSS pages, report forms, validation and photo upload</td></tr>
+  <tr><td>4</td><td>Front-End Developer (Logic and Data)</td><td>[Name]</td><td>Builds the data-access module, listings, search, filters, item details and claim flow</td></tr>
+  <tr><td>5</td><td>QA Tester / Documentation Lead</td><td>[Name]</td><td>Test plan, cross-browser and accessibility testing, bug tracking, deployment checks, README and user guide</td></tr>
+</table>
+<h2>10.2 Client representatives</h2>
+<table>
+  <tr><th style="width:26%">Role</th><th style="width:20%">Name</th><th>Responsibilities</th></tr>
+  <tr><td>Project sponsor</td><td>[Name]</td><td>Approves scope, budget and final delivery</td></tr>
+  <tr><td>Client representative</td><td>[Name]</td><td>Provides design, content and timely feedback (within 2 working days)</td></tr>
+</table>
+<h2>10.3 Client responsibilities</h2>
+<ul>
+  <li>Deliver the final design and brand assets by the agreed date.</li>
+  <li>Supply text content, privacy policy and contact information.</li>
+  <li>Provide a domain name and hosting account if a custom address is required.</li>
+  <li>Review and approve deliverables within 2 working days.</li>
+</ul>
+
+<!-- ============ 11 ============ -->
+<h1>11. Budget and Cost Estimate</h1>
+<p>Costs are based on estimated effort per team member. Hourly rates are to be agreed.</p>
+<table>
+  <tr><th>Team member / role</th><th style="width:16%">Estimated hours</th><th style="width:20%">Rate (per hour)</th><th style="width:20%">Cost</th></tr>
+  <tr><td>Project Manager / Team Lead</td><td>16</td><td>[Rate]</td><td>[Amount]</td></tr>
+  <tr><td>UI/UX Designer</td><td>20</td><td>[Rate]</td><td>[Amount]</td></tr>
+  <tr><td>Front-End Developer (Pages and Forms)</td><td>32</td><td>[Rate]</td><td>[Amount]</td></tr>
+  <tr><td>Front-End Developer (Logic and Data)</td><td>32</td><td>[Rate]</td><td>[Amount]</td></tr>
+  <tr><td>QA Tester / Documentation Lead</td><td>24</td><td>[Rate]</td><td>[Amount]</td></tr>
+  <tr><th>Total</th><th>124 hours</th><th></th><th>[Total]</th></tr>
+</table>
+<h2>Payment schedule (proposed)</h2>
+<table>
+  <tr><th>Milestone</th><th style="width:20%">Share of total</th></tr>
+  <tr><td>On signing of this proposal</td><td>30%</td></tr>
+  <tr><td>On completion of M4 (features complete)</td><td>40%</td></tr>
+  <tr><td>On go-live and acceptance (M7)</td><td>30%</td></tr>
+</table>
+<p class="small">Excludes domain registration, paid hosting, stock imagery and third-party service fees, which are billed at cost if required.</p>
+
+<!-- ============ 12 ============ -->
+<h1>12. Maintenance and Support</h1>
+<p>A <b>30-day warranty period</b> after go-live covers fixing defects in delivered work at no extra charge. Ongoing maintenance, content updates, new features, and the backend phase can be provided under a separate agreement or retainer.</p>
+
+<!-- ============ 13 ============ -->
+<h1>13. Assumptions, Constraints and Change Control</h1>
+<h2>13.1 Assumptions</h2>
+<ul>
+  <li>The client supplied the QuadFind design system and three page designs (home, browse items, report item). The design had no screenshots, a components folder or item photos, so illustrated placeholders are used for items without a photo.</li>
+  <li>The target community is a university campus. Building names (Science Library, Student Union, North Gym, Engineering Hall, Dining Commons) and desk hours come from the design and will be replaced with the real campus data.</li>
+  <li>Version 1 stores data in the visitor's browser, so listings and accounts are not shared between users or devices. A backend is required for a shared, multi-user service.</li>
+  <li>Client feedback is provided within 2 working days.</li>
+</ul>
+<h2>13.2 Constraints</h2>
+<ul>
+  <li>Browser storage is limited (about 5 MB), so photo size and count will be restricted.</li>
+  <li>No server-side security or authentication in Version 1.</li>
+</ul>
+<h2>13.3 Change control</h2>
+<p>Changes to scope will be documented in a written change request that states the impact on cost and schedule. Work on the change begins only after written approval by both parties.</p>
+
+<!-- ============ 14 ============ -->
+<h1>14. Risk Assessment</h1>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:28%">Risk</th><th style="width:10%">Likelihood</th><th style="width:10%">Impact</th><th>Mitigation</th></tr>
+  <tr><td>R1</td><td>Browser-only storage means users cannot see each other's posts</td><td>High</td><td>High</td><td>Position Version 1 as a prototype; plan backend as Phase 2</td></tr>
+  <tr><td>R2</td><td>Design gaps (no Report Found, claims or admin screens; missing photos)</td><td>Medium</td><td>Medium</td><td>Extend the design system consistently; confirm new screens with the client</td></tr>
+  <tr><td>R3</td><td>Fraudulent claims or exposure of personal data; simulated .edu sign-in is not real verification</td><td>Medium</td><td>High</td><td>Ownership-check question; no public contact details; real verification and moderation in Phase 2</td></tr>
+  <tr><td>R4</td><td>Photo uploads exceed storage limits</td><td>Medium</td><td>Medium</td><td>Compress images; limit size and number</td></tr>
+  <tr><td>R5</td><td>Scope creep</td><td>Medium</td><td>Medium</td><td>Fixed Version 1 scope and formal change control</td></tr>
+  <tr><td>R6</td><td>Slow client feedback</td><td>Medium</td><td>Medium</td><td>Agreed 2-day review window; milestone demos</td></tr>
+</table>
+
+<!-- ============ 15 ============ -->
+<h1>15. Success Criteria and Acceptance</h1>
+<h2>15.1 Success criteria</h2>
+<ul>
+  <li>All "Must" and "Should" requirements in Section 6.1 are implemented and working.</li>
+  <li>The site works correctly on current Chrome, Edge, Firefox and Safari, and on phone, tablet and desktop screen sizes.</li>
+  <li>No critical or high-severity defects remain open.</li>
+  <li>Key pages meet WCAG 2.1 AA checks for contrast, keyboard use and labelling.</li>
+  <li>The application is deployed at a public URL and source code is handed over.</li>
+</ul>
+<h2>15.2 Acceptance process</h2>
+<p>On delivery of each milestone the client has 2 working days to review and either accept or provide a written list of defects. Defects within agreed scope are corrected and resubmitted. Absence of a response within the review window is treated as acceptance.</p>
+
+<!-- ============ 16 ============ -->
+<h1>16. Future Roadmap</h1>
+<table>
+  <tr><th style="width:18%">Phase</th><th>Possible features</th></tr>
+  <tr><td>Phase 2</td><td>Backend and database, real .edu email verification and secure accounts, shared listings, desk staff and admin dashboard</td></tr>
+  <tr><td>Phase 3</td><td>Email notifications for matching items, automatic match suggestions, pickup passes with QR codes</td></tr>
+  <tr><td>Phase 4</td><td>Map view and location picker, multi-language support, analytics and reporting</td></tr>
+</table>
+
+<!-- ============ 17 ============ -->
+<h1>17. Terms and Conditions</h1>
+<ol>
+  <li><b>Validity:</b> this proposal is valid for 30 days from the date of submission.</li>
+  <li><b>Ownership:</b> on full payment, ownership of the delivered source code and custom assets transfers to the client. Third-party libraries and fonts remain under their own licences.</li>
+  <li><b>Confidentiality:</b> both parties will keep confidential information private and use it only for this project.</li>
+  <li><b>Client materials:</b> the client confirms it has the right to use all supplied designs, text and images.</li>
+  <li><b>Termination:</b> either party may terminate with 7 days' written notice. The client pays for work completed up to the termination date.</li>
+  <li><b>Liability:</b> the developer's liability is limited to the fees paid for this project.</li>
+</ol>
+<p class="small">These terms are a general template and should be reviewed against local legal requirements before signing.</p>
+
+<!-- ============ 18 ============ -->
+<h1>18. Conclusion and Next Steps</h1>
+<p>This proposal outlines a practical, low-risk path to a working lost-and-found service that can grow over time. To proceed:</p>
+<ol>
+  <li>Review and confirm the open assumptions in Section 13.</li>
+  <li>Agree the rate and total in Section 11.</li>
+  <li>Sign the approval below.</li>
+  <li>Supply the visual design and brand assets.</li>
+</ol>
+
+<h1 class="pb">19. Approval and Authorization</h1>
+<p>By signing, the parties agree to the scope, schedule, budget and terms described in this document.</p>
+<table>
+  <tr><th style="width:18%">Party</th><th>Name and title</th><th>Signature</th><th style="width:16%">Date</th></tr>
+  <tr><td>Client</td><td style="height:40pt">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  <tr><td>Developer</td><td style="height:40pt">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+</table>
+
+<!-- ============ APPENDIX ============ -->
+<h1 class="pb">Appendix A: Glossary</h1>
+<table>
+  <tr><td class="k">Claim</td><td>A request from a person asserting ownership of a found item.</td></tr>
+  <tr><td class="k">localStorage</td><td>Storage built into the web browser that keeps data on the visitor's own device.</td></tr>
+  <tr><td class="k">WCAG</td><td>Web Content Accessibility Guidelines, the international accessibility standard.</td></tr>
+  <tr><td class="k">Design tokens</td><td>Named values (colors, fonts, spacing) used to apply a visual design consistently.</td></tr>
+  <tr><td class="k">Static host</td><td>A hosting service that serves files without running server-side code.</td></tr>
+</table>
+
+<h1>Appendix B: Proposed Folder Structure</h1>
+<pre style="font-family:Consolas,monospace;font-size:9.5pt">
+lost-and-found/
+  index.html         home: hero, marquee, how it works, campus desks
+  browse.html        search, filters, item grid, claim drawer
+  report.html        lost / found report form
+  my-claims.html     student's claims and reports
+  assets/  site-bg.jpg (client-supplied wave background)
+  css/     tokens.css, base.css, components.css, pages.css
+  js/      storage.js (data layer), ui.js (shared UI and auth),
+           home.js, browse.js, report.js, my-claims.js
+  design/  client-supplied QuadFind design files
+  docs/    proposal and notes
+</pre>
+
+</body>
+</html>

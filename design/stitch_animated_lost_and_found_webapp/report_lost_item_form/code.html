@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Lost Item — QuadFind</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004C22',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#166534',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#49654D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CBEBCC',
+        'on-secondary-container': '#1B3621',
+        'accent': '#D97706',
+        'on-accent': '#2A2A2A',
+        'accent-container': '#FFEDE3',
+        'on-accent-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF3',
+        'on-background': '#181D18',
+        'surface': '#F7FAF3',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5ED',
+        'surface-container': '#EBEFE8',
+        'surface-container-high': '#E6E9E2',
+        'on-surface': '#181D18',
+        'on-surface-variant': '#404940',
+        'outline': '#707A6F',
+        'outline-variant': '#BFC9BD',
+        'inverse-surface': '#2D322D',
+        'inverse-on-surface': '#EEF2EB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '220ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'drawer-slide': '360ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'drawer-slide': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes formRise {
+      from {
+        transform: translateY(12px);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popCheck {
+      0% {
+        transform: scale(0.8);
+      }
+      60% {
+        transform: scale(1.06);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .animate-form-rise {
+      animation: formRise 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .animate-pop-check {
+      animation: popCheck 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-form-rise,
+      .animate-pop-check {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-surface via-secondary-container/30 to-accent-container/25 text-on-surface font-body antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Contextual Task Header -->
+    <header class="sticky top-0 z-30 bg-surface/75 backdrop-blur-md border-b border-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../item-search/ItemSearch.html" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded bg-surface-container-lowest/80 backdrop-blur-sm border border-outline-variant/70 font-label text-label-lg text-on-surface hover:bg-surface-container-lowest transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back to browse</span>
+          </a>
+        </div>
+
+        <a href="../landing-page/QuadFindLanding.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">explore</span>
+          </span>
+          <span class="font-display text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">QuadFind</span>
+        </a>
+
+        <div class="hidden sm:flex items-center gap-gutter-xs">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">ML</span>
+          <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Maya Lin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 py-gutter-xl lg:py-section">
+      <div class="max-w-2xl mx-auto px-gutter-lg">
+
+        <!-- Page Heading -->
+        <div class="mb-gutter-lg animate-form-rise">
+          <h1 id="form-page-title" class="font-display text-display-md-mobile md:text-display-md text-on-surface" data-design-text-token="display-md">Report a lost item</h1>
+          <p id="form-page-subtitle" class="font-body text-body-lg text-on-surface-variant mt-1 text-pretty" data-design-text-token="body-lg">
+            Post an alert to the campus feed. We’ll notify you the moment a matching item is turned in.
+          </p>
+        </div>
+
+        <!-- Form Card -->
+        <article id="report-form-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-lg sm:p-gutter-xl shadow-lg shadow-primary/5 animate-form-rise">
+          <!-- Report Mode Switcher -->
+          <div class="mb-gutter-lg">
+            <div role="tablist" aria-label="Report type" class="grid grid-cols-2 p-1 rounded bg-surface-container border border-outline-variant gap-1">
+              <button type="button" role="tab" id="mode-lost" aria-selected="true" onclick="setReportMode(&#39;lost&#39;)" class="inline-flex items-center justify-center gap-gutter-xs py-2.5 px-4 rounded bg-surface-container-lowest text-primary font-label text-label-lg shadow-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+                <span data-design-text-token="label-lg">Lost item</span>
+              </button>
+              <button type="button" role="tab" id="mode-found" aria-selected="false" onclick="setReportMode(&#39;found&#39;)" class="inline-flex items-center justify-center gap-gutter-xs py-2.5 px-4 rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">volunteer_activism</span>
+                <span data-design-text-token="label-lg">Found item</span>
+              </button>
+            </div>
+          </div>
+
+          <form id="lost-item-form" onsubmit="submitReport(event)" class="flex flex-col gap-gutter-lg">
+
+            <!-- Item Name -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">What did you lose?</span>
+              <input id="item-title-input" type="text" required placeholder="e.g., Space Gray MacBook Air 13-inch or Blue Hydro Flask" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+            </label>
+
+            <!-- Category Chips -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Category</span>
+              <div class="flex flex-wrap gap-gutter-xs" role="group" aria-label="Item category">
+                <button type="button" data-form-cat="Electronics" onclick="selectCategory(&#39;Electronics&#39;)" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change">Electronics</button>
+                <button type="button" data-form-cat="Drinkware" onclick="selectCategory(&#39;Drinkware&#39;)" class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change">Drinkware</button>
+                <button type="button" data-form-cat="Bags &amp; Gear" onclick="selectCategory(&#39;Bags &amp; Gear&#39;)" class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change">Bags &amp; Gear</button>
+                <button type="button" data-form-cat="IDs &amp; Keys" onclick="selectCategory(&#39;IDs &amp; Keys&#39;)" class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change">IDs &amp; Keys</button>
+                <button type="button" data-form-cat="Clothing" onclick="selectCategory(&#39;Clothing&#39;)" class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change">Clothing</button>
+                <button type="button" data-form-cat="Other" onclick="selectCategory(&#39;Other&#39;)" class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change">Other</button>
+              </div>
+            </div>
+
+            <!-- Building & Specific Spot -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Campus building</span>
+                <select id="building-input" required class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+                  <option value="Science Library">Science Library</option>
+                  <option value="Student Union">Student Union</option>
+                  <option value="North Gym">North Gym</option>
+                  <option value="Engineering Hall">Engineering Hall</option>
+                  <option value="Dining Commons">Dining Commons</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Floor, room, or spot</span>
+                <input id="spot-input" type="text" required placeholder="e.g., 3rd floor east tables" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+              </label>
+            </div>
+
+            <!-- Date & Time -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Date last seen</span>
+                <input type="date" value="2026-12-01" required class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Approximate time</span>
+                <select class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+                  <option>Morning (8:00 AM – 12:00 PM)</option>
+                  <option selected>Afternoon (12:00 PM – 5:00 PM)</option>
+                  <option>Evening (5:00 PM – 11:00 PM)</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Distinguishing Details -->
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Distinguishing details</span>
+              <textarea rows="3" required placeholder="Describe stickers, scratches, case color, or initials so desk staff can match it quickly." class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change"></textarea>
+            </label>
+
+            <!-- Photo Upload Area -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Reference photo (optional)</span>
+              <label for="photo-upload" class="flex flex-col items-center justify-center gap-gutter-xs p-gutter-lg rounded-md border border-dashed border-outline-variant bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors duration-state-change text-center">
+                <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">add_a_photo</span>
+                <span id="upload-label" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Click to attach a photo</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">PNG or JPG up to 5 MB</span>
+                <input id="photo-upload" type="file" accept="image/*" class="sr-only" onchange="handlePhotoSelect(event)">
+              </label>
+            </div>
+
+            <!-- Alert Preference -->
+            <label class="flex items-start gap-gutter-sm p-gutter-md rounded bg-surface-container-low border border-outline-variant cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5 rounded border-outline-variant text-primary focus:ring-primary">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                Email <span class="font-mono text-mono-sm text-primary">mlin@campus.edu</span> when a matching item is posted in this building.
+              </span>
+            </label>
+
+            <!-- Submit Button -->
+            <div class="pt-gutter-sm flex flex-wrap items-center justify-end gap-gutter-sm">
+              <a href="../item-search/ItemSearch.html" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Cancel</span>
+              </a>
+
+              <!-- COMPONENT: button-primary -->
+              <button id="submit-report-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:bg-primary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span id="submit-btn-text" data-design-text-token="label-lg">Post lost item alert</span>
+              </button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Animated Confirmation Card (Shown after submit) -->
+        <article id="report-success-card" class="hidden rounded-md bg-surface-container-lowest/80 backdrop-blur-md border border-primary/70 p-gutter-xl shadow-lg shadow-primary/5 flex-col items-center text-center gap-gutter-md animate-pop-check">
+          <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-secondary-container text-on-secondary-container">
+            <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </span>
+          <div>
+            <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">#QF-4085</span>
+            <h2 class="font-headline text-headline-lg text-on-surface mt-1" data-design-text-token="headline-lg">Alert posted to campus feed</h2>
+            <p id="success-summary" class="font-body text-body-lg text-on-surface-variant mt-1 max-w-md" data-design-text-token="body-lg">
+              We’ll email mlin@campus.edu as soon as anyone logs a matching item near Science Library.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-sm">
+            <a href="../item-search/ItemSearch.html" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Return to campus feed</span>
+            </a>
+            <button type="button" onclick="resetReportForm()" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Post another item</span>
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    let reportMode = 'lost';
+
+    function setReportMode(mode) {
+      reportMode = mode;
+      const lostBtn = document.getElementById('mode-lost');
+      const foundBtn = document.getElementById('mode-found');
+      const title = document.getElementById('form-page-title');
+      const subtitle = document.getElementById('form-page-subtitle');
+      const submitText = document.getElementById('submit-btn-text');
+
+      if (mode === 'lost') {
+        lostBtn.setAttribute('aria-selected', 'true');
+        lostBtn.className = 'inline-flex items-center justify-center gap-gutter-xs py-2.5 px-4 rounded bg-surface-container-lowest text-primary font-label text-label-lg shadow-sm transition-colors duration-state-change';
+        foundBtn.setAttribute('aria-selected', 'false');
+        foundBtn.className = 'inline-flex items-center justify-center gap-gutter-xs py-2.5 px-4 rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change';
+        title.textContent = 'Report a lost item';
+        subtitle.textContent = 'Post an alert to the campus feed. We’ll notify you the moment a matching item is turned in.';
+        submitText.textContent = 'Post lost item alert';
+      } else {
+        foundBtn.setAttribute('aria-selected', 'true');
+        foundBtn.className = 'inline-flex items-center justify-center gap-gutter-xs py-2.5 px-4 rounded bg-surface-container-lowest text-primary font-label text-label-lg shadow-sm transition-colors duration-state-change';
+        lostBtn.setAttribute('aria-selected', 'false');
+        lostBtn.className = 'inline-flex items-center justify-center gap-gutter-xs py-2.5 px-4 rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change';
+        title.textContent = 'Report a found item';
+        subtitle.textContent = 'Log an item you spotted on campus so its owner can verify and pick it up.';
+        submitText.textContent = 'Publish found item';
+      }
+    }
+
+    function selectCategory(cat) {
+      document.querySelectorAll('[data-form-cat]').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-form-cat') === cat;
+        btn.className = isSelected
+          ? 'px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change'
+          : 'px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change';
+      });
+    }
+
+    function handlePhotoSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        document.getElementById('upload-label').textContent = `Attached: ${file.name}`;
+      }
+    }
+
+    function submitReport(e) {
+      e.preventDefault();
+      const building = document.getElementById('building-input').value;
+      const itemTitle = document.getElementById('item-title-input').value || 'your item';
+      document.getElementById('success-summary').textContent =
+        reportMode === 'lost'
+          ? `We’ll email mlin@campus.edu as soon as anyone logs "${itemTitle}" near ${building}.`
+          : `"${itemTitle}" is now live on the campus feed for ${building}.`;
+
+      document.getElementById('report-form-card').classList.add('hidden');
+      const success = document.getElementById('report-success-card');
+      success.classList.remove('hidden');
+      success.classList.add('flex');
+    }
+
+    function resetReportForm() {
+      document.getElementById('lost-item-form').reset();
+      document.getElementById('report-success-card').classList.add('hidden');
+      document.getElementById('report-success-card').classList.remove('flex');
+      document.getElementById('report-form-card').classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuadFind — Campus Lost &amp; Found</title>
+  <meta name="description" content="QuadFind is the campus lost and found for students. Browse turn-ins, report lost items and claim yours with your .edu email.">
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="index">
+  <div class="page-shell">
+    <div id="site-header"></div>
+
+    <main id="top">
+
+      <!-- Widescreen Editorial Hero (matching uploaded landing template + wave background) -->
+      <section class="hero">
+        <div class="hero-halftone-tl" aria-hidden="true"></div>
+        <div class="hero-halftone-br" aria-hidden="true"></div>
+
+        <div class="container hero-split">
+          <div class="hero-editorial anim-enter-1">
+            <div class="pill">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="label-sm muted" id="hero-live">Live campus feed</span>
+            </div>
+
+            <h1 class="display-lg hero-title">Lost on campus? Find it before your next class.</h1>
+
+            <p class="body-lg muted hero-lead">
+              Sign in with your <span class="mono-sm text-primary">.edu</span> email to browse live campus turn-ins, post a lost item alert, or verify ownership at the nearest student desk.
+            </p>
+
+            <div class="hero-actions" id="hero-actions">
+              <a class="btn-hero-pill" href="browse.html">Explore campus feed</a>
+              <button type="button" class="btn-hero-solid" data-action="open-auth" data-mode="signup">Get started with .edu</button>
+            </div>
+
+            <div class="hero-metrics">
+              <span><strong id="metric-active">8</strong> active items</span>
+              <span class="sep" aria-hidden="true">&middot;</span>
+              <span><strong>3</strong> campus pickup desks</span>
+              <span class="sep" aria-hidden="true">&middot;</span>
+              <span>Verified <strong>.edu</strong> handoffs</span>
+            </div>
+          </div>
+
+          <!-- Open wave showcase on right with lightweight floating turn-in cards -->
+          <div class="hero-showcase anim-enter-2" aria-label="Recent campus turn-in highlights">
+            <div class="hero-orbit-glow" aria-hidden="true"></div>
+            <div class="float-dark-card pos-a" id="float-left"></div>
+            <div class="float-dark-card pos-b" id="float-right"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Marquee of recent items -->
+      <section id="recent-finds" class="band">
+        <div class="container band-head reveal">
+          <div>
+            <h2 class="headline-lg">Recently turned in on campus</h2>
+            <p class="body-md muted">Hover any item to pause. Sign in to view exact desk pickup hours or file a claim.</p>
+          </div>
+          <a class="btn-link" href="browse.html" id="browse-all">Browse all items <span class="material-symbols-outlined icon-18" aria-hidden="true">arrow_forward</span></a>
+        </div>
+        <div class="marquee-wrap">
+          <div class="marquee" id="marquee"></div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section id="how-it-works" class="section">
+        <div class="container timeline-grid reveal">
+          <div class="stack gap-md">
+            <h2 class="display-md">Verified student handoffs, zero guesswork.</h2>
+            <p class="body-lg muted">Every claim is protected by <span class="mono-sm text-primary">.edu</span> authentication and a quick ownership check before pickup.</p>
+            <div class="stack gap-sm" role="tablist" aria-label="Verification steps" style="margin-top:8px">
+              <button type="button" role="tab" class="step-btn" data-step="1" aria-selected="true"><span class="label-lg step-title">1. Spot or post in 30 seconds</span><span class="step-sub">Tag the campus building and snap a quick photo.</span></button>
+              <button type="button" role="tab" class="step-btn" data-step="2" aria-selected="false"><span class="label-lg step-title">2. Answer one ownership detail</span><span class="step-sub">Confirm a sticker, case color, or lock-screen photo.</span></button>
+              <button type="button" role="tab" class="step-btn" data-step="3" aria-selected="false"><span class="label-lg step-title">3. Pick up with your student ID</span><span class="step-sub">Collect from the building desk or meet at Student Union.</span></button>
+            </div>
+          </div>
+
+          <div>
+            <article class="glass timeline-card" id="timeline-card" role="tabpanel" aria-live="polite">
+              <div class="row between" style="margin-bottom:24px">
+                <span class="badge badge-ok badge-lg" id="step-badge">Step 1 of 3</span>
+                <span class="mono-sm muted" id="step-code">#QF-FLOW-01</span>
+              </div>
+              <h3 class="headline-lg" id="step-title" style="margin-bottom:8px"></h3>
+              <p class="body-lg muted" id="step-desc" style="margin-bottom:24px"></p>
+              <div class="highlight-box">
+                <div class="row gap-sm">
+                  <span class="material-symbols-outlined icon-28 text-primary" id="step-icon" aria-hidden="true">location_on</span>
+                  <div>
+                    <p class="label-lg" id="step-hl-title"></p>
+                    <p class="body-md muted" id="step-hl-sub"></p>
+                  </div>
+                </div>
+                <span id="start-slot"></span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Campus desks -->
+      <section id="campus-desks" class="desks">
+        <div class="container">
+          <div class="desk-grid" id="desk-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

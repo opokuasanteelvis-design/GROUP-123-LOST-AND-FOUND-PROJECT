@@ -1,0 +1,562 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse &amp; Filter Items — QuadFind</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004C22',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#166534',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#49654D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CBEBCC',
+        'on-secondary-container': '#1B3621',
+        'accent': '#D97706',
+        'on-accent': '#2A2A2A',
+        'accent-container': '#FFEDE3',
+        'on-accent-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7FAF3',
+        'on-background': '#181D18',
+        'surface': '#F7FAF3',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5ED',
+        'surface-container': '#EBEFE8',
+        'surface-container-high': '#E6E9E2',
+        'on-surface': '#181D18',
+        'on-surface-variant': '#404940',
+        'outline': '#707A6F',
+        'outline-variant': '#BFC9BD',
+        'inverse-surface': '#2D322D',
+        'inverse-on-surface': '#EEF2EB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '220ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'drawer-slide': '360ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'drawer-slide': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes cardRise {
+      from {
+        transform: translateY(10px);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .animate-card-rise {
+      animation: cardRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-card-rise {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-surface via-secondary-container/30 to-accent-container/25 text-on-surface font-body antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Authenticated App Shell Header -->
+    <header class="sticky top-0 z-30 bg-surface/75 backdrop-blur-md border-b border-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../landing-page/QuadFindLanding.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">explore</span>
+            </span>
+            <span class="font-display text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">QuadFind</span>
+          </a>
+
+          <nav aria-label="App navigation" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="#browse" aria-current="page" class="font-label text-label-lg text-primary border-b-2 border-primary py-5" data-design-text-token="label-lg">Browse items</a>
+            <a href="#my-claims" class="font-label text-label-lg text-on-surface-variant hover:text-primary py-5 transition-colors duration-state-change" data-design-text-token="label-lg">My claims</a>
+            <a href="#campus-desks" class="font-label text-label-lg text-on-surface-variant hover:text-primary py-5 transition-colors duration-state-change" data-design-text-token="label-lg">Campus desks</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary-sm -->
+          <button data-component-id="button-primary-sm" data-component-type="button" data-component-variant="primary" type="button" onclick="openReportModal()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:bg-primary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg">Report item</span>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-gutter-xs pl-gutter-sm border-l border-outline-variant/60">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">ML</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Maya Lin</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="browse" class="flex-1 py-gutter-xl">
+      <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- Page Title & Live Count -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-on-surface" data-design-text-token="display-md">Campus lost &amp; found</h1>
+            <p class="font-body text-body-lg text-on-surface-variant mt-1" data-design-text-token="body-lg">Search recent turn-ins or filter by building, category, and status.</p>
+          </div>
+          <div class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-surface-container-lowest/70 backdrop-blur-md border border-outline-variant/60 shadow-sm">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span id="visible-count-label" class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Showing 6 of 6 items</span>
+          </div>
+        </div>
+
+        <!-- Search & Filter Control Bar -->
+        <section aria-label="Search and filter controls" class="rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md shadow-lg shadow-primary/5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-center">
+            <!-- Search Input -->
+            <div class="lg:col-span-6">
+              <label class="relative flex items-center w-full">
+                <span class="sr-only">Search items by name, building, or ID</span>
+                <span class="material-symbols-outlined text-title-lg text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+                <input id="search-input" type="search" oninput="applyFilters()" placeholder="Search AirPods, Hydro Flask, Science Library, or #QF-4082..." class="w-full rounded border border-outline-variant bg-surface-container-lowest pl-11 pr-4 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+              </label>
+            </div>
+
+            <!-- Building Filter -->
+            <div class="lg:col-span-3">
+              <label class="flex items-center gap-gutter-xs w-full">
+                <span class="sr-only">Filter by campus building</span>
+                <select id="building-select" onchange="applyFilters()" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+                  <option value="all">All campus buildings</option>
+                  <option value="Science Library">Science Library</option>
+                  <option value="North Gym">North Gym</option>
+                  <option value="Student Union">Student Union</option>
+                  <option value="Engineering Hall">Engineering Hall</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Sort Selector -->
+            <div class="lg:col-span-3">
+              <label class="flex items-center gap-gutter-xs w-full">
+                <span class="sr-only">Sort items</span>
+                <select id="sort-select" onchange="applyFilters()" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+                  <option value="newest">Sort: Most recent</option>
+                  <option value="oldest">Sort: Oldest first</option>
+                  <option value="az">Sort: Name (A–Z)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Status Tabs + Category Chips -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <!-- Status Segmented Tabs -->
+            <div role="tablist" aria-label="Filter by item status" class="inline-flex p-1 rounded bg-surface-container border border-outline-variant gap-1">
+              <button type="button" role="tab" aria-selected="true" data-status-tab="all" onclick="setStatusFilter(&#39;all&#39;)" class="px-3.5 py-1.5 rounded bg-surface-container-lowest text-primary font-label text-label-sm shadow-sm transition-colors duration-state-change">All</button>
+              <button type="button" role="tab" aria-selected="false" data-status-tab="Found" onclick="setStatusFilter(&#39;Found&#39;)" class="px-3.5 py-1.5 rounded text-on-surface-variant font-label text-label-sm hover:text-on-surface transition-colors duration-state-change">Found</button>
+              <button type="button" role="tab" aria-selected="false" data-status-tab="Lost" onclick="setStatusFilter(&#39;Lost&#39;)" class="px-3.5 py-1.5 rounded text-on-surface-variant font-label text-label-sm hover:text-on-surface transition-colors duration-state-change">Lost</button>
+              <button type="button" role="tab" aria-selected="false" data-status-tab="Returned" onclick="setStatusFilter(&#39;Returned&#39;)" class="px-3.5 py-1.5 rounded text-on-surface-variant font-label text-label-sm hover:text-on-surface transition-colors duration-state-change">Returned</button>
+            </div>
+
+            <!-- Category Chips -->
+            <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter by category">
+              <button type="button" data-cat-chip="all" onclick="setCategoryFilter(&#39;all&#39;)" class="px-3 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change">All categories</button>
+              <button type="button" data-cat-chip="Electronics" onclick="setCategoryFilter(&#39;Electronics&#39;)" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change">Electronics</button>
+              <button type="button" data-cat-chip="Drinkware" onclick="setCategoryFilter(&#39;Drinkware&#39;)" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change">Drinkware</button>
+              <button type="button" data-cat-chip="Bags &amp; Gear" onclick="setCategoryFilter(&#39;Bags &amp; Gear&#39;)" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change">Bags &amp; Gear</button>
+              <button type="button" data-cat-chip="IDs &amp; Keys" onclick="setCategoryFilter(&#39;IDs &amp; Keys&#39;)" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change">IDs &amp; Keys</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filtered Results Grid -->
+        <section aria-label="Campus items">
+          <div id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+            <!-- Item cards rendered cleanly in DOM and filtered smoothly -->
+          </div>
+
+          <!-- Empty State (shown when filters match 0 items) -->
+          <div id="empty-state" class="hidden rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl text-center flex-col items-center gap-gutter-md">
+            <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container text-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">search_off</span>
+            </span>
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">No matching campus items</h2>
+              <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Try clearing a filter or searching by building name.</p>
+            </div>
+            <button type="button" onclick="resetFilters()" class="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Clear all filters</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Slide-over Item Claim Drawer -->
+    <div id="claim-drawer-backdrop" class="fixed inset-0 z-50 bg-on-surface/40 hidden justify-end transition-opacity duration-drawer-slide">
+      <aside id="claim-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="claim-drawer-title" class="w-full max-w-md bg-surface-container-lowest h-full min-h-[1024px] border-l border-outline-variant p-gutter-xl flex flex-col justify-between shadow-xl translate-x-full transition-transform duration-drawer-slide ease-drawer-slide" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span id="claim-drawer-code" class="font-mono text-mono-sm text-on-surface-variant">#QF-4082</span>
+            <button type="button" onclick="closeClaimDrawer()" aria-label="Close dialog" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <img id="claim-drawer-img" src="https://lh3.googleusercontent.com/aida/ALJJyrDEj5ZP_wJrNE6LxoJXDW2Au0lprymcS1zkfiKtC-BrMlD0ExcFcfW1MmVK6d5BMQ1RpYcyCqvaikimg-ciiAS1mVvkdswDNMgBUDi9fKGfFoOjlpHlVEpqwMAhOGyJQW-VBLkWRe_UgWberTeAd-GliSvq1R5KczhxtPbYyUdfe7BVKzvLirXDYJXvyoIbFQEGrd7lVZUmNWRw6zu7KFfaJXA1URLv_uOYZpBX8ZdxEcQJc5s" alt class="w-full h-48 object-cover rounded">
+
+          <div>
+            <h2 id="claim-drawer-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">AirPods Pro (2nd Gen)</h2>
+            <p id="claim-drawer-meta" class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Science Library · 14m ago</p>
+          </div>
+
+          <form onsubmit="submitClaim(event)" class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-on-surface">Ownership check</span>
+              <span id="claim-question" class="font-body text-body-md text-on-surface-variant">What color or sticker is inside the case lid?</span>
+              <input type="text" required placeholder="Describe a unique detail..." class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            </label>
+            <button type="submit" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Verify &amp; claim item</span>
+            </button>
+          </form>
+
+          <div id="claim-feedback" class="hidden p-3 rounded bg-secondary-container text-on-secondary-container items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-sm">Claim submitted! Show your Student ID at the desk.</span>
+          </div>
+        </div>
+
+        <p class="font-body text-body-md text-on-surface-variant border-t border-outline-variant pt-gutter-md">
+          Pickup desk holds verified items for 14 days.
+        </p>
+      </aside>
+    </div>
+
+  </div>
+
+  <script data-stitch-original-script="8c8ce6f930aa16e5===../../images/item_airpods.jpg|||cb281eb82a3b1756===../../images/item_hydroflask.jpg|||e12bd475b31368ce===../../images/item_calculator.jpg|||98069221c0d3e19a===../../images/item_backpack.jpg|||e5d3cf8375a90208===../../images/item_keys.jpg|||27a4b0962050d3c5===../../images/item_charger.jpg">
+    const campusItems = [
+      {
+        id: '#QF-4082',
+        title: 'AirPods Pro (2nd Gen)',
+        status: 'Found',
+        category: 'Electronics',
+        building: 'Science Library',
+        location: '3rd floor quiet study table, Science Library.',
+        timeAgo: '14m ago',
+        minutes: 14,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrDEj5ZP_wJrNE6LxoJXDW2Au0lprymcS1zkfiKtC-BrMlD0ExcFcfW1MmVK6d5BMQ1RpYcyCqvaikimg-ciiAS1mVvkdswDNMgBUDi9fKGfFoOjlpHlVEpqwMAhOGyJQW-VBLkWRe_UgWberTeAd-GliSvq1R5KczhxtPbYyUdfe7BVKzvLirXDYJXvyoIbFQEGrd7lVZUmNWRw6zu7KFfaJXA1URLv_uOYZpBX8ZdxEcQJc5s',
+        question: 'What engraved initials or sticker is on the charging case?'
+      },
+      {
+        id: '#QF-4079',
+        title: 'Matte Green Hydro Flask',
+        status: 'Found',
+        category: 'Drinkware',
+        building: 'North Gym',
+        location: 'Left by court 2 bleachers at North Gym.',
+        timeAgo: '42m ago',
+        minutes: 42,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrDFx2gDFxwKo9hCm6ts61UTUVNh3P5ubzE8HsAZ4cGnkNIbxarO0mx-m6oMUoCB00jRtqtqbiLkRMp6FgpaVcm9ApEl6C2_F5t7HTWU848auA_meEvdGKxMuCHMi5UW1HVwiXcX6Ta6JocMISAFTPNV_uU-oNbWIB3NHmaVfwDb8x8dhssqydgv5JDUsgMiWcRaCzXZyXAc9B2JslenfI8yOJNRgegcFjfBruKVvXTS6Ora1wmfaFIj7A',
+        question: 'Which national park sticker is on the back of the bottle?'
+      },
+      {
+        id: '#QF-4076',
+        title: 'TI-84 Plus CE Calculator',
+        status: 'Lost',
+        category: 'Electronics',
+        building: 'Engineering Hall',
+        location: 'Missing after Calc II lecture in Room 202.',
+        timeAgo: '1h ago',
+        minutes: 60,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrDERbl7LzgOOcPXP6GVc6H0B64H4ZjA85RTxkG5RERh4CUUd7E_9xwxE6HATJvOZLIFk5EBnPd92on3O-7Zv0w8MgyCMVcbsJ4HvyJTRgCv3J-o3CjPuHFuZwmRdQJNj4Texpk0XnCTFPbxOvnVtOcua1ETZryykSrtcTUpMslYDifj2dXW5jZw3LhdlHzKC0YwsQeLleJmZ4ltm-jUbzyYD7OA-HPlngWnNwN18T9fddtgB9yhg7tYYw',
+        question: 'Confirm the initials written on the back slide cover.'
+      },
+      {
+        id: '#QF-4074',
+        title: 'Olive Canvas Backpack',
+        status: 'Returned',
+        category: 'Bags & Gear',
+        building: 'Student Union',
+        location: 'Picked up by owner at Student Union Desk.',
+        timeAgo: '2h ago',
+        minutes: 120,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrACH12iPCoVpUfTwWU_-7pfA-5GYNSmAj7jaswmx19Qch4JFkVKwPrPxnTS9G9Vse5w0KLPVnG1FrwEsrnPSXwOv2cO272FjU7xESGpItQP97S8tEKxp2ka707Plw7lVHE0et0Y7UfisJ-OG727DN3TzkP3ki0PAn1UkNej11Bj0eoLULq8LVL_S84yMQkR7ErlfLxmtTcnKCNAE134RM_MVnTDEBkjEMO5n8pk1N91UwUmT8UF',
+        question: 'Already returned and verified.'
+      },
+      {
+        id: '#QF-4071',
+        title: 'Dorm Key Ring & Lanyard',
+        status: 'Found',
+        category: 'IDs & Keys',
+        building: 'Student Union',
+        location: 'Found on patio bench outside Student Union.',
+        timeAgo: '3h ago',
+        minutes: 180,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrBwxXxFf2JdKYS2b3KackXs0xZz5Ekl0gknFXz0cwmrAdG8RAZ35vMPli0L6gFsOlCTJLdXotxZH-Up04kjHTVc75tCb4B5zePB9Mxcn1viFJHHIAMlMYTzBvFQcUzcoNFoQ5eAp5m4aOT4N9pUgqBCk7b0Q8tiu7s-A7vL8Xsq1HpCNjh5Nm0PubKQ9WNWKv2NCLnz83by13dRPNnH5mzD7UNe4jeQq83_vyAqG-l01maR',
+        question: 'What color is the woven lanyard attached to the ring?'
+      },
+      {
+        id: '#QF-4068',
+        title: 'USB-C 65W Laptop Charger',
+        status: 'Found',
+        category: 'Electronics',
+        building: 'Science Library',
+        location: 'Turned in at 1st floor circulation desk.',
+        timeAgo: '5h ago',
+        minutes: 300,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrClM8Vr74C3ZUQ3uW7eaDj6Hg8bdKPalQrayu5LtCyy4KdEsRw98oPsO2Ue98EaCAlHFfSXHZ2I7ATR4fh7IDKA5k3bJRUZtePSeHH2202qoBHH62hPkbcjlewDOhJPxPEJy4HfpxnG5-qIG2CRFV3he8iVjZFA2471thYNt8qgE8F9HoEcOUvcKtnjbyja_wK4sws6F-fVW8YdSwGJrkXokojWLsMewb79kWGOZnj1_DKHz_-o',
+        question: 'What brand or cable tie color is wrapped around the cord?'
+      }
+    ];
+
+    let activeStatus = 'all';
+    let activeCategory = 'all';
+
+    function statusBadgeHtml(status) {
+      if (status === 'Found') {
+        return '<span data-component-id="badge-status-found" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm"><span data-design-text-token="label-sm">Found</span></span>';
+      }
+      if (status === 'Lost') {
+        return '<span data-component-id="badge-status-lost" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm"><span data-design-text-token="label-sm">Lost</span></span>';
+      }
+      return '<span data-component-id="badge-status-returned" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm"><span data-design-text-token="label-sm">Returned</span></span>';
+    }
+
+    function setStatusFilter(status) {
+      activeStatus = status;
+      document.querySelectorAll('[data-status-tab]').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-status-tab') === status;
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        btn.className = isSelected
+          ? 'px-3.5 py-1.5 rounded bg-surface-container-lowest text-primary font-label text-label-sm shadow-sm transition-colors duration-state-change'
+          : 'px-3.5 py-1.5 rounded text-on-surface-variant font-label text-label-sm hover:text-on-surface transition-colors duration-state-change';
+      });
+      applyFilters();
+    }
+
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('[data-cat-chip]').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-cat-chip') === cat;
+        btn.className = isSelected
+          ? 'px-3 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change'
+          : 'px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change';
+      });
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('building-select').value = 'all';
+      document.getElementById('sort-select').value = 'newest';
+      setStatusFilter('all');
+      setCategoryFilter('all');
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const building = document.getElementById('building-select').value;
+      const sortBy = document.getElementById('sort-select').value;
+
+      let filtered = campusItems.filter((item) => {
+        if (activeStatus !== 'all' && item.status !== activeStatus) return false;
+        if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+        if (building !== 'all' && item.building !== building) return false;
+        if (query) {
+          const hay = `${item.title} ${item.building} ${item.category} ${item.id} ${item.location}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === 'newest') filtered.sort((a, b) => a.minutes - b.minutes);
+      if (sortBy === 'oldest') filtered.sort((a, b) => b.minutes - a.minutes);
+      if (sortBy === 'az') filtered.sort((a, b) => a.title.localeCompare(b.title));
+
+      renderItems(filtered);
+    }
+
+    function renderItems(items) {
+      const grid = document.getElementById('items-grid');
+      const empty = document.getElementById('empty-state');
+      const countLabel = document.getElementById('visible-count-label');
+
+      countLabel.textContent = `Showing ${items.length} of ${campusItems.length} items`;
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      empty.classList.remove('flex');
+
+      grid.innerHTML = items.map((item, idx) => {
+        const footerAction = item.status === 'Returned'
+          ? '<span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Verified</span>'
+          : `<button type="button" onclick="openClaimDrawer('${item.id}')" class="font-label text-label-lg text-primary hover:underline"><span data-design-text-token="label-lg">${item.status === 'Lost' ? 'I found this' : 'Claim item'}</span></button>`;
+
+        return `
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            style="animation-delay: ${idx * 45}ms"
+            class="animate-card-rise rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/60 p-gutter-md h-full flex flex-col justify-between gap-gutter-md shadow-sm transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-lg"
+          >
+            <img src="${item.img}" alt="${item.title}" class="w-full h-44 object-cover rounded">
+            <div class="flex-1">
+              <div class="flex items-center justify-between gap-gutter-sm mb-2">
+                ${statusBadgeHtml(item.status)}
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">${item.id} · ${item.timeAgo}</span>
+              </div>
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">${item.title}</h2>
+              <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">${item.location}</p>
+            </div>
+            <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">${item.building}</span>
+              ${footerAction}
+            </footer>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openClaimDrawer(itemId) {
+      const item = campusItems.find((i) => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById('claim-drawer-code').textContent = item.id;
+      document.getElementById('claim-drawer-img').src = item.img;
+      document.getElementById('claim-drawer-img').alt = item.title;
+      document.getElementById('claim-drawer-title').textContent = item.title;
+      document.getElementById('claim-drawer-meta').textContent = `${item.building} · ${item.timeAgo}`;
+      document.getElementById('claim-question').textContent = item.question;
+
+      const feedback = document.getElementById('claim-feedback');
+      feedback.classList.add('hidden');
+      feedback.classList.remove('flex');
+
+      const backdrop = document.getElementById('claim-drawer-backdrop');
+      const panel = document.getElementById('claim-drawer-panel');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      requestAnimationFrame(() => {
+        panel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeClaimDrawer() {
+      const backdrop = document.getElementById('claim-drawer-backdrop');
+      const panel = document.getElementById('claim-drawer-panel');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }, 320);
+    }
+
+    function submitClaim(e) {
+      e.preventDefault();
+      const feedback = document.getElementById('claim-feedback');
+      feedback.classList.remove('hidden');
+      feedback.classList.add('flex');
+    }
+
+    function openReportModal() {
+      openClaimDrawer('#QF-4082');
+    }
+
+    // Initial render
+    applyFilters();
+  </script>
+
+
+</body></html>
