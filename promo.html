@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuadFind — 30s Launch Promo</title>
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #F5C451;
+      --gold-grad: linear-gradient(135deg, #F8D06B 0%, #EEB636 100%);
+      --ink: #F8FAFC;
+      --muted: #94A3B8;
+      --glass: rgba(16, 13, 42, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
+      --font-display: "Space Grotesk", system-ui, sans-serif;
+      --font-body: "DM Sans", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; background: #070514; color: var(--ink);
+      font-family: var(--font-body); overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 16:9 Cinema Stage */
+    .stage-wrap {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      background: #140B36;
+      overflow: hidden;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85);
+      border-radius: 10px;
+    }
+    .stage-wrap:fullscreen, .stage-wrap.clean-mode { border-radius: 0; }
+
+    /* Animated wave backdrop */
+    .stage-bg {
+      position: absolute; inset: -5%;
+      background: #140B36 url("assets/site-bg.jpg") center center / cover no-repeat;
+      transform: scale(1.06);
+      animation: bgPan 24s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes bgPan {
+      0% { transform: scale(1.05) translate3d(0, 0, 0); }
+      100% { transform: scale(1.12) translate3d(-2%, 1.5%, 0); }
+    }
+
+    /* Scene layers */
+    .scene {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6% 8%;
+      opacity: 0; pointer-events: none;
+      transform: scale(0.985) translateY(14px);
+      transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .scene.active {
+      opacity: 1; pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Typography */
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px; border-radius: 999px;
+      background: rgba(245, 196, 81, 0.14);
+      border: 1px solid rgba(245, 196, 81, 0.38);
+      color: var(--gold);
+      font-family: var(--font-mono); font-size: clamp(11px, 1.1vw, 14px);
+      letter-spacing: 0.9px; text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .headline {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4.6vw, 66px);
+      line-height: 1.08; letter-spacing: -1.5px; font-weight: 700;
+      text-align: center; max-width: 18ch;
+      text-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+    }
+    .headline .gold { color: var(--gold); }
+    .sub {
+      margin-top: 16px;
+      font-size: clamp(14px, 1.55vw, 21px);
+      line-height: 1.5; color: #CBD5E1;
+      text-align: center; max-width: 48ch;
+    }
+
+    /* Scene 1: Problem cards */
+    .problem-pills {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+      margin-top: 28px;
+    }
+    .p-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      font-size: clamp(12px, 1.15vw, 15px); color: #E2E8F0;
+      opacity: 0; transform: translateY(12px);
+      transition: opacity 420ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scene.active .p-pill { opacity: 1; transform: translateY(0); }
+    .scene.active .p-pill:nth-child(2) { transition-delay: 180ms; }
+    .scene.active .p-pill:nth-child(3) { transition-delay: 360ms; }
+    .p-pill .material-symbols-outlined { color: #FB7185; font-size: 18px; }
+
+    /* Scene 2: Brand Reveal */
+    .reveal-emblem {
+      position: relative; width: clamp(110px, 13vw, 160px); height: clamp(110px, 13vw, 160px);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 22px;
+    }
+    .ring {
+      position: absolute; inset: -16px; border-radius: 50%;
+      border: 1.5px dashed rgba(245, 196, 81, 0.45);
+      animation: spin 26s linear infinite;
+    }
+    .ring.r2 { inset: -34px; border-style: solid; border-color: rgba(192, 132, 252, 0.25); animation-direction: reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .reveal-emblem img {
+      width: 100%; height: 100%; border-radius: 26px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.16);
+    }
+
+    /* Scene 3: OTP & Profile Card */
+    .split-demo {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4%;
+      align-items: center; width: 100%; max-width: 1020px;
+    }
+    .split-copy { text-align: left; }
+    .split-copy .headline, .split-copy .sub { text-align: left; }
+    .mock-card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 18px; padding: 26px; backdrop-filter: blur(18px);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .otp-cell {
+      height: 52px; border-radius: 10px;
+      background: rgba(8, 10, 26, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: #FFF;
+      transition: border-color 200ms, transform 200ms, box-shadow 200ms;
+    }
+    .otp-cell.filled {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(245, 196, 81, 0.28);
+      transform: translateY(-2px);
+    }
+    .verified-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.36);
+      color: #86EFAC; font-weight: 600; font-size: 14px;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 380ms ease, transform 380ms ease;
+    }
+    .verified-row.show { opacity: 1; transform: translateY(0); }
+
+    /* Scene 4: Desks & Search */
+    .desk-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      width: 100%; max-width: 960px; margin-top: 26px;
+    }
+    .desk-tile {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; backdrop-filter: blur(14px);
+      text-align: left;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 420ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms;
+    }
+    .scene.active .desk-tile { opacity: 1; transform: translateY(0); }
+    .scene.active .desk-tile:nth-child(2) { transition-delay: 160ms; }
+    .scene.active .desk-tile:nth-child(3) { transition-delay: 320ms; }
+    .desk-tile h3 { font-family: var(--font-display); font-size: clamp(15px, 1.35vw, 19px); margin: 8px 0 6px; }
+    .desk-tile p { font-size: clamp(12px, 1.05vw, 14px); color: var(--muted); line-height: 1.45; }
+    .desk-tile .hrs { margin-top: 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--gold); }
+
+    /* Scene 5: End Card */
+    .cta-pill {
+      margin-top: 24px;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 30px; border-radius: 999px;
+      background: var(--gold-grad); color: #131122;
+      font-family: var(--font-display); font-weight: 700;
+      font-size: clamp(14px, 1.35vw, 18px);
+      box-shadow: 0 14px 34px rgba(245, 196, 81, 0.45);
+    }
+    .end-url {
+      margin-top: 14px; font-family: var(--font-mono);
+      font-size: clamp(12px, 1.15vw, 15px); color: #CBD5E1; letter-spacing: 0.5px;
+    }
+
+    /* Player HUD */
+    .hud {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, transparent 0%, rgba(7, 5, 20, 0.88) 45%);
+      display: flex; flex-direction: column; gap: 10px;
+      transition: opacity 240ms ease;
+    }
+    .stage-wrap.clean-mode .hud { opacity: 0; pointer-events: none; }
+    .scrub-track {
+      width: 100%; height: 5px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18); cursor: pointer; position: relative;
+    }
+    .scrub-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: var(--gold-grad);
+    }
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .hud-btns { display: flex; align-items: center; gap: 8px; }
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #F8FAFC; border-radius: 999px; padding: 6px 12px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .hud-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .timecode { font-family: var(--font-mono); font-size: 12px; color: #CBD5E1; }
+
+    /* Start Overlay (unlocks Web Audio cleanly on click) */
+    .start-overlay {
+      position: absolute; inset: 0; z-index: 30;
+      background: rgba(10, 7, 28, 0.62); backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      cursor: pointer; transition: opacity 320ms ease;
+    }
+    .start-overlay.hidden { opacity: 0; pointer-events: none; }
+    .play-circle {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: var(--gold-grad); color: #131122;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 18px 44px rgba(245, 196, 81, 0.55);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .start-overlay:hover .play-circle { transform: scale(1.08); }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap" id="stage">
+    <div class="stage-bg" aria-hidden="true"></div>
+
+    <!-- Scene 1: 0s - 5s (Hook) -->
+    <section class="scene active" data-start="0" data-end="5">
+      <span class="kicker">Campus Lost &amp; Found</span>
+      <h1 class="headline">Lost it between <span class="gold">classes?</span></h1>
+      <p class="sub">No more digging through scattered group chats, notice boards, or guessing which building desk has your gear.</p>
+      <div class="problem-pills">
+        <span class="p-pill"><span class="material-symbols-outlined">chat_error</span>Lost in group chats</span>
+        <span class="p-pill"><span class="material-symbols-outlined">help</span>Unknown pickup desks</span>
+        <span class="p-pill"><span class="material-symbols-outlined">gpp_bad</span>Unverified claims</span>
+      </div>
+    </section>
+
+    <!-- Scene 2: 5s - 11.5s (Brand Reveal) -->
+    <section class="scene" data-start="5" data-end="11.5">
+      <div class="reveal-emblem">
+        <span class="ring"></span>
+        <span class="ring r2"></span>
+        <img src="assets/logo-mark.png" alt="QuadFind logo">
+      </div>
+      <span class="kicker">Introducing QuadFind</span>
+      <h2 class="headline">One verified hub for your <span class="gold">entire campus.</span></h2>
+      <p class="sub">Report lost or found items in seconds, filter by campus building, and coordinate safe student-ID handoffs.</p>
+    </section>
+
+    <!-- Scene 3: 11.5s - 18s (OTP + Profile Security) -->
+    <section class="scene" data-start="11.5" data-end="18">
+      <div class="split-demo">
+        <div class="split-copy">
+          <span class="kicker">OTP Account Security</span>
+          <h2 class="headline">Verified <span class="gold">.edu</span> students only.</h2>
+          <p class="sub">Every account opens with a 6-digit one-time verification code and a custom student profile photo.</p>
+        </div>
+        <div class="mock-card">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-family:var(--font-display);font-weight:700;font-size:16px">Verify .edu email</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--gold)">6-DIGIT OTP</span>
+          </div>
+          <div class="otp-row" id="promo-otp">
+            <div class="otp-cell"></div>
+            <div class="otp-cell"></div>
+            <div class="otp-cell"></div>
+            <div class="otp-cell"></div>
+            <div class="otp-cell"></div>
+            <div class="otp-cell"></div>
+          </div>
+          <div class="verified-row" id="promo-verified">
+            <span class="material-symbols-outlined fill">verified</span>
+            <span>Email verified via OTP &middot; Profile ready</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 4: 18s - 24.5s (Campus Desks & Handoff) -->
+    <section class="scene" data-start="18" data-end="24.5">
+      <span class="kicker">Safe Desk Handoffs</span>
+      <h2 class="headline">Match, verify, and <span class="gold">pick up fast.</span></h2>
+      <p class="sub">Answer one private ownership check and collect your item from the nearest campus desk.</p>
+      <div class="desk-row">
+        <div class="desk-tile">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">DESK 01</span>
+          <h3>Student Union</h3>
+          <p>Central drop-off for student IDs, keys, and wallets.</p>
+          <div class="hrs">Mon–Sun &middot; 7 AM – 11 PM</div>
+        </div>
+        <div class="desk-tile">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">DESK 02</span>
+          <h3>Science Library</h3>
+          <p>Laptops, chargers, calculators, and study gear.</p>
+          <div class="hrs">Mon–Fri &middot; 8 AM – 12 AM</div>
+        </div>
+        <div class="desk-tile">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">DESK 03</span>
+          <h3>North Gym</h3>
+          <p>Drinkware, athletic bags, and locker room items.</p>
+          <div class="hrs">Daily &middot; 6 AM – 10 PM</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 5: 24.5s - 30s (End Card) -->
+    <section class="scene" data-start="24.5" data-end="30.5">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+        <img src="assets/logo-mark.png" alt="QuadFind" width="56" height="56" style="border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,0.5)">
+        <span style="font-family:var(--font-display);font-size:clamp(24px,2.6vw,36px);font-weight:700;letter-spacing:2px">QUAD FIND</span>
+      </div>
+      <h2 class="headline">Find it before your <span class="gold">next class.</span></h2>
+      <a class="cta-pill" href="index.html">Open your .edu account <span class="material-symbols-outlined">arrow_forward</span></a>
+      <p class="end-url">quadfind &middot; group-123-lost-and-found-project</p>
+    </section>
+
+    <!-- Click-to-Play Overlay -->
+    <div class="start-overlay" id="start-overlay">
+      <div class="play-circle"><span class="material-symbols-outlined fill" style="font-size:38px">play_arrow</span></div>
+      <div style="font-family:var(--font-display);font-size:20px;font-weight:700">Play 30s QuadFind Promo</div>
+      <div style="font-size:13px;color:#CBD5E1">Includes ambient electronic soundtrack &amp; UI chimes &middot; Press H for clean recording mode</div>
+    </div>
+
+    <!-- Player HUD -->
+    <div class="hud">
+      <div class="scrub-track" id="scrub"><div class="scrub-fill" id="scrub-fill"></div></div>
+      <div class="hud-row">
+        <div class="hud-btns">
+          <button class="hud-btn" id="btn-play" type="button"><span class="material-symbols-outlined" style="font-size:16px">pause</span>Pause</button>
+          <button class="hud-btn" id="btn-restart" type="button"><span class="material-symbols-outlined" style="font-size:16px">replay</span>Restart</button>
+          <button class="hud-btn" id="btn-mute" type="button"><span class="material-symbols-outlined" style="font-size:16px">volume_up</span>Sound On</button>
+        </div>
+        <span class="timecode" id="timecode">00:00 / 00:30</span>
+        <div class="hud-btns">
+          <button class="hud-btn" id="btn-clean" type="button" title="Hide controls for screen recording (press H to toggle)">Clean Record Mode (H)</button>
+          <button class="hud-btn" id="btn-fs" type="button"><span class="material-symbols-outlined" style="font-size:16px">fullscreen</span>Fullscreen</button>
+          <a class="hud-btn" href="index.html">Back to App</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var DURATION = 30.0;
+      var playing = false;
+      var muted = false;
+      var currentTime = 0;
+      var lastTick = 0;
+      var lastSceneIdx = -1;
+      var otpPlayed = false;
+
+      var stage = document.getElementById('stage');
+      var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+      var scrub = document.getElementById('scrub');
+      var scrubFill = document.getElementById('scrub-fill');
+      var timecode = document.getElementById('timecode');
+      var btnPlay = document.getElementById('btn-play');
+      var btnMute = document.getElementById('btn-mute');
+      var overlay = document.getElementById('start-overlay');
+      var otpCells = Array.prototype.slice.call(document.querySelectorAll('#promo-otp .otp-cell'));
+      var verifiedRow = document.getElementById('promo-verified');
+
+      /* Web Audio synth soundtrack + subtle UI chimes */
+      var actx = null;
+      var masterGain = null;
+      var musicTimer = null;
+      var chordStep = 0;
+      var chords = [
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [196.00, 246.94, 293.66, 392.00], // G6
+        [164.81, 196.00, 246.94, 329.63]  // Em7
+      ];
+
+      function initAudio() {
+        if (actx) return;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        actx = new AC();
+        masterGain = actx.createGain();
+        masterGain.gain.value = muted ? 0 : 0.22;
+        masterGain.connect(actx.destination);
+      }
+
+      function playChord() {
+        if (!actx || !playing || muted) return;
+        var now = actx.currentTime;
+        var notes = chords[chordStep % chords.length];
+        chordStep++;
+        notes.forEach(function (freq) {
+          var osc = actx.createOscillator();
+          var g = actx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(0.08, now + 0.18);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
+          osc.connect(g); g.connect(masterGain);
+          osc.start(now); osc.stop(now + 2.4);
+        });
+      }
+
+      function playChime(freq) {
+        if (!actx || muted) return;
+        var now = actx.currentTime;
+        var osc = actx.createOscillator();
+        var g = actx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq || 660, now);
+        osc.frequency.exponentialRampToValueAtTime((freq || 660) * 1.25, now + 0.12);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + 0.38);
+      }
+
+      function startMusic() {
+        clearInterval(musicTimer);
+        playChord();
+        musicTimer = setInterval(playChord, 2400);
+      }
+      function stopMusic() { clearInterval(musicTimer); }
+
+      function updateOtpVisual(t) {
+        var digits = ['4', '8', '2', '9', '1', '7'];
+        if (t < 11.5) {
+          otpCells.forEach(function (c) { c.textContent = ''; c.classList.remove('filled'); });
+          verifiedRow.classList.remove('show');
+          otpPlayed = false;
+          return;
+        }
+        var rel = t - 12.2;
+        otpCells.forEach(function (c, i) {
+          if (rel >= i * 0.32) {
+            if (!c.classList.contains('filled')) {
+              c.textContent = digits[i];
+              c.classList.add('filled');
+              if (playing) playChime(520 + i * 55);
+            }
+          } else {
+            c.textContent = '';
+            c.classList.remove('filled');
+          }
+        });
+        if (rel >= 2.2) {
+          if (!otpPlayed) { otpPlayed = true; if (playing) playChime(880); }
+          verifiedRow.classList.add('show');
+        } else {
+          verifiedRow.classList.remove('show');
+        }
+      }
+
+      function render(t) {
+        var pct = Math.min(100, Math.max(0, (t / DURATION) * 100));
+        scrubFill.style.width = pct + '%';
+        var sec = Math.floor(t);
+        timecode.textContent = '00:' + String(sec).padStart(2, '0') + ' / 00:30';
+
+        var activeIdx = 0;
+        scenes.forEach(function (sc, idx) {
+          var s = parseFloat(sc.getAttribute('data-start'));
+          var e = parseFloat(sc.getAttribute('data-end'));
+          var on = t >= s && t < e;
+          sc.classList.toggle('active', on);
+          if (on) activeIdx = idx;
+        });
+        if (activeIdx !== lastSceneIdx) {
+          lastSceneIdx = activeIdx;
+          if (playing && activeIdx > 0) playChime(440 + activeIdx * 80);
+        }
+        updateOtpVisual(t);
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        if (!lastTick) lastTick = ts;
+        var dt = (ts - lastTick) / 1000;
+        lastTick = ts;
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          currentTime = DURATION;
+          render(currentTime);
+          pause();
+          return;
+        }
+        render(currentTime);
+        requestAnimationFrame(tick);
+      }
+
+      function play() {
+        initAudio();
+        if (actx && actx.state === 'suspended') actx.resume();
+        if (currentTime >= DURATION) { currentTime = 0; lastSceneIdx = -1; }
+        overlay.classList.add('hidden');
+        playing = true;
+        lastTick = 0;
+        btnPlay.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px">pause</span>Pause';
+        startMusic();
+        requestAnimationFrame(tick);
+      }
+
+      function pause() {
+        playing = false;
+        stopMusic();
+        btnPlay.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px">play_arrow</span>Play';
+      }
+
+      overlay.addEventListener('click', play);
+      btnPlay.addEventListener('click', function () { playing ? pause() : play(); });
+      document.getElementById('btn-restart').addEventListener('click', function () {
+        currentTime = 0; lastSceneIdx = -1; otpPlayed = false;
+        render(0); play();
+      });
+      btnMute.addEventListener('click', function () {
+        muted = !muted;
+        if (masterGain) masterGain.gain.value = muted ? 0 : 0.22;
+        btnMute.innerHTML = muted
+          ? '<span class="material-symbols-outlined" style="font-size:16px">volume_off</span>Muted'
+          : '<span class="material-symbols-outlined" style="font-size:16px">volume_up</span>Sound On';
+      });
+      document.getElementById('btn-clean').addEventListener('click', function () {
+        stage.classList.toggle('clean-mode');
+      });
+      document.getElementById('btn-fs').addEventListener('click', function () {
+        if (!document.fullscreenElement) stage.requestFullscreen && stage.requestFullscreen();
+        else document.exitFullscreen && document.exitFullscreen();
+      });
+      scrub.addEventListener('click', function (e) {
+        var rect = scrub.getBoundingClientRect();
+        currentTime = Math.max(0, Math.min(DURATION, ((e.clientX - rect.left) / rect.width) * DURATION));
+        render(currentTime);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'h' || e.key === 'H') stage.classList.toggle('clean-mode');
+        if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); }
+      });
+
+      render(0);
+    })();
+  </script>
+</body>
+</html>
