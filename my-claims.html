@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My claims — QuadFind</title>
-  <meta name="description" content="Track your claims and the items you reported on QuadFind.">
+  <title>Account &amp; claims — QuadFind</title>
+  <meta name="description" content="Manage your student profile photo, submitted claims, and reported campus items on QuadFind.">
   <link rel="icon" type="image/png" href="assets/logo-mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -23,25 +23,30 @@
       <div class="container">
         <div class="page-head">
           <div>
-            <h1 class="display-md">My claims</h1>
-            <p class="body-lg muted" style="margin-top:4px">Follow your claims and manage the items you reported.</p>
+            <h1 class="display-md">Student account &amp; claims</h1>
+            <p class="body-lg muted" style="margin-top:4px">Manage your profile photo, follow active claims, and review your campus reports.</p>
           </div>
         </div>
 
         <div id="gate" class="glass gate" hidden>
-          <span class="icon-wrap" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:9999px;background:var(--surface-container);color:var(--primary)"><span class="material-symbols-outlined icon-28" aria-hidden="true">lock</span></span>
+          <span class="icon-wrap" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:9999px;background:rgba(245,196,81,0.14);color:var(--gold);border:1px solid rgba(245,196,81,0.32)"><span class="material-symbols-outlined icon-28" aria-hidden="true">lock</span></span>
           <div>
-            <h2 class="headline-md">Log in to see your claims</h2>
-            <p class="body-md muted" style="margin-top:4px">Your claims and reports are tied to your <span class="mono-sm text-primary">.edu</span> account.</p>
+            <h2 class="headline-md">Sign in to access your account</h2>
+            <p class="body-md muted" style="margin-top:4px">Open an OTP-verified <span class="mono-sm text-gold">.edu</span> account or log in to manage your profile photo, claims, and reports.</p>
           </div>
-          <button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="login">Log in with .edu</button>
+          <div class="row wrap gap-sm" style="justify-content:center">
+            <button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="signup">Open .edu account</button>
+            <button type="button" class="btn btn-secondary btn-lg" data-action="open-auth" data-mode="login">Log in</button>
+          </div>
         </div>
 
         <div id="content" hidden>
-          <h2 class="headline-md section-title">Claims and messages</h2>
+          <section class="glass profile-banner" id="profile-banner" aria-label="Student profile"></section>
+
+          <h2 class="headline-md section-title">My claims &amp; messages</h2>
           <div id="claims-list" class="list"></div>
 
-          <h2 class="headline-md section-title">My reports</h2>
+          <h2 class="headline-md section-title">My posted reports</h2>
           <div id="reports-list" class="list"></div>
         </div>
       </div>

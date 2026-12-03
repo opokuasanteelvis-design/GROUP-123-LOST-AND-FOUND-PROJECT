@@ -196,6 +196,7 @@ QF.onReady(function () {
       question: found ? (s.question || 'What unique detail can you describe about this item?') : '',
       photo: s.photo,
       reporter: user.email,
+      reporterName: user.name,
       dateSeen: s.date,
       timeOfDay: s.time
     });

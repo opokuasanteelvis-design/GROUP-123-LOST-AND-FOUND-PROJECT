@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Browse items — QuadFind</title>
-  <meta name="description" content="Search recent campus turn-ins and lost item alerts by building, category, and status.">
+  <meta name="description" content="Search campus turn-ins and lost item alerts by building, category, and status.">
   <link rel="icon" type="image/png" href="assets/logo-mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -25,21 +25,20 @@
         <div class="page-head">
           <div>
             <h1 class="display-md">Campus lost &amp; found</h1>
-            <p class="body-lg muted" style="margin-top:4px">Search recent turn-ins or filter by building, category, and status.</p>
+            <p class="body-lg muted" style="margin-top:4px">Search active campus posts or filter by building, category, and status.</p>
           </div>
           <div class="pill">
             <span class="dot" aria-hidden="true"></span>
-            <span id="count-label" class="label-sm muted" aria-live="polite">Showing 0 of 0 items</span>
+            <span id="count-label" class="mono-sm" aria-live="polite">Showing 0 of 0 items</span>
           </div>
         </div>
 
-        <!-- Search and filter controls -->
         <section class="glass controls" aria-label="Search and filter controls">
           <div class="controls-top">
             <label class="input-icon search">
               <span class="sr-only">Search items by name, building, or ID</span>
               <span class="material-symbols-outlined" aria-hidden="true">search</span>
-              <input id="search-input" class="input" type="search" placeholder="Search items, buildings, or ID...">
+              <input id="search-input" class="input" type="search" placeholder="Search items, buildings, or #QF-1001...">
             </label>
             <label>
               <span class="sr-only">Filter by campus building</span>
@@ -66,16 +65,17 @@
           </div>
         </section>
 
-        <!-- Results -->
         <section aria-label="Campus items">
           <div id="items-grid" class="items-grid"></div>
           <div id="empty-state" class="empty" hidden>
-            <span class="icon-wrap"><span class="material-symbols-outlined icon-28" aria-hidden="true">search_off</span></span>
+            <span class="icon-wrap"><span class="material-symbols-outlined icon-28" id="empty-icon" aria-hidden="true">inventory_2</span></span>
             <div>
-              <h2 class="headline-md">No matching campus items</h2>
-              <p class="body-md muted" style="margin-top:4px">Try clearing a filter or searching by building name.</p>
+              <h2 class="headline-md" id="empty-title">No campus items posted yet</h2>
+              <p class="body-md muted" id="empty-desc" style="margin-top:4px">Be the first to report a lost or found item on campus.</p>
             </div>
-            <button type="button" class="btn btn-primary" id="reset-filters">Clear all filters</button>
+            <div id="empty-actions">
+              <a class="btn btn-primary" href="report.html">Post the first report</a>
+            </div>
           </div>
         </section>
       </div>
@@ -89,8 +89,8 @@
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="claim-title">
       <div class="stack gap-md">
         <div class="row between">
-          <span id="claim-code" class="mono-sm muted"></span>
-          <button type="button" class="btn-icon" id="claim-close" aria-label="Close dialog"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+          <span id="claim-code" class="mono-sm text-gold"></span>
+          <button type="button" class="btn-icon" id="claim-close" aria-label="Close dialog"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>
         </div>
         <div id="claim-media"></div>
         <div>
@@ -99,7 +99,7 @@
           <p id="claim-details" class="body-md" style="margin-top:8px" hidden></p>
         </div>
 
-        <form id="claim-form" class="stack gap-md" style="padding-top:16px;border-top:1px solid var(--outline-variant)" novalidate>
+        <form id="claim-form" class="stack gap-md" style="padding-top:16px;border-top:1px solid var(--hairline)" novalidate>
           <label class="field">
             <span class="label" id="claim-label">Ownership check</span>
             <span class="body-md muted" id="claim-question"></span>

@@ -1,16 +1,21 @@
 /* ==========================================================
-   QuadFind data layer (Version 1: browser localStorage)
-   Everything the UI needs from "the server" goes through
-   QF.data, so a real backend can replace this file later.
+   QuadFind data layer (browser localStorage — zero trial data)
+   All items, accounts, profile photos, and claims are created
+   solely by real users.
    ========================================================== */
 (function () {
   'use strict';
 
+  // Purge legacy v1 trial/seed keys so old demo items never linger
+  ['qf.items.v1', 'qf.users.v1', 'qf.session.v1', 'qf.claims.v1'].forEach(function (legacyKey) {
+    try { localStorage.removeItem(legacyKey); } catch (e) { /* ignore */ }
+  });
+
   var KEYS = {
-    items: 'qf.items.v1',
-    users: 'qf.users.v1',
-    session: 'qf.session.v1',
-    claims: 'qf.claims.v1'
+    items: 'qf.items.v2',
+    users: 'qf.users.v2',
+    session: 'qf.session.v2',
+    claims: 'qf.claims.v2'
   };
 
   var CATEGORIES = ['Electronics', 'Drinkware', 'Bags & Gear', 'IDs & Keys', 'Clothing', 'Other'];
@@ -29,7 +34,7 @@
     { name: 'North Gym Desk', note: 'Water bottles, gym bags, and locker keys.', hours: 'Daily \u00B7 6:00 AM \u2013 10:00 PM' }
   ];
 
-  // ---------- storage helpers ----------
+  /* ---------- storage helpers ---------- */
   function read(key, fallback) {
     try {
       var raw = localStorage.getItem(key);
@@ -47,30 +52,7 @@
     }
   }
 
-  // ---------- seed data (first visit only) ----------
-  function seedItems() {
-    var now = Date.now();
-    function m(min) { return now - min * 60000; }
-    return [
-      { id: '#QF-4082', title: 'AirPods Pro (2nd Gen)', status: 'Found', category: 'Electronics', building: 'Science Library', location: '3rd floor quiet study table, Science Library.', createdAt: m(14), question: 'What engraved initials or sticker is on the charging case?', details: '', photo: null, reporter: 'seed' },
-      { id: '#QF-4079', title: 'Matte Green Hydro Flask', status: 'Found', category: 'Drinkware', building: 'North Gym', location: 'Left by court 2 bleachers at North Gym.', createdAt: m(42), question: 'Which national park sticker is on the back of the bottle?', details: '', photo: null, reporter: 'seed' },
-      { id: '#QF-4076', title: 'TI-84 Plus CE Calculator', status: 'Lost', category: 'Electronics', building: 'Engineering Hall', location: 'Missing after Calc II lecture in Room 202.', createdAt: m(60), question: '', details: 'Initials written on the back slide cover.', photo: null, reporter: 'seed' },
-      { id: '#QF-4074', title: 'Olive Canvas Backpack', status: 'Returned', category: 'Bags & Gear', building: 'Student Union', location: 'Picked up by owner at Student Union Desk.', createdAt: m(120), question: 'Already returned and verified.', details: '', photo: null, reporter: 'seed' },
-      { id: '#QF-4071', title: 'Dorm Key Ring & Lanyard', status: 'Found', category: 'IDs & Keys', building: 'Student Union', location: 'Found on patio bench outside Student Union.', createdAt: m(180), question: 'What color is the woven lanyard attached to the ring?', details: '', photo: null, reporter: 'seed' },
-      { id: '#QF-4068', title: 'USB-C 65W Laptop Charger', status: 'Found', category: 'Electronics', building: 'Science Library', location: 'Turned in at 1st floor circulation desk.', createdAt: m(300), question: 'What brand or cable tie color is wrapped around the cord?', details: '', photo: null, reporter: 'seed' },
-      { id: '#QF-4066', title: 'Charcoal Zip Hoodie', status: 'Found', category: 'Clothing', building: 'Dining Commons', location: 'Draped over a chair near the east entrance.', createdAt: m(420), question: 'What logo or patch is on the left sleeve?', details: '', photo: null, reporter: 'seed' },
-      { id: '#QF-4063', title: 'Student ID Card', status: 'Returned', category: 'IDs & Keys', building: 'Engineering Hall', location: 'Collected from the lobby desk by its owner.', createdAt: m(540), question: 'Already returned and verified.', details: '', photo: null, reporter: 'seed' },
-      { id: '#QF-4060', title: 'Silver Wristwatch', status: 'Lost', category: 'Other', building: 'North Gym', location: 'Last seen in the men\u2019s locker room, bench 4.', createdAt: m(1500), question: '', details: 'Engraved on the back with a graduation date.', photo: null, reporter: 'seed' },
-      { id: '#QF-4058', title: 'Wireless Mouse', status: 'Returned', category: 'Electronics', building: 'Science Library', location: 'Returned at the 1st floor circulation desk.', createdAt: m(2700), question: 'Already returned and verified.', details: '', photo: null, reporter: 'seed' }
-    ];
-  }
-
-  function ensureSeeded() {
-    if (!read(KEYS.items, null)) write(KEYS.items, seedItems());
-  }
-  ensureSeeded();
-
-  // ---------- items ----------
+  /* ---------- items (starts empty — no trial/seed items) ---------- */
   function getItems() { return read(KEYS.items, []); }
   function getItem(id) {
     var items = getItems();
@@ -78,7 +60,7 @@
     return null;
   }
   function nextItemId() {
-    var max = 4000;
+    var max = 1000;
     getItems().forEach(function (it) {
       var n = parseInt(String(it.id).replace(/\D/g, ''), 10);
       if (n > max) max = n;
@@ -99,12 +81,12 @@
       details: data.details || '',
       photo: data.photo || null,
       reporter: data.reporter,
+      reporterName: data.reporterName || '',
       dateSeen: data.dateSeen || '',
       timeOfDay: data.timeOfDay || ''
     };
     items.unshift(item);
     if (!write(KEYS.items, items)) {
-      // Most likely the browser storage quota: retry without the photo.
       item.photo = null;
       items[0] = item;
       var ok = write(KEYS.items, items);
@@ -128,9 +110,7 @@
     write(KEYS.claims, getAllClaims().filter(function (c) { return c.itemId !== id; }));
   }
 
-  // ---------- users (demo only, not secure) ----------
-  // NOTE: passwords are only "hashed" with a trivial function so they are
-  // not stored in plain text. This is a front-end prototype, not real auth.
+  /* ---------- users & profile photos ---------- */
   function weakHash(str) {
     var h = 5381;
     for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
@@ -143,21 +123,62 @@
     for (var i = 0; i < users.length; i++) if (users[i].email === e) return users[i];
     return null;
   }
-  function addUser(name, email, password) {
+  function addUser(name, email, password, avatar) {
     var users = getUsers();
-    var user = { name: name.trim(), email: String(email).trim().toLowerCase(), pw: weakHash(password), createdAt: Date.now() };
+    var user = {
+      name: name.trim(),
+      email: String(email).trim().toLowerCase(),
+      pw: weakHash(password),
+      avatar: avatar || null,
+      verified: true,
+      createdAt: Date.now()
+    };
     users.push(user);
-    write(KEYS.users, users);
+    if (!write(KEYS.users, users)) {
+      user.avatar = null;
+      write(KEYS.users, users);
+    }
     return user;
+  }
+  function updateUser(email, patch) {
+    var e = String(email).trim().toLowerCase();
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].email === e) {
+        for (var k in patch) users[i][k] = patch[k];
+        if (!write(KEYS.users, users)) return null;
+        var sess = getSession();
+        if (sess && sess.email === e) {
+          setSession(users[i]);
+        }
+        return users[i];
+      }
+    }
+    return null;
   }
   function checkPassword(user, password) { return user.pw === weakHash(password); }
 
-  // ---------- session ----------
-  function getSession() { return read(KEYS.session, null); }
-  function setSession(user) { write(KEYS.session, { name: user.name, email: user.email }); }
+  /* ---------- session ---------- */
+  function getSession() {
+    var s = read(KEYS.session, null);
+    if (!s || !s.email) return null;
+    var u = findUser(s.email);
+    if (u) {
+      return { name: u.name, email: u.email, avatar: u.avatar || null, verified: !!u.verified };
+    }
+    return s;
+  }
+  function setSession(user) {
+    write(KEYS.session, {
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar || null,
+      verified: !!user.verified
+    });
+  }
   function clearSession() { try { localStorage.removeItem(KEYS.session); } catch (e) { /* ignore */ } }
 
-  // ---------- claims ----------
+  /* ---------- claims ---------- */
   function getAllClaims() { return read(KEYS.claims, []); }
   function getClaimsFor(email) {
     return getAllClaims().filter(function (c) { return c.email === email; });
@@ -173,7 +194,8 @@
       id: 'C-' + Date.now().toString(36),
       itemId: data.itemId,
       email: data.email,
-      type: data.type, // 'claim' (found item) or 'lead' (lost item)
+      claimantName: data.claimantName || '',
+      type: data.type,
       answer: data.answer,
       status: 'Pending',
       createdAt: Date.now()
@@ -204,7 +226,7 @@
     CATEGORY_ICONS: CATEGORY_ICONS,
     DESKS: DESKS,
     getItems: getItems, getItem: getItem, addItem: addItem, updateItem: updateItem, deleteItem: deleteItem,
-    getUsers: getUsers, findUser: findUser, addUser: addUser, checkPassword: checkPassword,
+    getUsers: getUsers, findUser: findUser, addUser: addUser, updateUser: updateUser, checkPassword: checkPassword,
     getSession: getSession, setSession: setSession, clearSession: clearSession,
     getAllClaims: getAllClaims, getClaimsFor: getClaimsFor, findClaim: findClaim,
     addClaim: addClaim, updateClaim: updateClaim, deleteClaim: deleteClaim

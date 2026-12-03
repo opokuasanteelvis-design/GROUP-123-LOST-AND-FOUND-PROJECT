@@ -10,12 +10,15 @@ QF.onReady(function () {
     sort: document.getElementById('sort-select'),
     grid: document.getElementById('items-grid'),
     empty: document.getElementById('empty-state'),
+    emptyIcon: document.getElementById('empty-icon'),
+    emptyTitle: document.getElementById('empty-title'),
+    emptyDesc: document.getElementById('empty-desc'),
+    emptyActions: document.getElementById('empty-actions'),
     count: document.getElementById('count-label'),
     statusTabs: document.getElementById('status-tabs'),
     chips: document.getElementById('cat-chips')
   };
 
-  /* ---------- controls ---------- */
   D.BUILDINGS.forEach(function (b) {
     var o = document.createElement('option');
     o.value = b; o.textContent = b;
@@ -37,6 +40,17 @@ QF.onReady(function () {
     ui.syncTabGlider(el.statusTabs, false);
   }
 
+  function resetFilters() {
+    el.search.value = '';
+    el.building.value = 'all';
+    el.sort.value = 'newest';
+    state.status = 'all';
+    state.category = 'all';
+    syncStatusTabs();
+    renderChips();
+    apply();
+  }
+
   el.statusTabs.addEventListener('click', function (e) {
     var t = e.target.closest('.tab');
     if (!t) return;
@@ -56,18 +70,10 @@ QF.onReady(function () {
   el.search.addEventListener('input', apply);
   el.building.addEventListener('change', apply);
   el.sort.addEventListener('change', apply);
-  document.getElementById('reset-filters').addEventListener('click', function () {
-    el.search.value = '';
-    el.building.value = 'all';
-    el.sort.value = 'newest';
-    state.status = 'all';
-    state.category = 'all';
-    syncStatusTabs();
-    renderChips();
-    apply();
+  el.emptyActions.addEventListener('click', function (e) {
+    if (e.target.closest('#reset-filters')) resetFilters();
   });
 
-  /* ---------- filtering and rendering ---------- */
   function apply() {
     var all = D.getItems();
     var q = el.search.value.trim().toLowerCase();
@@ -94,12 +100,23 @@ QF.onReady(function () {
     if (!list.length) {
       el.grid.innerHTML = '';
       el.empty.hidden = false;
+      if (total === 0) {
+        el.emptyIcon.textContent = 'inventory_2';
+        el.emptyTitle.textContent = 'No campus items posted yet';
+        el.emptyDesc.textContent = 'All trial data has been cleared. Report a lost or found item to populate the live feed.';
+        el.emptyActions.innerHTML = '<a class="btn btn-primary" href="report.html">Post the first report</a>';
+      } else {
+        el.emptyIcon.textContent = 'search_off';
+        el.emptyTitle.textContent = 'No matching campus items';
+        el.emptyDesc.textContent = 'Try clearing a filter or searching by building name.';
+        el.emptyActions.innerHTML = '<button type="button" class="btn btn-primary" id="reset-filters">Clear all filters</button>';
+      }
       return;
     }
     el.empty.hidden = true;
     el.grid.innerHTML = list.map(function (it, idx) {
       var action = it.status === 'Returned'
-        ? '<span class="label-sm text-primary">Verified</span>'
+        ? '<span class="label-sm text-gold">Returned</span>'
         : '<button type="button" class="btn-link" data-claim="' + ui.esc(it.id) + '">' + (it.status === 'Lost' ? 'I found this' : 'Claim item') + '</button>';
       return '<article class="glass item-card anim-card-rise" style="animation-delay:' + (idx * 45) + 'ms">' +
         ui.media(it) +
@@ -118,7 +135,6 @@ QF.onReady(function () {
     ui.requireAuth(function () { openClaim(id); }, 'login');
   });
 
-  /* ---------- claim drawer ---------- */
   var drawer = ui.drawer(document.getElementById('claim-backdrop'));
   var c = {
     code: document.getElementById('claim-code'),
@@ -170,9 +186,9 @@ QF.onReady(function () {
     if (isLead) {
       c.label.textContent = 'Tell the owner where it is';
       c.question.textContent = 'Where can the owner pick it up? For example, handed in at the Student Union Desk.';
-      c.answer.placeholder = 'e.g., Left at the North Gym desk';
+      c.answer.placeholder = 'e.g., Turned in at the desk';
       c.submit.textContent = 'Notify the owner';
-      c.foot.textContent = 'The owner will see your message under My claims.';
+      c.foot.textContent = 'The owner will see your message in their Account page.';
     } else {
       c.label.textContent = 'Ownership check';
       c.question.textContent = item.question || 'Describe a unique detail only the owner would know.';
@@ -183,7 +199,7 @@ QF.onReady(function () {
 
     var user = ui.auth.current();
     if (user && D.findClaim(item.id, user.email)) {
-      showFeedback(isLead ? 'You already told the owner about this item.' : 'You already have a claim on this item. Check My claims for its status.');
+      showFeedback(isLead ? 'You already sent a location update for this item.' : 'You already submitted a claim on this item.');
     }
     drawer.open();
   }
@@ -197,17 +213,16 @@ QF.onReady(function () {
     ui.requireAuth(function () {
       var user = ui.auth.current();
       if (item.reporter === user.email) { showError('This is your own report, so you cannot claim it.'); return; }
-      if (D.findClaim(item.id, user.email)) { showFeedback('You already have a claim on this item.'); return; }
+      if (D.findClaim(item.id, user.email)) { showFeedback('You already submitted a claim on this item.'); return; }
       var isLead = item.status === 'Lost';
-      D.addClaim({ itemId: item.id, email: user.email, type: isLead ? 'lead' : 'claim', answer: answer });
+      D.addClaim({ itemId: item.id, email: user.email, claimantName: user.name, type: isLead ? 'lead' : 'claim', answer: answer });
       showFeedback(isLead
-        ? 'Thanks! The owner will see where to find it.'
+        ? 'Message sent! The owner will see where to collect it.'
         : 'Claim submitted! Show your Student ID at the ' + item.building + ' desk.');
-      ui.toast(isLead ? 'Message sent to the owner.' : 'Claim submitted.', 'check_circle');
+      ui.toast(isLead ? 'Owner notified.' : 'Claim submitted.', 'check_circle');
     }, 'login');
   });
 
-  /* ---------- init ---------- */
   renderChips();
   apply();
 

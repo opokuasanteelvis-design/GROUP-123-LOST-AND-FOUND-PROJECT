@@ -1,6 +1,7 @@
 /* ==========================================================
-   QuadFind shared UI: header, footer, auth drawer, toast,
-   drawer controller and small helpers used on every page.
+   QuadFind shared UI: architectural dark-glass header/footer,
+   2-step .edu Sign-Up with 6-digit OTP verification,
+   profile picture upload/cropper, profile drawer, and toast.
    ========================================================== */
 (function () {
   'use strict';
@@ -29,7 +30,6 @@
     return '<span class="badge ' + cls + '">' + ui.esc(status) + '</span>';
   };
 
-  // Item picture: the uploaded photo, or a themed illustration placeholder.
   ui.media = function (item, cls) {
     cls = cls || '';
     if (item.photo) {
@@ -52,6 +52,40 @@
     return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
   };
 
+  ui.avatarHtml = function (user, sizeClass) {
+    var sc = sizeClass ? ' ' + sizeClass : '';
+    if (user && user.avatar) {
+      return '<img class="avatar-img' + sc + '" src="' + ui.esc(user.avatar) + '" alt="' + ui.esc(user.name || 'Profile') + '">';
+    }
+    return '<span class="avatar' + sc + '" aria-hidden="true">' + ui.esc(ui.initials(user ? user.name : '')) + '</span>';
+  };
+
+  /* ---------- square center-crop for profile photos ---------- */
+  ui.cropAvatar = function (file, cb) {
+    if (!file) { cb({ ok: false, error: 'No image selected.' }); return; }
+    if (!/^image\//.test(file.type)) { cb({ ok: false, error: 'Please select a PNG, JPG, or WebP image.' }); return; }
+    if (file.size > 5 * 1024 * 1024) { cb({ ok: false, error: 'Profile image must be 5 MB or smaller.' }); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var side = Math.min(img.width, img.height);
+        var sx = Math.round((img.width - side) / 2);
+        var sy = Math.round((img.height - side) / 2);
+        var canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, 180, 180);
+        cb({ ok: true, dataUrl: canvas.toDataURL('image/jpeg', 0.84) });
+      };
+      img.onerror = function () { cb({ ok: false, error: 'Could not decode that image file.' }); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { cb({ ok: false, error: 'Could not read that image file.' }); };
+    reader.readAsDataURL(file);
+  };
+
   /* ---------- toast ---------- */
   var toastEl = null, toastTimer = null;
   ui.toast = function (message, icon) {
@@ -65,7 +99,7 @@
     toastEl.innerHTML = '<span class="material-symbols-outlined icon-18 fill" aria-hidden="true">' + (icon || 'info') + '</span><span>' + ui.esc(message) + '</span>';
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3600);
   };
 
   /* ---------- sliding tab glider & scroll reveals ---------- */
@@ -182,32 +216,34 @@
     }
   });
 
-  /* ---------- auth (demo: simulated in the browser) ---------- */
+  /* ---------- auth + 6-digit OTP verification ---------- */
   var auth = {};
   auth.isEdu = function (email) { return /^[^\s@]+@[^\s@]+\.edu$/i.test(String(email).trim()); };
   auth.current = function () { return D.getSession(); };
-  auth.signUp = function (name, email, password) {
+
+  auth.validateSignUp = function (name, email, password) {
     if (!name.trim()) return { ok: false, error: 'Enter your full name.' };
-    if (!auth.isEdu(email)) return { ok: false, error: 'Use your campus .edu email address.' };
+    if (!auth.isEdu(email)) return { ok: false, error: 'Use a valid university .edu email address.' };
     if (password.length < 8) return { ok: false, error: 'Password must be at least 8 characters.' };
-    if (D.findUser(email)) return { ok: false, error: 'An account with that email already exists. Try logging in.' };
-    var user = D.addUser(name, email, password);
-    D.setSession(user);
-    return { ok: true, user: user };
+    if (D.findUser(email)) return { ok: false, error: 'An account with that email already exists. Log in instead.' };
+    return { ok: true };
   };
+
   auth.logIn = function (email, password) {
-    if (!auth.isEdu(email)) return { ok: false, error: 'Use your campus .edu email address.' };
+    if (!auth.isEdu(email)) return { ok: false, error: 'Use your university .edu email address.' };
     var user = D.findUser(email);
-    if (!user) return { ok: false, error: 'No account found for that email. Sign up first.' };
+    if (!user) return { ok: false, error: 'No account found for that email. Open an account first.' };
     if (!D.checkPassword(user, password)) return { ok: false, error: 'Incorrect password. Try again.' };
     D.setSession(user);
     return { ok: true, user: user };
   };
+
   auth.logOut = function () {
     D.clearSession();
+    if (profileDrawer && profileDrawer.isOpen()) profileDrawer.close();
     ui.renderHeader();
     ui.renderFooter();
-    ui.toast('You have been logged out.', 'logout');
+    ui.toast('Signed out of QuadFind.', 'logout');
     document.dispatchEvent(new CustomEvent('qf:authchange'));
   };
   ui.auth = auth;
@@ -219,12 +255,31 @@
     ui.openAuth(mode || 'login');
   };
 
-  /* ---------- auth tabs + forms ---------- */
+  function generateOtpCode() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      var arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return String(100000 + (arr[0] % 900000));
+    }
+    return String(Math.floor(100000 + Math.random() * 900000));
+  }
+
+  /* ---------- Auth Drawer (Sign up + Profile Photo + 6-digit OTP | Log in) ---------- */
+  var authDrawer = null, authSetMode = null;
+  var pendingOtp = null; // { name, email, password, avatar, code, expiresAt }
+  var otpCountdownTimer = null;
+  var signupAvatarData = null;
+
   ui.wireAuthTabs = function (root) {
     var tablist = root.querySelector('.tabs');
     var tabs = root.querySelectorAll('[role="tab"][data-mode]');
     var forms = root.querySelectorAll('form[data-mode]');
     function setMode(mode, instant) {
+      var otpView = root.querySelector('#otp-step-view');
+      var mainView = root.querySelector('#auth-main-view');
+      if (otpView) otpView.hidden = true;
+      if (mainView) mainView.hidden = false;
+      clearInterval(otpCountdownTimer);
       Array.prototype.forEach.call(tabs, function (t) {
         var sel = t.getAttribute('data-mode') === mode;
         t.setAttribute('aria-selected', sel ? 'true' : 'false');
@@ -246,67 +301,25 @@
     return setMode;
   };
 
-  ui.bindAuthForm = function (form, feedback, onDone) {
-    var mode = form.getAttribute('data-mode');
-    var err = form.querySelector('.form-error');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = function (n) { var el = form.elements[n]; return el ? el.value : ''; };
-      var res = mode === 'signup' ? auth.signUp(v('name'), v('email'), v('password')) : auth.logIn(v('email'), v('password'));
-      if (!res.ok) {
-        err.querySelector('span:last-child').textContent = res.error;
-        err.hidden = false;
+  function finishAuthSuccess(feedbackEl, msg) {
+    if (feedbackEl) {
+      feedbackEl.querySelector('span:last-child').textContent = msg;
+      feedbackEl.hidden = false;
+    }
+    ui.renderHeader();
+    ui.renderFooter();
+    document.dispatchEvent(new CustomEvent('qf:authchange'));
+    setTimeout(function () {
+      if (feedbackEl) feedbackEl.hidden = true;
+      var fn = ui.pending; ui.pending = null;
+      if (document.body.dataset.page === 'index') {
+        if (fn) { authDrawer.close(); fn(); } else { window.location.href = 'browse.html'; }
         return;
       }
-      err.hidden = true;
-      form.reset();
-      if (feedback) {
-        feedback.querySelector('span:last-child').textContent = (mode === 'signup' ? 'Account created! ' : 'Verified! ') + 'Opening your campus feed...';
-        feedback.hidden = false;
-      }
-      ui.renderHeader();
-      ui.renderFooter();
-      document.dispatchEvent(new CustomEvent('qf:authchange'));
-      setTimeout(function () {
-        if (feedback) feedback.hidden = true;
-        var fn = ui.pending; ui.pending = null;
-        if (document.body.dataset.page === 'index') {
-          if (fn) { authDrawer.close(); fn(); } else { window.location.href = 'browse.html'; }
-          return;
-        }
-        authDrawer.close();
-        if (fn) setTimeout(fn, 380);
-      }, 800);
-    });
-    form.addEventListener('input', function () { err.hidden = true; });
-  };
-
-  var authDrawer = null, authSetMode = null;
-
-  function authFormsHtml(prefix) {
-    return '' +
-      '<form data-mode="signup" id="' + prefix + '-signup" class="auth-panel" novalidate>' +
-        '<label class="field"><span class="label">Full name</span><input class="input" name="name" type="text" required placeholder="Maya Lin" autocomplete="name"></label>' +
-        '<label class="field"><span class="label">University email</span>' +
-          '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">school</span>' +
-          '<input class="input" name="email" type="email" required placeholder="mlin@campus.edu" inputmode="email" autocomplete="email"></span>' +
-          '<span class="hint">Requires an active .edu address</span></label>' +
-        '<label class="field"><span class="label">Password</span><input class="input" name="password" type="password" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password"></label>' +
-        '<div class="form-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
-        '<button class="btn btn-primary btn-lg btn-block" type="submit">Create student account</button>' +
-      '</form>' +
-      '<form data-mode="login" id="' + prefix + '-login" class="auth-panel" hidden novalidate>' +
-        '<label class="field"><span class="label">University email</span>' +
-          '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">school</span>' +
-          '<input class="input" name="email" type="email" required placeholder="mlin@campus.edu" inputmode="email" autocomplete="email"></span></label>' +
-        '<label class="field"><span class="row between"><span class="label">Password</span>' +
-          '<button class="btn-link small" type="button" data-action="forgot">Forgot password?</button></span>' +
-          '<input class="input" name="password" type="password" required placeholder="Enter your password" autocomplete="current-password"></label>' +
-        '<div class="form-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
-        '<button class="btn btn-primary btn-lg btn-block" type="submit">Log in with .edu</button>' +
-      '</form>';
+      authDrawer.close();
+      if (fn) setTimeout(fn, 360);
+    }, 750);
   }
-  ui.authFormsHtml = authFormsHtml;
 
   function initAuthDrawer() {
     var wrap = document.createElement('div');
@@ -315,27 +328,313 @@
     wrap.innerHTML =
       '<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-heading">' +
         '<div>' +
-          '<div class="row between" style="margin-bottom:24px">' +
-            '<div class="row gap-sm"><img class="brand-logo sm" src="assets/logo-mark.png" alt="" width="30" height="30"><h2 id="drawer-heading" class="headline-md">Student access</h2></div>' +
-            '<button type="button" class="btn-icon" data-action="close-auth" aria-label="Close dialog"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>' +
+          '<div class="row between" style="margin-bottom:20px">' +
+            '<div class="row gap-sm"><span class="gold-dot" aria-hidden="true"></span><img class="brand-logo sm" src="assets/logo-mark.png" alt="" width="28" height="28"><h2 id="drawer-heading" class="headline-md">Student account</h2></div>' +
+            '<button type="button" class="btn-icon" data-action="close-auth" aria-label="Close dialog"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>' +
           '</div>' +
+
           '<div id="drawer-auth">' +
-            '<div role="tablist" aria-label="Drawer authentication" class="tabs">' +
-              '<button role="tab" type="button" class="tab" data-mode="signup" aria-selected="true">Sign up</button>' +
-              '<button role="tab" type="button" class="tab" data-mode="login" aria-selected="false" tabindex="-1">Log in</button>' +
+            '<div id="auth-main-view">' +
+              '<div role="tablist" aria-label="Student authentication" class="tabs">' +
+                '<button role="tab" type="button" class="tab" data-mode="signup" aria-selected="true">Open account</button>' +
+                '<button role="tab" type="button" class="tab" data-mode="login" aria-selected="false" tabindex="-1">Log in</button>' +
+              '</div>' +
+
+              /* Sign Up Step 1: Profile Photo + Details */
+              '<form data-mode="signup" id="drawer-signup-form" class="auth-panel" novalidate>' +
+                '<div class="avatar-picker">' +
+                  '<label for="signup-avatar-input" class="avatar-drop" title="Upload profile picture">' +
+                    '<img id="signup-avatar-preview" class="avatar-img xl" alt="Profile preview" hidden>' +
+                    '<span id="signup-avatar-placeholder" class="avatar xl"><span class="material-symbols-outlined icon-28" aria-hidden="true">add_a_photo</span></span>' +
+                    '<span class="avatar-cam-badge" aria-hidden="true"><span class="material-symbols-outlined icon-14">photo_camera</span></span>' +
+                    '<input id="signup-avatar-input" type="file" accept="image/*" class="sr-only">' +
+                  '</label>' +
+                  '<div class="avatar-picker-meta">' +
+                    '<span class="label-lg">Profile picture</span>' +
+                    '<span class="hint">Optional JPG or PNG, auto-cropped</span>' +
+                    '<button type="button" id="signup-avatar-clear" class="btn-link small" hidden>Remove photo</button>' +
+                  '</div>' +
+                '</div>' +
+
+                '<label class="field"><span class="label">Full name</span>' +
+                  '<input class="input" name="name" type="text" required placeholder="Enter your full name" autocomplete="name"></label>' +
+
+                '<label class="field"><span class="label">University .edu email</span>' +
+                  '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">school</span>' +
+                  '<input class="input" name="email" type="email" required placeholder="student@university.edu" inputmode="email" autocomplete="email"></span>' +
+                  '<span class="hint">We will send a 6-digit OTP verification code</span></label>' +
+
+                '<label class="field"><span class="label">Password</span>' +
+                  '<input class="input" name="password" type="password" required minlength="8" placeholder="Minimum 8 characters" autocomplete="new-password"></label>' +
+
+                '<div class="form-error" id="signup-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+                '<button class="btn btn-primary btn-lg btn-block" type="submit">Send 6-digit OTP code</button>' +
+              '</form>' +
+
+              /* Log In Form */
+              '<form data-mode="login" id="drawer-login-form" class="auth-panel" hidden novalidate>' +
+                '<label class="field"><span class="label">University .edu email</span>' +
+                  '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">school</span>' +
+                  '<input class="input" name="email" type="email" required placeholder="student@university.edu" inputmode="email" autocomplete="email"></span></label>' +
+
+                '<label class="field"><span class="row between"><span class="label">Password</span>' +
+                  '<button class="btn-link small" type="button" data-action="forgot">Forgot password?</button></span>' +
+                  '<input class="input" name="password" type="password" required placeholder="Enter your password" autocomplete="current-password"></label>' +
+
+                '<div class="form-error" id="login-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+                '<button class="btn btn-primary btn-lg btn-block" type="submit">Log in to QuadFind</button>' +
+              '</form>' +
             '</div>' +
-            authFormsHtml('drawer-panel') +
-            '<div id="drawer-auth-feedback" class="feedback" role="status" hidden style="margin-top:16px"><span class="material-symbols-outlined fill" aria-hidden="true">check_circle</span><span></span></div>' +
+
+            /* Sign Up Step 2: 6-Digit OTP Verification */
+            '<div id="otp-step-view" class="otp-panel" hidden>' +
+              '<button type="button" class="btn-link small" id="otp-back-btn"><span class="material-symbols-outlined icon-18" aria-hidden="true">arrow_back</span>Edit account details</button>' +
+              '<div>' +
+                '<h3 class="headline-md">Enter verification code</h3>' +
+                '<p class="body-md muted" style="margin-top:4px">We sent a 6-digit one-time code to <span class="mono-sm text-gold" id="otp-target-email"></span>.</p>' +
+              '</div>' +
+
+              '<div class="otp-inbox-card" role="status" aria-live="polite">' +
+                '<div class="row between gap-sm">' +
+                  '<span class="row gap-xs"><span class="material-symbols-outlined icon-18 text-gold" aria-hidden="true">mark_email_unread</span><span class="label-sm">Campus Mail OTP</span></span>' +
+                  '<button type="button" class="btn-link small" id="otp-autofill-btn">Auto-fill code</button>' +
+                '</div>' +
+                '<p class="body-md" style="margin-top:4px">Your verification code is <strong class="mono-lg text-gold" id="otp-demo-code">------</strong></p>' +
+              '</div>' +
+
+              '<form id="otp-verify-form" class="stack gap-md" novalidate>' +
+                '<div class="otp-boxes" role="group" aria-label="6-digit verification code">' +
+                  '<input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1 of 6" autocomplete="one-time-code">' +
+                  '<input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2 of 6">' +
+                  '<input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3 of 6">' +
+                  '<input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4 of 6">' +
+                  '<input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5 of 6">' +
+                  '<input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6 of 6">' +
+                '</div>' +
+
+                '<div class="row between">' +
+                  '<span class="mono-sm muted" id="otp-timer-label">Code valid for 05:00</span>' +
+                  '<button type="button" class="btn-link small" id="otp-resend-btn">Resend code</button>' +
+                '</div>' +
+
+                '<div class="form-error" id="otp-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+                '<button type="submit" class="btn btn-primary btn-lg btn-block">Verify OTP &amp; create account</button>' +
+              '</form>' +
+            '</div>' +
+
+            '<div id="drawer-auth-feedback" class="feedback" role="status" hidden style="margin-top:16px"><span class="material-symbols-outlined fill" aria-hidden="true">verified</span><span></span></div>' +
           '</div>' +
         '</div>' +
-        '<p class="drawer-foot">Only verified campus <span class="mono-sm text-primary">.edu</span> accounts can view exact desk locations and submit item claims.</p>' +
+        '<p class="drawer-foot">Every student account is protected with <span class="mono-sm text-gold">.edu</span> OTP verification.</p>' +
       '</aside>';
+
     document.body.appendChild(wrap);
     authDrawer = ui.drawer(wrap);
     authSetMode = ui.wireAuthTabs(wrap.querySelector('#drawer-auth'));
-    Array.prototype.forEach.call(wrap.querySelectorAll('form[data-mode]'), function (f) {
-      ui.bindAuthForm(f, wrap.querySelector('#drawer-auth-feedback'));
+
+    /* Wire Sign-Up Avatar Picker */
+    var avInput = wrap.querySelector('#signup-avatar-input');
+    var avPrev = wrap.querySelector('#signup-avatar-preview');
+    var avPh = wrap.querySelector('#signup-avatar-placeholder');
+    var avClear = wrap.querySelector('#signup-avatar-clear');
+    var signupErr = wrap.querySelector('#signup-error');
+
+    function resetSignupAvatar() {
+      signupAvatarData = null;
+      avInput.value = '';
+      avPrev.hidden = true;
+      avPrev.removeAttribute('src');
+      avPh.hidden = false;
+      avClear.hidden = true;
+    }
+
+    avInput.addEventListener('change', function () {
+      var f = avInput.files && avInput.files[0];
+      if (!f) return;
+      ui.cropAvatar(f, function (res) {
+        if (!res.ok) {
+          signupErr.querySelector('span:last-child').textContent = res.error;
+          signupErr.hidden = false;
+          resetSignupAvatar();
+          return;
+        }
+        signupErr.hidden = true;
+        signupAvatarData = res.dataUrl;
+        avPrev.src = res.dataUrl;
+        avPrev.hidden = false;
+        avPh.hidden = true;
+        avClear.hidden = false;
+      });
     });
+    avClear.addEventListener('click', resetSignupAvatar);
+
+    /* Wire OTP boxes */
+    var otpBoxes = Array.prototype.slice.call(wrap.querySelectorAll('.otp-box'));
+    var otpErr = wrap.querySelector('#otp-error');
+
+    function clearOtpBoxes() {
+      otpBoxes.forEach(function (b) { b.value = ''; });
+      otpErr.hidden = true;
+    }
+    function readOtpBoxes() {
+      return otpBoxes.map(function (b) { return b.value.trim(); }).join('');
+    }
+    function fillOtpBoxes(codeStr) {
+      var digits = String(codeStr || '').replace(/\D/g, '').slice(0, 6).split('');
+      otpBoxes.forEach(function (b, idx) { b.value = digits[idx] || ''; });
+      otpErr.hidden = true;
+      var lastIdx = Math.min(5, Math.max(0, digits.length - 1));
+      if (otpBoxes[lastIdx]) otpBoxes[lastIdx].focus();
+    }
+
+    otpBoxes.forEach(function (box, idx) {
+      box.addEventListener('input', function () {
+        otpErr.hidden = true;
+        var v = box.value.replace(/\D/g, '');
+        if (v.length > 1) {
+          fillOtpBoxes(v);
+          return;
+        }
+        box.value = v;
+        if (v && idx < 5) otpBoxes[idx + 1].focus();
+      });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace' && !box.value && idx > 0) {
+          otpBoxes[idx - 1].value = '';
+          otpBoxes[idx - 1].focus();
+        } else if (e.key === 'ArrowLeft' && idx > 0) {
+          otpBoxes[idx - 1].focus();
+        } else if (e.key === 'ArrowRight' && idx < 5) {
+          otpBoxes[idx + 1].focus();
+        }
+      });
+      box.addEventListener('paste', function (e) {
+        var pasted = (e.clipboardData || window.clipboardData).getData('text');
+        if (pasted && /\d/.test(pasted)) {
+          e.preventDefault();
+          fillOtpBoxes(pasted);
+        }
+      });
+    });
+
+    function startOtpCountdown() {
+      clearInterval(otpCountdownTimer);
+      var timerEl = wrap.querySelector('#otp-timer-label');
+      function tick() {
+        if (!pendingOtp) return;
+        var rem = Math.max(0, Math.ceil((pendingOtp.expiresAt - Date.now()) / 1000));
+        var mm = String(Math.floor(rem / 60)).padStart(2, '0');
+        var ss = String(rem % 60).padStart(2, '0');
+        timerEl.textContent = rem > 0 ? ('Code valid for ' + mm + ':' + ss) : 'Code expired — click Resend code';
+      }
+      tick();
+      otpCountdownTimer = setInterval(tick, 1000);
+    }
+
+    function issueOtp() {
+      pendingOtp.code = generateOtpCode();
+      pendingOtp.expiresAt = Date.now() + 5 * 60 * 1000;
+      wrap.querySelector('#otp-target-email').textContent = pendingOtp.email;
+      wrap.querySelector('#otp-demo-code').textContent = pendingOtp.code;
+      clearOtpBoxes();
+      startOtpCountdown();
+      ui.toast('OTP code ' + pendingOtp.code + ' sent to ' + pendingOtp.email, 'mark_email_Read');
+      setTimeout(function () { if (otpBoxes[0]) otpBoxes[0].focus(); }, 60);
+    }
+
+    /* Step 1 Submit -> Move to OTP Step 2 */
+    var signupForm = wrap.querySelector('#drawer-signup-form');
+    signupForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = signupForm.elements.name.value;
+      var email = signupForm.elements.email.value;
+      var password = signupForm.elements.password.value;
+      var check = auth.validateSignUp(name, email, password);
+      if (!check.ok) {
+        signupErr.querySelector('span:last-child').textContent = check.error;
+        signupErr.hidden = false;
+        return;
+      }
+      signupErr.hidden = true;
+      pendingOtp = {
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password: password,
+        avatar: signupAvatarData,
+        code: '',
+        expiresAt: 0
+      };
+      wrap.querySelector('#auth-main-view').hidden = true;
+      wrap.querySelector('#otp-step-view').hidden = false;
+      issueOtp();
+    });
+    signupForm.addEventListener('input', function () { signupErr.hidden = true; });
+
+    wrap.querySelector('#otp-back-btn').addEventListener('click', function () {
+      clearInterval(otpCountdownTimer);
+      wrap.querySelector('#otp-step-view').hidden = true;
+      wrap.querySelector('#auth-main-view').hidden = false;
+      requestAnimationFrame(function () { ui.refreshTabGliders(wrap, true); });
+    });
+
+    wrap.querySelector('#otp-resend-btn').addEventListener('click', function () {
+      if (!pendingOtp) return;
+      issueOtp();
+    });
+
+    wrap.querySelector('#otp-autofill-btn').addEventListener('click', function () {
+      if (!pendingOtp) return;
+      fillOtpBoxes(pendingOtp.code);
+    });
+
+    /* Step 2 OTP Verify Submit */
+    wrap.querySelector('#otp-verify-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!pendingOtp) return;
+      var entered = readOtpBoxes();
+      if (entered.length < 6) {
+        otpErr.querySelector('span:last-child').textContent = 'Enter all 6 digits of your verification code.';
+        otpErr.hidden = false;
+        return;
+      }
+      if (Date.now() > pendingOtp.expiresAt) {
+        otpErr.querySelector('span:last-child').textContent = 'That OTP code expired. Click Resend code for a fresh one.';
+        otpErr.hidden = false;
+        return;
+      }
+      if (entered !== pendingOtp.code) {
+        otpErr.querySelector('span:last-child').textContent = 'Invalid OTP code. Check the 6-digit code and try again.';
+        otpErr.hidden = false;
+        return;
+      }
+      otpErr.hidden = true;
+      clearInterval(otpCountdownTimer);
+      var created = D.addUser(pendingOtp.name, pendingOtp.email, pendingOtp.password, pendingOtp.avatar);
+      D.setSession(created);
+      pendingOtp = null;
+      signupForm.reset();
+      resetSignupAvatar();
+      wrap.querySelector('#otp-step-view').hidden = true;
+      wrap.querySelector('#auth-main-view').hidden = false;
+      finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Email verified via OTP! Opening your account...');
+    });
+
+    /* Log In Submit */
+    var loginForm = wrap.querySelector('#drawer-login-form');
+    var loginErr = wrap.querySelector('#login-error');
+    loginForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var res = auth.logIn(loginForm.elements.email.value, loginForm.elements.password.value);
+      if (!res.ok) {
+        loginErr.querySelector('span:last-child').textContent = res.error;
+        loginErr.hidden = false;
+        return;
+      }
+      loginErr.hidden = true;
+      loginForm.reset();
+      finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Welcome back! Opening your campus feed...');
+    });
+    loginForm.addEventListener('input', function () { loginErr.hidden = true; });
   }
 
   ui.openAuth = function (mode) {
@@ -344,36 +643,171 @@
   };
   ui.closeAuth = function () { authDrawer.close(); };
 
-  /* ---------- header / footer ---------- */
+  /* ---------- Profile Settings Drawer (Edit Profile Picture & Name Anytime) ---------- */
+  var profileDrawer = null;
+  var profileAvatarDraft = null;
+
+  function syncProfileDrawerFields() {
+    if (!profileDrawer) return;
+    var user = auth.current();
+    if (!user) return;
+    var root = profileDrawer.el;
+    profileAvatarDraft = user.avatar || null;
+    root.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml(user, 'xxl');
+    root.querySelector('#prof-remove-photo').hidden = !user.avatar;
+    root.querySelector('#prof-name-input').value = user.name || '';
+    root.querySelector('#prof-email-display').textContent = user.email || '';
+    root.querySelector('#prof-error').hidden = true;
+  }
+
+  function initProfileDrawer() {
+    var wrap = document.createElement('div');
+    wrap.id = 'profile-drawer-backdrop';
+    wrap.className = 'drawer-backdrop';
+    wrap.innerHTML =
+      '<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="prof-heading">' +
+        '<div class="stack gap-lg">' +
+          '<div class="row between">' +
+            '<div class="row gap-sm"><span class="gold-dot" aria-hidden="true"></span><h2 id="prof-heading" class="headline-md">Student profile</h2></div>' +
+            '<button type="button" class="btn-icon" data-action="close-profile" aria-label="Close dialog"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>' +
+          '</div>' +
+
+          '<div class="profile-hero-box">' +
+            '<div id="prof-avatar-slot"></div>' +
+            '<div class="stack gap-xs" style="align-items:center">' +
+              '<span class="badge badge-verified"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">verified</span>.edu OTP Verified</span>' +
+              '<span class="mono-sm muted" id="prof-email-display"></span>' +
+            '</div>' +
+            '<div class="row wrap gap-sm" style="justify-content:center">' +
+              '<label for="prof-photo-input" class="btn btn-secondary" style="cursor:pointer">' +
+                '<span class="material-symbols-outlined icon-18" aria-hidden="true">upload</span>Upload photo' +
+                '<input id="prof-photo-input" type="file" accept="image/*" class="sr-only">' +
+              '</label>' +
+              '<button type="button" class="btn btn-secondary" id="prof-remove-photo" hidden>Remove photo</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<form id="prof-save-form" class="stack gap-md" novalidate>' +
+            '<label class="field">' +
+              '<span class="label">Display name</span>' +
+              '<input class="input" id="prof-name-input" type="text" required maxlength="60" placeholder="Your full name">' +
+            '</label>' +
+            '<div class="form-error" id="prof-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+            '<button type="submit" class="btn btn-primary btn-lg btn-block">Save profile changes</button>' +
+          '</form>' +
+        '</div>' +
+
+        '<div class="drawer-foot row between">' +
+          '<a class="btn-link" href="my-claims.html">View my claims &amp; reports</a>' +
+          '<button type="button" class="btn btn-secondary" data-action="logout">Log out</button>' +
+        '</div>' +
+      '</aside>';
+
+    document.body.appendChild(wrap);
+    profileDrawer = ui.drawer(wrap);
+
+    var photoInput = wrap.querySelector('#prof-photo-input');
+    var removeBtn = wrap.querySelector('#prof-remove-photo');
+    var errEl = wrap.querySelector('#prof-error');
+
+    photoInput.addEventListener('change', function () {
+      var f = photoInput.files && photoInput.files[0];
+      if (!f) return;
+      ui.cropAvatar(f, function (res) {
+        if (!res.ok) {
+          errEl.querySelector('span:last-child').textContent = res.error;
+          errEl.hidden = false;
+          return;
+        }
+        errEl.hidden = true;
+        profileAvatarDraft = res.dataUrl;
+        var u = auth.current() || { name: '' };
+        wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: profileAvatarDraft }, 'xxl');
+        removeBtn.hidden = false;
+      });
+    });
+
+    removeBtn.addEventListener('click', function () {
+      profileAvatarDraft = null;
+      photoInput.value = '';
+      var u = auth.current() || { name: '' };
+      wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: null }, 'xxl');
+      removeBtn.hidden = true;
+    });
+
+    wrap.querySelector('#prof-save-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var u = auth.current();
+      if (!u) return;
+      var newName = wrap.querySelector('#prof-name-input').value.trim();
+      if (!newName) {
+        errEl.querySelector('span:last-child').textContent = 'Enter a display name.';
+        errEl.hidden = false;
+        return;
+      }
+      var updated = D.updateUser(u.email, { name: newName, avatar: profileAvatarDraft });
+      if (!updated) {
+        errEl.querySelector('span:last-child').textContent = 'Browser storage is full. Try removing old photos first.';
+        errEl.hidden = false;
+        return;
+      }
+      errEl.hidden = true;
+      ui.renderHeader();
+      ui.renderFooter();
+      document.dispatchEvent(new CustomEvent('qf:authchange'));
+      ui.toast('Profile updated.', 'check_circle');
+      profileDrawer.close();
+    });
+  }
+
+  ui.openProfile = function () {
+    if (!auth.current()) { ui.openAuth('login'); return; }
+    syncProfileDrawerFields();
+    profileDrawer.open();
+  };
+  ui.closeProfile = function () { if (profileDrawer) profileDrawer.close(); };
+
+  /* ---------- Architectural Header & Slim Gold-Dot Footer ---------- */
   ui.renderHeader = function () {
     var host = document.getElementById('site-header');
     if (!host) return;
     var page = document.body.dataset.page;
-    var landing = page === 'index';
     var user = auth.current();
 
-    var links = landing
-      ? [['index.html', 'Home', 'index'], ['browse.html', 'Browse items', ''], ['#recent-finds', 'Recent finds', ''], ['#how-it-works', 'How it works', ''], ['#campus-desks', 'Campus desks', '']]
-      : [['index.html', 'Home', ''], ['browse.html', 'Browse items', 'browse'], ['report.html', 'Report item', 'report'], ['my-claims.html', 'My claims', 'my-claims'], ['index.html#campus-desks', 'Campus desks', '']];
+    var links = [
+      ['index.html', 'Home', 'index', 'home'],
+      ['browse.html', 'Browse', 'browse', 'travel_explore'],
+      ['report.html', 'Report', 'report', 'add_location_alt'],
+      ['my-claims.html', 'Account', 'my-claims', 'verified_user']
+    ];
     var nav = links.map(function (l) {
-      return '<a href="' + l[0] + '"' + (l[2] && l[2] === page ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
+      return '<a href="' + l[0] + '"' + (l[2] === page ? ' aria-current="page"' : '') + '>' +
+        '<span class="material-symbols-outlined nav-ico" aria-hidden="true">' + l[3] + '</span>' +
+        '<span>' + l[1] + '</span></a>';
     }).join('');
 
     var actions;
     if (user) {
       actions =
-        '<a class="btn btn-primary btn-pill-nav" href="report.html"><span class="material-symbols-outlined icon-18" aria-hidden="true">add_circle</span>Report item</a>' +
-        '<span class="user-chip"><span class="avatar" aria-hidden="true">' + ui.esc(ui.initials(user.name)) + '</span><span class="label-sm">' + ui.esc(user.name) + '</span></span>' +
-        '<button type="button" class="btn-link muted-link" data-action="logout">Log out</button>';
+        '<a class="btn btn-primary btn-pill" href="report.html"><span class="material-symbols-outlined icon-16" aria-hidden="true">add</span>Report item</a>' +
+        '<button type="button" class="profile-trigger" data-action="open-profile" title="Edit profile & photo">' +
+          ui.avatarHtml(user, 'sm') +
+          '<span class="profile-name">' + ui.esc(user.name.split(' ')[0]) + '</span>' +
+        '</button>' +
+        '<button type="button" class="btn-nav-ghost" data-action="logout">Log out</button>';
     } else {
       actions =
         '<button type="button" class="btn-nav-ghost" data-action="open-auth" data-mode="login">Log in</button>' +
-        '<button type="button" class="btn-nav-pill" data-action="open-auth" data-mode="signup">Sign up</button>';
+        '<button type="button" class="btn btn-primary btn-pill" data-action="open-auth" data-mode="signup">Open account</button>';
     }
 
     host.innerHTML =
-      '<header class="site-header"><div class="container bar">' +
-        '<a class="brand" href="index.html"><img class="brand-logo" src="assets/logo-mark.png" alt="QuadFind logo" width="38" height="38"><span class="brand-name">QUAD FIND</span></a>' +
+      '<header class="site-header"><div class="bar">' +
+        '<a class="brand" href="index.html">' +
+          '<span class="gold-dot" aria-hidden="true"></span>' +
+          '<img class="brand-logo" src="assets/logo-mark.png" alt="QuadFind logo" width="32" height="32">' +
+          '<span class="brand-name">QUAD FIND</span>' +
+        '</a>' +
         '<nav class="site-nav app" aria-label="Primary navigation">' + nav + '</nav>' +
         '<div class="header-actions">' + actions + '</div>' +
       '</div></header>';
@@ -384,13 +818,16 @@
     if (!host) return;
     var user = auth.current();
     var right = user
-      ? '<a class="btn-link muted-link" href="report.html">Report an item</a><a class="btn-link muted-link" href="my-claims.html">My claims</a>'
-      : '<button type="button" class="btn-link muted-link" data-action="open-auth" data-mode="signup">Student Sign Up</button>' +
-        '<button type="button" class="btn-link muted-link" data-action="open-auth" data-mode="login">Student Log In</button>';
+      ? '<a class="footer-dot-link" href="browse.html"><span class="gold-dot sm" aria-hidden="true"></span>Browse feed</a>' +
+        '<a class="footer-dot-link" href="report.html"><span class="gold-dot sm" aria-hidden="true"></span>Report item</a>' +
+        '<button type="button" class="footer-dot-link" data-action="open-profile"><span class="gold-dot sm" aria-hidden="true"></span>Profile &amp; photo</button>'
+      : '<a class="footer-dot-link" href="browse.html"><span class="gold-dot sm" aria-hidden="true"></span>Browse feed</a>' +
+        '<button type="button" class="footer-dot-link" data-action="open-auth" data-mode="signup"><span class="gold-dot sm" aria-hidden="true"></span>Open .edu account</button>' +
+        '<button type="button" class="footer-dot-link" data-action="open-auth" data-mode="login"><span class="gold-dot sm" aria-hidden="true"></span>Student log in</button>';
     host.innerHTML =
-      '<footer class="site-footer"><div class="container row wrap between gap-md">' +
-        '<div class="row gap-sm"><img class="brand-logo sm" src="assets/logo-mark.png" alt="" width="28" height="28"><span class="brand-name sm">QUAD FIND</span><span class="body-md muted">Campus Lost &amp; Found Network</span></div>' +
-        '<div class="row gap-lg">' + right + '</div>' +
+      '<footer class="site-footer"><div class="footer-bar">' +
+        '<div class="row gap-sm"><span class="gold-dot sm" aria-hidden="true"></span><img class="brand-logo xs" src="assets/logo-mark.png" alt="" width="22" height="22"><span class="brand-name sm">QUAD FIND</span><span class="body-sm muted">Campus Lost &amp; Found</span></div>' +
+        '<div class="row wrap gap-lg">' + right + '</div>' +
       '</div></footer>';
   };
 
@@ -401,13 +838,16 @@
     var a = t.getAttribute('data-action');
     if (a === 'open-auth') { ui.pending = null; ui.openAuth(t.getAttribute('data-mode')); }
     else if (a === 'close-auth') ui.closeAuth();
+    else if (a === 'open-profile') ui.openProfile();
+    else if (a === 'close-profile') ui.closeProfile();
     else if (a === 'logout') auth.logOut();
-    else if (a === 'forgot') ui.toast('Password reset needs the backend planned for Phase 2.', 'lock_reset');
+    else if (a === 'forgot') ui.toast('Password reset will connect to campus SSO in Phase 2.', 'lock_reset');
   });
 
   /* ---------- init ---------- */
   function init() {
     initAuthDrawer();
+    initProfileDrawer();
     ui.renderHeader();
     ui.renderFooter();
     ui.isReady = true;
@@ -420,7 +860,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  // Page scripts call QF.onReady(fn) to run once header/drawers exist.
   QF.onReady = function (fn) {
     if (ui.isReady) fn();
     else document.addEventListener('qf:ready', function () { fn(); }, { once: true });
