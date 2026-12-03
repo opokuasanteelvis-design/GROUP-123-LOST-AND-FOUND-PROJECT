@@ -26,26 +26,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Preserved user wave background + subtle ambient depth */
+/* Clean full-bleed background image only (no extra tint overlays) */
 body::before {
   content: "";
   position: fixed;
-  inset: -4%;
-  z-index: -2;
-  background: var(--canvas-bg) url("../assets/site-bg.jpg") center top / cover no-repeat;
-  transform: scale(1.05);
-  animation: bgDrift 24s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
+  inset: -3%;
   z-index: -1;
-  background:
-    radial-gradient(640px circle at 84% 16%, rgba(192, 38, 211, 0.16), transparent 65%),
-    radial-gradient(560px circle at 14% 82%, rgba(79, 70, 229, 0.2), transparent 65%);
+  background: var(--canvas-bg) url("../assets/site-bg.jpg") center center / cover no-repeat;
+  transform: scale(1.04);
+  animation: bgDrift 26s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
@@ -60,26 +49,12 @@ button { cursor: pointer; }
 
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-/* ---------- Floating Dark-Glass App Frame (matches uploaded UI mockup) ---------- */
+/* ---------- Full-Bleed Transparent Shell Over Background ---------- */
 .page-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--frame-bg);
-  -webkit-backdrop-filter: blur(22px);
-  backdrop-filter: blur(22px);
-}
-@media (min-width: 980px) {
-  body { padding: 28px 28px 32px; }
-  .page-shell {
-    max-width: 1320px;
-    margin: 0 auto;
-    min-height: calc(100vh - 60px);
-    border-radius: var(--r-lg);
-    border: 1px solid var(--outline-variant);
-    box-shadow: var(--shadow-frame);
-    overflow: hidden;
-  }
+  background: transparent;
 }
 .page-shell > main { flex: 1; display: flex; flex-direction: column; }
 

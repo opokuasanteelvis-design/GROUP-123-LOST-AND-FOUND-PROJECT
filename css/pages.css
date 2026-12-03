@@ -9,17 +9,17 @@
   flex: 1;
   display: flex;
   align-items: center;
-  padding: 44px var(--g-lg);
-  background:
-    radial-gradient(460px circle at 50% 50%, rgba(168, 85, 247, 0.16), transparent 70%),
-    linear-gradient(180deg, rgba(16, 19, 42, 0.2) 0%, rgba(10, 12, 26, 0.55) 100%);
+  padding: 48px var(--g-lg);
+  background: transparent;
 }
 @media (min-width: 1024px) {
-  .mockup-hero { padding: 56px var(--page-margin); min-height: 430px; }
+  .mockup-hero { padding: 64px var(--page-margin); min-height: 460px; }
 }
 
 .dual-wing-grid {
   width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr;
   gap: 36px;
@@ -123,9 +123,13 @@
 /* ---------- Home: Lower Multi-Column Hairline Feature Band (matches UI mockup) ---------- */
 .hairline-band {
   background: var(--frame-band-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-top: 1px solid var(--hairline);
 }
 .hairline-cols {
+  max-width: var(--max-w);
+  margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr;
 }
