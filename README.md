@@ -1,10 +1,51 @@
-# QuadFind — Campus Lost & Found Web Application
+# QuadFind — Campus Lost & Found Portal
 
-QuadFind is a responsive campus lost-and-found web application built with **HTML5, CSS3, and vanilla JavaScript**, backed by **Supabase (PostgreSQL)** and **EmailJS** for 6-digit OTP verification and claim alert emails (with automatic `localStorage` and sandbox preview fallback when offline).
+> Students and campus staff can report, search, verify, and reclaim lost or found items in one centralized `.edu`-verified portal so that misplaced belongings are returned quickly and securely.
 
-## Quick Start (Local Preview)
+## The problem
+Students and staff frequently lose ID cards, laptops, keys, and textbooks across lecture halls, libraries, and hostels. Today, they cope by posting in fragmented WhatsApp groups or checking physical noticeboards, where posts get buried within hours and ownership cannot be verified. This matters because replacing lost academic devices and IDs is costly, stressful, and disrupts campus life.
 
-From PowerShell in this directory, start the included static server:
+## Core features
+1. **`.edu` Account Sign-Up with 6-Digit OTP Verification & Profile Picture** — see [docs/SRS-and-Design-Document.md](docs/SRS-and-Design-Document.md)
+2. **Report Lost or Found Items** (with category, campus building, date, description, and photo upload) — see [docs/SRS-and-Design-Document.md](docs/SRS-and-Design-Document.md)
+3. **Live Search & Multi-Faceted Filtering** (keyword, Lost/Found status, category, and building)
+4. **Structured Ownership Claim & Reporter Approval Workflow** (claimants submit proof of ownership; reporters approve/reject in `my-claims.html`)
+5. **Cloud Database Sync & Automated Email Alerts** (Supabase PostgreSQL + EmailJS with automatic offline/sandbox fallback)
+
+Later (out of scope for now): Native mobile app push notifications, QR-code sticker tags for student devices, and campus security desk barcode check-in.
+
+## External service and data
+- **External service:** EmailJS REST API (`js/email-service.js`) for sending 6-digit OTP verification emails and item claim alert notifications (falls back to on-screen Sandbox Preview when keys are blank).
+- **Data stored:** Supabase PostgreSQL (`sql/schema.sql`) storing `qf_users` (verified `.edu` accounts and profile avatars), `qf_items` (lost/found listings and resolution status), and `qf_claims` (ownership verification claims and approval decisions), mirrored to `localStorage` for instant UI rendering.
+
+## Team (roles rotate every 3 weeks)
+| Name | GitHub | Role (weeks 1-3) |
+|------|--------|------------------|
+| [Member 1] | @opokuasanteelvis-design | Project manager |
+| [Member 2] | @ | Lead developer |
+| [Member 3] | @ | Tester |
+| [Member 4] | @ | Documentation lead |
+| [Member 5] | @ | UI/UX & Integration lead |
+
+*(Full 3-week rotation schedule across Weeks 1–8 is tracked in [docs/Risk-Register-and-Sprint-Plans.md](docs/Risk-Register-and-Sprint-Plans.md).)*
+
+## Process model
+**Iterative Agile / Scrum (4 two-week sprints across 8 weeks)** — see [docs/Risk-Register-and-Sprint-Plans.md](docs/Risk-Register-and-Sprint-Plans.md)
+
+## Documentation
+| File / Folder | Contents |
+|---------------|----------|
+| [docs/Project-Proposal.docx](docs/Project-Proposal.docx) | Problem statement, scope, and 5-member team proposal |
+| [docs/Risk-Register-and-Sprint-Plans.md](docs/Risk-Register-and-Sprint-Plans.md) | Process model, Sprints 1–4, 3-week role rotation, and risk register |
+| [docs/SRS-and-Design-Document.md](docs/SRS-and-Design-Document.md) | Final SRS, architecture, and 4 UML diagrams (Use Case, ERD, Sequence, Activity) |
+| [docs/Test-Plan-and-Results.md](docs/Test-Plan-and-Results.md) | Test plan, test matrix, and automated CLI/browser test results |
+| [docs/Demo-Presentation-Outline.md](docs/Demo-Presentation-Outline.md) | 10-minute demo and presentation script across 5 members |
+| [docs/Individual-Reflection-Template.md](docs/Individual-Reflection-Template.md) | One-page individual reflection template linking ≥ 2 course units |
+
+## How to run
+
+### 1. Local Preview
+From PowerShell in the project root, start the included static server:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\serve.ps1 -Port 8080
@@ -12,43 +53,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\serve.ps1 -Port 8080
 
 Then open <http://localhost:8080/> in your browser.
 
-## 5-Minute Cloud Setup (Supabase + EmailJS)
+### 2. Optional Cloud Setup (Supabase + EmailJS)
+1. Run `sql/schema.sql` in your Supabase SQL Editor and paste your `SUPABASE_URL` and `SUPABASE_ANON_KEY` into `js/config.js`.
+2. Paste your `EMAILJS_PUBLIC_KEY`, `EMAILJS_SERVICE_ID`, and `EMAILJS_TEMPLATE_ID` into `js/config.js` (or leave blank to use Sandbox Preview Mode).
 
-1. **Supabase PostgreSQL Database:**
-   - Create a free project at <https://supabase.com>.
-   - Open **SQL Editor**, paste and run `sql/schema.sql` (creates `qf_users`, `qf_items`, and `qf_claims` with RLS policies).
-   - Copy your **Project URL** and **Anon Public Key** into `js/config.js` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`).
-2. **EmailJS External Email Service:**
-   - Create a free account at <https://www.emailjs.com>, add an email service, and create a template with `{{to_email}}`, `{{subject}}`, and `{{message}}`.
-   - Paste your `EMAILJS_PUBLIC_KEY`, `EMAILJS_SERVICE_ID`, and `EMAILJS_TEMPLATE_ID` into `js/config.js`.
-   - Leave them blank to run in **Sandbox Preview Mode** (OTP codes display on-screen).
-
-## Automated Tests
-
-- **CLI Regression Suite (6 assertions):**
+### 3. Run Automated Tests
+- **CLI Suite (6 assertions):**
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-tests.ps1
   ```
 - **Browser Unit & Integration Suite (14 assertions):**
-  Start `serve.ps1` and open <http://localhost:8080/tests/automated-tests.html>.
-
-## Week 8 Submission Documentation (`docs/`)
-
-- `docs/SRS-and-Design-Document.md` — Final SRS, architecture, and 4 Mermaid UML diagrams (Use Case, ERD, Sequence, Activity)
-- `docs/Test-Plan-and-Results.md` — Test plan, test cases, and automated test results
-- `docs/Risk-Register-and-Sprint-Plans.md` — Risk register, 3-week role rotation schedule, and Sprints 1–4
-- `docs/Demo-Presentation-Outline.md` — 10-minute demo script split across 5 team members
-- `docs/Individual-Reflection-Template.md` — One-page individual reflection template linking ≥ 2 course units
-- `docs/Project-Proposal.docx` — Formal 15-page project proposal (`Project-Proposal.html` & `convert.ps1`)
-
-## Project Structure
-
-- `index.html`, `browse.html`, `report.html`, `my-claims.html`, `promo.html`
-- `sql/schema.sql` — PostgreSQL tables & RLS policies
-- `js/config.js` — Supabase & EmailJS configuration
-- `js/email-service.js` — EmailJS REST adapter (OTP & claim alerts)
-- `js/storage.js` — Supabase PostgREST sync + `localStorage` cache (zero trial data)
-- `js/ui.js`, `js/home.js`, `js/browse.js`, `js/report.js`, `js/my-claims.js`
-- `css/tokens.css`, `css/base.css`, `css/components.css`, `css/pages.css`
-- `tests/run-tests.ps1` & `tests/automated-tests.html`
-- `assets/logo-mark.png`, `assets/site-bg.jpg`
+  Open <http://localhost:8080/tests/automated-tests.html> while `serve.ps1` is running.
