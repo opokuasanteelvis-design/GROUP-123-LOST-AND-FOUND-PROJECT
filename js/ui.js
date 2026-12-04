@@ -538,7 +538,14 @@
       wrap.querySelector('#otp-demo-code').textContent = pendingOtp.code;
       clearOtpBoxes();
       startOtpCountdown();
-      ui.toast('OTP code ' + pendingOtp.code + ' sent to ' + pendingOtp.email, 'mark_email_Read');
+      if (QF.email && QF.email.sendOtpEmail) {
+        QF.email.sendOtpEmail(pendingOtp.email, pendingOtp.name, pendingOtp.code).then(function (r) {
+          var via = (r && r.mode === 'live' && r.ok) ? 'via EmailJS' : '(Sandbox Preview)';
+          ui.toast('OTP code sent to ' + pendingOtp.email + ' ' + via, 'mark_email_read');
+        });
+      } else {
+        ui.toast('OTP code ' + pendingOtp.code + ' sent to ' + pendingOtp.email, 'mark_email_read');
+      }
       setTimeout(function () { if (otpBoxes[0]) otpBoxes[0].focus(); }, 60);
     }
 

@@ -216,6 +216,9 @@ QF.onReady(function () {
       if (D.findClaim(item.id, user.email)) { showFeedback('You already submitted a claim on this item.'); return; }
       var isLead = item.status === 'Lost';
       D.addClaim({ itemId: item.id, email: user.email, claimantName: user.name, type: isLead ? 'lead' : 'claim', answer: answer });
+      if (QF.email && QF.email.sendClaimNotification && item.reporter) {
+        QF.email.sendClaimNotification(item.reporter, item.title, item.id, user.name, answer);
+      }
       showFeedback(isLead
         ? 'Message sent! The owner will see where to collect it.'
         : 'Claim submitted! Show your Student ID at the ' + item.building + ' desk.');

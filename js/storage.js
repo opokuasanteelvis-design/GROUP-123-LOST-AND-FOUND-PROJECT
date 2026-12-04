@@ -52,6 +52,72 @@
     }
   }
 
+  /* ---------- Supabase PostgreSQL REST sync (when configured in js/config.js) ---------- */
+  function sbConfig() {
+    var c = window.QF_CONFIG || {};
+    if (!c.SUPABASE_URL || !c.SUPABASE_ANON_KEY) return null;
+    return { url: c.SUPABASE_URL.replace(/\/+$/, ''), key: c.SUPABASE_ANON_KEY };
+  }
+  function sbFetch(path, opts) {
+    var sb = sbConfig();
+    if (!sb || typeof fetch !== 'function') return Promise.resolve(null);
+    opts = opts || {};
+    var headers = {
+      'apikey': sb.key,
+      'Authorization': 'Bearer ' + sb.key,
+      'Content-Type': 'application/json'
+    };
+    if (opts.prefer) headers['Prefer'] = opts.prefer;
+    return fetch(sb.url + '/rest/v1/' + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (r) {
+      if (!r.ok) return null;
+      return r.status === 204 ? true : r.json().catch(function () { return true; });
+    }).catch(function () { return null; });
+  }
+  function syncFromSupabase() {
+    if (!sbConfig()) return Promise.resolve(false);
+    return Promise.all([
+      sbFetch('qf_items?select=*&order=created_at.desc'),
+      sbFetch('qf_users?select=*'),
+      sbFetch('qf_claims?select=*&order=created_at.desc')
+    ]).then(function (res) {
+      if (Array.isArray(res[0])) {
+        write(KEYS.items, res[0].map(function (r) {
+          return {
+            id: r.id, title: r.title, status: r.status, category: r.category,
+            building: r.building, location: r.location, createdAt: Number(r.created_at),
+            question: r.question || '', details: r.details || '', photo: r.photo || null,
+            reporter: r.reporter, reporterName: r.reporter_name || '',
+            dateSeen: r.date_seen || '', timeOfDay: r.time_of_day || ''
+          };
+        }));
+      }
+      if (Array.isArray(res[1])) {
+        write(KEYS.users, res[1].map(function (u) {
+          return {
+            name: u.name, email: u.email, pw: u.pw,
+            avatar: u.avatar || null, verified: !!u.verified, createdAt: Number(u.created_at)
+          };
+        }));
+      }
+      if (Array.isArray(res[2])) {
+        write(KEYS.claims, res[2].map(function (c) {
+          return {
+            id: c.id, itemId: c.item_id, email: c.email,
+            claimantName: c.claimant_name || '', type: c.type,
+            answer: c.answer, status: c.status, createdAt: Number(c.created_at)
+          };
+        }));
+      }
+      document.dispatchEvent(new CustomEvent('qf:authchange'));
+      return true;
+    });
+  }
+  syncFromSupabase();
+
   /* ---------- items (starts empty — no trial/seed items) ---------- */
   function getItems() { return read(KEYS.items, []); }
   function getItem(id) {
@@ -92,6 +158,16 @@
       var ok = write(KEYS.items, items);
       return { ok: ok, item: item, photoDropped: true };
     }
+    sbFetch('qf_items', {
+      method: 'POST', prefer: 'return=minimal',
+      body: {
+        id: item.id, title: item.title, status: item.status, category: item.category,
+        building: item.building, location: item.location, created_at: item.createdAt,
+        question: item.question, details: item.details, photo: item.photo,
+        reporter: item.reporter, reporter_name: item.reporterName,
+        date_seen: item.dateSeen, time_of_day: item.timeOfDay
+      }
+    });
     return { ok: true, item: item, photoDropped: false };
   }
   function updateItem(id, patch) {
@@ -100,6 +176,7 @@
       if (items[i].id === id) {
         for (var k in patch) items[i][k] = patch[k];
         write(KEYS.items, items);
+        sbFetch('qf_items?id=eq.' + encodeURIComponent(id), { method: 'PATCH', prefer: 'return=minimal', body: patch });
         return items[i];
       }
     }
@@ -108,6 +185,7 @@
   function deleteItem(id) {
     write(KEYS.items, getItems().filter(function (it) { return it.id !== id; }));
     write(KEYS.claims, getAllClaims().filter(function (c) { return c.itemId !== id; }));
+    sbFetch('qf_items?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
   }
 
   /* ---------- users & profile photos ---------- */
@@ -138,6 +216,10 @@
       user.avatar = null;
       write(KEYS.users, users);
     }
+    sbFetch('qf_users', {
+      method: 'POST', prefer: 'return=minimal',
+      body: { email: user.email, name: user.name, pw: user.pw, avatar: user.avatar, verified: user.verified, created_at: user.createdAt }
+    });
     return user;
   }
   function updateUser(email, patch) {
@@ -147,6 +229,7 @@
       if (users[i].email === e) {
         for (var k in patch) users[i][k] = patch[k];
         if (!write(KEYS.users, users)) return null;
+        sbFetch('qf_users?email=eq.' + encodeURIComponent(e), { method: 'PATCH', prefer: 'return=minimal', body: patch });
         var sess = getSession();
         if (sess && sess.email === e) {
           setSession(users[i]);
@@ -202,6 +285,14 @@
     };
     all.unshift(claim);
     write(KEYS.claims, all);
+    sbFetch('qf_claims', {
+      method: 'POST', prefer: 'return=minimal',
+      body: {
+        id: claim.id, item_id: claim.itemId, email: claim.email,
+        claimant_name: claim.claimantName, type: claim.type,
+        answer: claim.answer, status: claim.status, created_at: claim.createdAt
+      }
+    });
     return claim;
   }
   function updateClaim(id, patch) {
@@ -210,6 +301,7 @@
       if (all[i].id === id) {
         for (var k in patch) all[i][k] = patch[k];
         write(KEYS.claims, all);
+        sbFetch('qf_claims?id=eq.' + encodeURIComponent(id), { method: 'PATCH', prefer: 'return=minimal', body: patch });
         return all[i];
       }
     }
@@ -217,6 +309,7 @@
   }
   function deleteClaim(id) {
     write(KEYS.claims, getAllClaims().filter(function (c) { return c.id !== id; }));
+    sbFetch('qf_claims?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
   }
 
   window.QF = window.QF || {};
@@ -225,6 +318,8 @@
     BUILDINGS: BUILDINGS,
     CATEGORY_ICONS: CATEGORY_ICONS,
     DESKS: DESKS,
+    isSupabaseConnected: function () { return !!sbConfig(); },
+    syncFromSupabase: syncFromSupabase,
     getItems: getItems, getItem: getItem, addItem: addItem, updateItem: updateItem, deleteItem: deleteItem,
     getUsers: getUsers, findUser: findUser, addUser: addUser, updateUser: updateUser, checkPassword: checkPassword,
     getSession: getSession, setSession: setSession, clearSession: clearSession,

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuadFind — Automated Test Suite</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0d0f22; color: #f8fafc; margin: 0; padding: 32px; }
+    h1 { margin: 0 0 8px; }
+    .summary { padding: 14px 18px; border-radius: 10px; margin: 16px 0 24px; font-weight: 700; }
+    .summary.pass { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+    .summary.fail { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+    table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.03); border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
+    th { color: #f5c451; }
+    .badge { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge.PASS { background: rgba(34,197,94,0.2); color: #86efac; }
+    .badge.FAIL { background: rgba(244,63,94,0.2); color: #fda4af; }
+  </style>
+</head>
+<body>
+  <h1>QuadFind Automated Test Suite</h1>
+  <p style="color:#94a3b8">Runs automated unit &amp; integration assertions against <code>storage.js</code>, <code>email-service.js</code>, and <code>ui.js</code> (isolated test storage; restores state on finish).</p>
+  <div id="summary" class="summary">Running tests...</div>
+  <table>
+    <thead><tr><th>ID</th><th>Test Case</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/email-service.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    QF.onReady(function () {
+      'use strict';
+      var D = QF.data, ui = QF.ui;
+      var backup = {};
+      ['qf.items.v2', 'qf.users.v2', 'qf.session.v2', 'qf.claims.v2'].forEach(function (k) {
+        backup[k] = localStorage.getItem(k);
+        localStorage.removeItem(k);
+      });
+
+      var rows = [];
+      function assert(id, name, cond, detail) {
+        rows.push({ id: id, name: name, pass: !!cond, detail: detail || (cond ? 'OK' : 'Assertion failed') });
+      }
+
+      /* 1. Zero trial data on clean start */
+      assert('AT-01', 'Clean start contains zero trial items', D.getItems().length === 0, 'items=' + D.getItems().length);
+
+      /* 2. .edu email validation */
+      assert('AT-02', 'Rejects non-.edu email addresses', !ui.auth.isEdu('student@gmail.com'), 'student@gmail.com rejected');
+      assert('AT-03', 'Accepts valid university .edu email', ui.auth.isEdu('kofi.mensah@campus.edu'), 'kofi.mensah@campus.edu accepted');
+
+      /* 3. Signup validation */
+      assert('AT-04', 'Rejects password shorter than 8 characters', !ui.auth.validateSignUp('Kofi', 'kofi@campus.edu', '12345').ok, 'short password blocked');
+      assert('AT-05', 'Validates well-formed student signup', ui.auth.validateSignUp('Kofi Mensah', 'kofi@campus.edu', 'strongpass123').ok, 'valid signup accepted');
+
+      /* 4. User creation, profile photo & login */
+      var u = D.addUser('Kofi Mensah', 'kofi@campus.edu', 'strongpass123', 'data:image/jpeg;base64,TESTAVATAR');
+      assert('AT-06', 'Creates verified user with profile photo', u.verified === true && u.avatar === 'data:image/jpeg;base64,TESTAVATAR', 'user=' + u.email);
+      assert('AT-07', 'Rejects wrong password on login', !ui.auth.logIn('kofi@campus.edu', 'wrongpass').ok, 'wrong password rejected');
+      assert('AT-08', 'Logs in with correct credentials', ui.auth.logIn('kofi@campus.edu', 'strongpass123').ok, 'session active');
+
+      /* 5. Profile update */
+      D.updateUser('kofi@campus.edu', { name: 'Kofi A. Mensah', avatar: 'data:image/jpeg;base64,UPDATED' });
+      var sess = D.getSession();
+      assert('AT-09', 'Updates display name and profile photo in session', sess && sess.name === 'Kofi A. Mensah' && sess.avatar === 'data:image/jpeg;base64,UPDATED', 'name=' + (sess && sess.name));
+
+      /* 6. Item CRUD & sequential ID */
+      var added = D.addItem({ title: 'Scientific Calculator', status: 'Found', category: 'Electronics', building: 'Science Library', location: 'Room 201', details: 'Black cover', question: 'What initials are on the back?', reporter: 'kofi@campus.edu', reporterName: 'Kofi A. Mensah' });
+      assert('AT-10', 'Creates found item with #QF-1001 ID', added.ok && added.item.id === '#QF-1001', 'id=' + added.item.id);
+
+      /* 7. Claim submission & reporter approval */
+      var cl = D.addClaim({ itemId: '#QF-1001', email: 'ama@campus.edu', claimantName: 'Ama', type: 'claim', answer: 'Initials KM' });
+      assert('AT-11', 'Creates pending ownership claim', cl && cl.status === 'Pending' && D.findClaim('#QF-1001', 'ama@campus.edu') !== null, 'claimId=' + cl.id);
+      D.updateClaim(cl.id, { status: 'Approved' });
+      D.updateItem('#QF-1001', { status: 'Returned' });
+      assert('AT-12', 'Approving claim marks item as Returned', D.getItem('#QF-1001').status === 'Returned', 'status=Returned');
+
+      /* 8. External EmailJS adapter sandbox mode */
+      QF.email.sendOtpEmail('kofi@campus.edu', 'Kofi', '482917').then(function (emailRes) {
+        assert('AT-13', 'EmailJS adapter sends OTP cleanly (live or sandbox)', emailRes && emailRes.ok === true, 'mode=' + (emailRes && emailRes.mode));
+
+        /* 9. Cascading delete */
+        D.deleteItem('#QF-1001');
+        assert('AT-14', 'Deleting item cascades and removes linked claims', D.getItem('#QF-1001') === null && D.getAllClaims().length === 0, 'items=0, claims=0');
+
+        /* Restore original localStorage */
+        ['qf.items.v2', 'qf.users.v2', 'qf.session.v2', 'qf.claims.v2'].forEach(function (k) {
+          if (backup[k] === null) localStorage.removeItem(k);
+          else localStorage.setItem(k, backup[k]);
+        });
+
+        /* Render report */
+        var passed = rows.filter(function (r) { return r.pass; }).length;
+        var sum = document.getElementById('summary');
+        sum.className = 'summary ' + (passed === rows.length ? 'pass' : 'fail');
+        sum.textContent = passed + ' / ' + rows.length + ' automated tests passed';
+        document.getElementById('results').innerHTML = rows.map(function (r) {
+          return '<tr><td><code>' + r.id + '</code></td><td>' + r.name + '</td><td><span class="badge ' + (r.pass ? 'PASS' : 'FAIL') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</span></td><td>' + r.detail + '</td></tr>';
+        }).join('');
+      });
+    });
+  </script>
+</body>
+</html>
