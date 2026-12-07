@@ -29,17 +29,19 @@ Later (out of scope for now): Native mobile app push notifications, QR-code stic
 *(Full 3-week rotation schedule across Weeks 1–8 is tracked in [docs/Risk-Register-and-Sprint-Plans.md](docs/Risk-Register-and-Sprint-Plans.md).)*
 
 ## Process model
-**Iterative Agile / Scrum (4 two-week sprints across 8 weeks)** — see [docs/Risk-Register-and-Sprint-Plans.md](docs/Risk-Register-and-Sprint-Plans.md)
+**Iterative Agile / Scrum (4 two-week sprints across 8 weeks)** — see [docs/Process-Model-Justification.md](docs/Process-Model-Justification.md)
 
 ## Documentation
 | File / Folder | Contents |
 |---------------|----------|
-| [docs/Project-Proposal.docx](docs/Project-Proposal.docx) | Problem statement, scope, and 5-member team proposal |
-| [docs/Risk-Register-and-Sprint-Plans.md](docs/Risk-Register-and-Sprint-Plans.md) | Process model, Sprints 1–4, 3-week role rotation, and risk register |
-| [docs/SRS-and-Design-Document.md](docs/SRS-and-Design-Document.md) | Final SRS, architecture, and 4 UML diagrams (Use Case, ERD, Sequence, Activity) |
-| [docs/Test-Plan-and-Results.md](docs/Test-Plan-and-Results.md) | Test plan, test matrix, and automated CLI/browser test results |
-| [docs/Demo-Presentation-Outline.md](docs/Demo-Presentation-Outline.md) | 10-minute demo and presentation script across 5 members |
-| [docs/Individual-Reflection-Template.md](docs/Individual-Reflection-Template.md) | One-page individual reflection template linking ≥ 2 course units |
+| [docs/Project-Proposal.docx](docs/Project-Proposal.docx) | Unit 1: Problem statement, scope, and team proposal |
+| [docs/Process-Model-Justification.md](docs/Process-Model-Justification.md) | Unit 2: 1-page Agile/Scrum process model justification |
+| [docs/SRS-and-Design-Document.md](docs/SRS-and-Design-Document.md) | Units 3–5: Final SRS, design principles/patterns, and 5 UML diagrams (Class, Use Case, ERD, Sequence, Activity) |
+| [docs/Test-Plan-and-Results.md](docs/Test-Plan-and-Results.md) | Unit 7: Test plan and 20 automated CLI/browser test cases & results |
+| [docs/Refactoring-Log-and-Technical-Debt.md](docs/Refactoring-Log-and-Technical-Debt.md) | Unit 8: Refactoring log and prioritized technical debt list |
+| [docs/Risk-Register-and-Sprint-Plans.md](docs/Risk-Register-and-Sprint-Plans.md) | Unit 9: Risk register, 3-week role rotation, sprint plans, and effort estimates |
+| [docs/Demo-Presentation-Outline.md](docs/Demo-Presentation-Outline.md) | Unit 10: 10-minute demo and presentation script |
+| [docs/Individual-Reflection-Template.md](docs/Individual-Reflection-Template.md) | Unit 10: One-page individual reflection template linking ≥ 2 course units |
 
 ## How to run
 

@@ -54,15 +54,85 @@ QuadFind replaces fragmented WhatsApp groups and physical noticeboards with a ce
 
 ---
 
-## 4. System Architecture & External Interfaces
+## 4. System Architecture, Design Principles & Patterns (Unit 5)
 
-- **Frontend:** Static HTML5 (`index.html`, `browse.html`, `report.html`, `my-claims.html`, `promo.html`), modular CSS (`tokens.css`, `base.css`, `components.css`, `pages.css`), and Vanilla JS.
-- **Database (Supabase PostgreSQL):** Connected via PostgREST (`REST /rest/v1/qf_users`, `/rest/v1/qf_items`, `/rest/v1/qf_claims`) configured in `js/config.js` and defined in `sql/schema.sql`.
-- **External Service (EmailJS):** REST API (`https://api.emailjs.com/api/v1.0/email/send`) wrapped in `js/email-service.js` for 6-digit OTP emails and claim alert emails.
+### 4.1 Layered Architecture
+- **Presentation Layer:** Static HTML5 (`index.html`, `browse.html`, `report.html`, `my-claims.html`, `promo.html`) and modular CSS (`tokens.css`, `base.css`, `components.css`, `pages.css`).
+- **Controller Layer:** Page-specific controllers (`home.js`, `browse.js`, `report.js`, `my-claims.js`) and shared UI controller (`ui.js`).
+- **Service & Data Access Layer:** `js/config.js` (configuration), `js/email-service.js` (EmailJS REST adapter), and `js/storage.js` (Supabase PostgREST + `localStorage` repository).
+- **External Infrastructure:** Supabase PostgreSQL (`sql/schema.sql`) and EmailJS (`https://api.emailjs.com/api/v1.0/email/send`).
+
+### 4.2 Design Principles & Patterns Applied
+| Principle / Pattern | Where Applied in QuadFind | Benefit |
+| :--- | :--- | :--- |
+| **Separation of Concerns (SoC)** | Distinct layers for config (`config.js`), email (`email-service.js`), data (`storage.js`), shared UI (`ui.js`), and page controllers. | Changes to database or email provider do not require rewriting HTML or page controllers. |
+| **Module / Namespace Pattern** | Global `window.QF` namespace (`QF.data`, `QF.ui`, `QF.email`) via IIFEs. | Prevents global variable collisions without requiring a JavaScript bundler. |
+| **Adapter Pattern** | `js/email-service.js` wraps EmailJS REST payloads behind `sendOtpEmail()` and `sendClaimNotification()`. | Allows swapping EmailJS for SendGrid or Twilio SMS by editing one file. |
+| **Repository / Facade Pattern** | `js/storage.js` exposes simple CRUD methods (`createItem`, `createClaim`, `updateClaimStatus`) hiding `localStorage` + Supabase PostgREST sync. | Keeps page controllers simple and testable. |
+| **Graceful Degradation** | Automatic fallback to `localStorage` and on-screen OTP sandbox preview when API keys are blank or offline. | Guarantees the app remains usable during network outages or quota limits. |
+| **Defensive Coding (XSS Prevention)** | `escapeHtml()` used on all user-supplied strings before DOM rendering. | Prevents stored XSS attacks in item titles, descriptions, and claim messages. |
 
 ---
 
-## 5. UML Diagrams
+## 5. UML Diagrams (Unit 4)
+
+### 5.0 Class Diagram
+```mermaid
+classDiagram
+    class User {
+        +string id
+        +string name
+        +string email
+        +string password
+        +string avatar
+        +boolean verified
+        +string createdAt
+    }
+    class Item {
+        +string id
+        +string type
+        +string title
+        +string category
+        +string location
+        +string dateOccurred
+        +string description
+        +string photo
+        +string status
+        +string reporterId
+        +string createdAt
+    }
+    class Claim {
+        +string id
+        +string itemId
+        +string claimantId
+        +string message
+        +string status
+        +string createdAt
+    }
+    class StorageRepository {
+        +getItems() Item[]
+        +createItem(data) Item
+        +deleteItem(id) void
+        +createUser(data) User
+        +loginUser(email, pw) User
+        +createClaim(data) Claim
+        +updateClaimStatus(id, status) void
+        +syncFromSupabase() Promise
+    }
+    class EmailService {
+        +isConfigured() boolean
+        +sendOtpEmail(email, name, otp) Promise
+        +sendClaimNotification(email, title, claimant) Promise
+    }
+
+    User "1" --> "0..*" Item : reports
+    User "1" --> "0..*" Claim : submits
+    Item "1" --> "0..*" Claim : receives
+    StorageRepository ..> User : persists
+    StorageRepository ..> Item : persists
+    StorageRepository ..> Claim : persists
+    EmailService ..> User : notifies
+```
 
 ### 5.1 Use Case Diagram
 ```mermaid

@@ -49,3 +49,15 @@ Per the group project brief, the 4 core roles (**Project Manager**, **Lead Devel
 ### Sprint 4 (Weeks 7–8): Automated Testing, Final Docs & Demo Prep
 - **Goal:** Complete automated test suites, finalize all Week 8 submission documents, and rehearse 10-minute presentation.
 - **Deliverables:** `tests/run-tests.ps1` (6 CLI tests), `tests/automated-tests.html` (14 browser tests), `docs/SRS-and-Design-Document.md`, `docs/Test-Plan-and-Results.md`, `docs/Risk-Register-and-Sprint-Plans.md`, `docs/Demo-Presentation-Outline.md`, and individual reflections.
+
+---
+
+## 4. Effort & Story-Point Estimates (Unit 9)
+
+| Sprint | Key Work Packages | Story Points | Estimated Effort (Person-Hours) | Status |
+| :--- | :--- | :---: | :---: | :--- |
+| **Sprint 1 (Weeks 1–2)** | Proposal, dark-glass UI design system, 4 HTML pages, custom background & logo | 13 | 26 hrs | Completed |
+| **Sprint 2 (Weeks 3–4)** | `.edu` OTP sign-up, `180×180` avatar cropper, item CRUD, search/filter, claims | 21 | 40 hrs | Completed |
+| **Sprint 3 (Weeks 5–6)** | Supabase PostgreSQL schema & sync, EmailJS adapter, `promo.html` reel | 16 | 30 hrs | Completed |
+| **Sprint 4 (Weeks 7–8)** | 20 automated tests, SRS/UML/Design doc, Refactoring log, Risk register & demo prep | 14 | 24 hrs | Completed |
+| **Total** | **Full QuadFind Release v2.0** | **64 SP** | **120 hrs** (~30 hrs/member) | **On Track** |
