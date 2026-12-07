@@ -19,13 +19,12 @@ Later (out of scope for now): Native mobile app push notifications, QR-code stic
 - **Data stored:** Supabase PostgreSQL (`sql/schema.sql`) storing `qf_users` (verified `.edu` accounts and profile avatars), `qf_items` (lost/found listings and resolution status), and `qf_claims` (ownership verification claims and approval decisions), mirrored to `localStorage` for instant UI rendering.
 
 ## Team (roles rotate every 3 weeks)
-| Name | GitHub | Role (weeks 1-3) |
-|------|--------|------------------|
-| [Member 1] | @opokuasanteelvis-design | Project manager |
-| [Member 2] | @ | Lead developer |
-| [Member 3] | @ | Tester |
-| [Member 4] | @ | Documentation lead |
-| [Member 5] | @ | UI/UX & Integration lead |
+| Name | GitHub | Weeks 1–3 | Weeks 4–6 | Weeks 7–8 |
+|------|--------|-----------|-----------|-----------|
+| Elvis Opoku Asante | @opokuasanteelvis-design | Project manager | Lead developer | Tester |
+| Godrules1211 | @Godrules1211 | Lead developer | Tester | Documentation lead |
+| Natty Justin | @nattyjustinn-rgb | Tester | Documentation lead | Project manager |
+| Samuel Sabbah | samuelsabbah198@gmail.com | Documentation lead | Project manager | Lead developer |
 
 *(Full 3-week rotation schedule across Weeks 1–8 is tracked in [docs/Risk-Register-and-Sprint-Plans.md](docs/Risk-Register-and-Sprint-Plans.md).)*
 

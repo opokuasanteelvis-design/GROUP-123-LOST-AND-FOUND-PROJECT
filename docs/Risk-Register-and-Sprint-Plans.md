@@ -2,23 +2,20 @@
 
 **Project:** QuadFind — Campus Lost & Found Portal  
 **Duration:** 8 Weeks (4 Two-Week Sprints)  
-**Team Size:** 5 Students (Group 123)
+**Team Size:** 4 Students (Group 123)
 
 ---
 
 ## 1. 3-Week Role Rotation Schedule
 
-Per the group project brief, core roles (**Project Manager**, **Lead Developer**, **Tester**, **Documentation Lead**, plus **UI/UX & Integration Lead**) rotate every 3 weeks so every member gains experience across management, engineering, QA, and documentation.
+Per the group project brief, the 4 core roles (**Project Manager**, **Lead Developer**, **Tester**, and **Documentation Lead**) rotate every 3 weeks across the 8-week project so every member gains experience across management, engineering, QA, and documentation.
 
-| Team Member | Weeks 1–3 (Rotation 1) | Weeks 4–6 (Rotation 2) | Weeks 7–8 (Rotation 3) |
-| :--- | :--- | :--- | :--- |
-| **Member 1** | Project Manager | Lead Developer | Tester |
-| **Member 2** | Lead Developer | Tester | Documentation Lead |
-| **Member 3** | Tester | Documentation Lead | Project Manager |
-| **Member 4** | Documentation Lead | UI/UX & Integration Lead | Lead Developer |
-| **Member 5** | UI/UX & Integration Lead | Project Manager | UI/UX & Release Lead |
-
-> **Action for Team:** Replace `Member 1`–`Member 5` with each student's full name and student ID before final submission.
+| Team Member | GitHub / Contact | Weeks 1–3 (Rotation 1) | Weeks 4–6 (Rotation 2) | Weeks 7–8 (Rotation 3) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Elvis Opoku Asante** | `@opokuasanteelvis-design` | Project Manager | Lead Developer | Tester |
+| **Godrules1211** | `@Godrules1211` | Lead Developer | Tester | Documentation Lead |
+| **Natty Justin** | `@nattyjustinn-rgb` | Tester | Documentation Lead | Project Manager |
+| **Samuel Sabbah** | `samuelsabbah198@gmail.com` | Documentation Lead | Project Manager | Lead Developer |
 
 ---
 
