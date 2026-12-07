@@ -222,12 +222,29 @@
   auth.isEdu = auth.isValidEmail;
   auth.current = function () { return D.getSession(); };
 
-  auth.validateSignUp = function (name, email, password) {
-    if (!name.trim()) return { ok: false, error: 'Enter your full name.' };
+  auth.validateSignUpDetails = function (name, email) {
+    if (!String(name || '').trim()) return { ok: false, error: 'Enter your full name.' };
     if (!auth.isValidEmail(email)) return { ok: false, error: 'Use a valid personal email address.' };
-    if (password.length < 8) return { ok: false, error: 'Password must be at least 8 characters.' };
     if (D.findUser(email)) return { ok: false, error: 'An account with that email already exists. Log in instead.' };
     return { ok: true };
+  };
+
+  auth.validatePassword = function (password, confirmPassword) {
+    var pw = String(password || '');
+    if (pw.length < 8) return { ok: false, error: 'Password must be at least 8 characters.' };
+    if (!/[A-Z]/.test(pw)) return { ok: false, error: 'Password must contain at least one uppercase letter (A–Z).' };
+    if (!/[a-z]/.test(pw)) return { ok: false, error: 'Password must contain at least one lowercase letter (a–z).' };
+    if (!/[^A-Za-z0-9\s]/.test(pw)) return { ok: false, error: 'Password must contain at least one symbol (e.g. !@#$%).' };
+    if (confirmPassword !== undefined && pw !== String(confirmPassword || '')) {
+      return { ok: false, error: 'Passwords do not match. Please retype your password.' };
+    }
+    return { ok: true };
+  };
+
+  auth.validateSignUp = function (name, email, password, confirmPassword) {
+    var d = auth.validateSignUpDetails(name, email);
+    if (!d.ok) return d;
+    return auth.validatePassword(password, confirmPassword);
   };
 
   auth.logIn = function (email, password) {
@@ -277,8 +294,10 @@
     var forms = root.querySelectorAll('form[data-mode]');
     function setMode(mode, instant) {
       var otpView = root.querySelector('#otp-step-view');
+      var pwView = root.querySelector('#password-step-view');
       var mainView = root.querySelector('#auth-main-view');
       if (otpView) otpView.hidden = true;
+      if (pwView) pwView.hidden = true;
       if (mainView) mainView.hidden = false;
       clearInterval(otpCountdownTimer);
       Array.prototype.forEach.call(tabs, function (t) {
@@ -363,10 +382,7 @@
                 '<label class="field"><span class="label">Personal email</span>' +
                   '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">mail</span>' +
                   '<input class="input" name="email" type="email" required placeholder="you@gmail.com" inputmode="email" autocomplete="email"></span>' +
-                  '<span class="hint">We will send a 6-digit OTP verification code</span></label>' +
-
-                '<label class="field"><span class="label">Password</span>' +
-                  '<input class="input" name="password" type="password" required minlength="8" placeholder="Minimum 8 characters" autocomplete="new-password"></label>' +
+                  '<span class="hint">We will verify your email with a 6-digit OTP first</span></label>' +
 
                 '<div class="form-error" id="signup-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
                 '<button class="btn btn-primary btn-lg btn-block" type="submit">Send 6-digit OTP code</button>' +
@@ -419,7 +435,35 @@
                 '</div>' +
 
                 '<div class="form-error" id="otp-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
-                '<button type="submit" class="btn btn-primary btn-lg btn-block">Verify OTP &amp; create account</button>' +
+                '<button type="submit" class="btn btn-primary btn-lg btn-block">Verify OTP &amp; continue</button>' +
+              '</form>' +
+            '</div>' +
+
+            /* Sign Up Step 3: Create & Confirm Password (after OTP verified) */
+            '<div id="password-step-view" class="otp-panel" hidden>' +
+              '<div>' +
+                '<span class="badge badge-verified" style="margin-bottom:8px"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">verified</span>Email OTP Verified</span>' +
+                '<h3 class="headline-md">Create your password</h3>' +
+                '<p class="body-md muted" style="margin-top:4px">Set a strong password for <span class="mono-sm text-gold" id="pw-target-email"></span>.</p>' +
+              '</div>' +
+
+              '<form id="password-create-form" class="stack gap-md" novalidate>' +
+                '<label class="field"><span class="label">Password</span>' +
+                  '<input class="input" name="password" type="password" required minlength="8" placeholder="Create a strong password" autocomplete="new-password"></label>' +
+
+                '<label class="field"><span class="label">Confirm password</span>' +
+                  '<input class="input" name="confirmPassword" type="password" required minlength="8" placeholder="Retype your password" autocomplete="new-password"></label>' +
+
+                '<ul class="pw-rules" id="pw-rules-list" aria-live="polite">' +
+                  '<li class="pw-rule" data-rule="len">At least 8 characters</li>' +
+                  '<li class="pw-rule" data-rule="upper">Contains an uppercase letter (A–Z)</li>' +
+                  '<li class="pw-rule" data-rule="lower">Contains a lowercase letter (a–z)</li>' +
+                  '<li class="pw-rule" data-rule="symbol">Contains a symbol (!@#$%^&amp;*)</li>' +
+                  '<li class="pw-rule" data-rule="match">Passwords match</li>' +
+                '</ul>' +
+
+                '<div class="form-error" id="password-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+                '<button type="submit" id="password-submit-btn" class="btn btn-primary btn-lg btn-block">Create account</button>' +
               '</form>' +
             '</div>' +
 
@@ -550,14 +594,13 @@
       setTimeout(function () { if (otpBoxes[0]) otpBoxes[0].focus(); }, 60);
     }
 
-    /* Step 1 Submit -> Move to OTP Step 2 */
+    /* Step 1 Submit -> Move to OTP Step 2 (before creating password) */
     var signupForm = wrap.querySelector('#drawer-signup-form');
     signupForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = signupForm.elements.name.value;
       var email = signupForm.elements.email.value;
-      var password = signupForm.elements.password.value;
-      var check = auth.validateSignUp(name, email, password);
+      var check = auth.validateSignUpDetails(name, email);
       if (!check.ok) {
         signupErr.querySelector('span:last-child').textContent = check.error;
         signupErr.hidden = false;
@@ -567,12 +610,13 @@
       pendingOtp = {
         name: name.trim(),
         email: email.trim().toLowerCase(),
-        password: password,
         avatar: signupAvatarData,
         code: '',
-        expiresAt: 0
+        expiresAt: 0,
+        otpVerified: false
       };
       wrap.querySelector('#auth-main-view').hidden = true;
+      wrap.querySelector('#password-step-view').hidden = true;
       wrap.querySelector('#otp-step-view').hidden = false;
       issueOtp();
     });
@@ -617,14 +661,78 @@
       }
       otpErr.hidden = true;
       clearInterval(otpCountdownTimer);
-      var created = D.addUser(pendingOtp.name, pendingOtp.email, pendingOtp.password, pendingOtp.avatar);
-      D.setSession(created);
-      pendingOtp = null;
-      signupForm.reset();
-      resetSignupAvatar();
+      pendingOtp.otpVerified = true;
       wrap.querySelector('#otp-step-view').hidden = true;
-      wrap.querySelector('#auth-main-view').hidden = false;
-      finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Email verified via OTP! Opening your account...');
+      wrap.querySelector('#pw-target-email').textContent = pendingOtp.email;
+      var pwForm = wrap.querySelector('#password-create-form');
+      var pwErr = wrap.querySelector('#password-error');
+      var pwBtn = wrap.querySelector('#password-submit-btn');
+      pwForm.reset();
+      pwErr.hidden = true;
+      pwBtn.disabled = false;
+      pwBtn.classList.remove('btn-success-loading');
+      pwBtn.textContent = 'Create account';
+      Array.prototype.forEach.call(wrap.querySelectorAll('#pw-rules-list .pw-rule'), function (li) { li.classList.remove('met'); });
+      wrap.querySelector('#password-step-view').hidden = false;
+      setTimeout(function () { if (pwForm.elements.password) pwForm.elements.password.focus(); }, 60);
+    });
+
+    /* Step 3 Create & Confirm Password */
+    var pwForm = wrap.querySelector('#password-create-form');
+    var pwErr = wrap.querySelector('#password-error');
+    var pwBtn = wrap.querySelector('#password-submit-btn');
+
+    function updatePwRulesUI() {
+      var pw = pwForm.elements.password.value || '';
+      var cpw = pwForm.elements.confirmPassword.value || '';
+      var states = {
+        len: pw.length >= 8,
+        upper: /[A-Z]/.test(pw),
+        lower: /[a-z]/.test(pw),
+        symbol: /[^A-Za-z0-9\s]/.test(pw),
+        match: pw.length > 0 && pw === cpw
+      };
+      Object.keys(states).forEach(function (k) {
+        var el = wrap.querySelector('#pw-rules-list .pw-rule[data-rule="' + k + '"]');
+        if (el) el.classList.toggle('met', states[k]);
+      });
+    }
+
+    pwForm.addEventListener('input', function () {
+      pwErr.hidden = true;
+      updatePwRulesUI();
+    });
+
+    pwForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!pendingOtp || !pendingOtp.otpVerified) return;
+      var pw = pwForm.elements.password.value;
+      var cpw = pwForm.elements.confirmPassword.value;
+      var check = auth.validatePassword(pw, cpw);
+      if (!check.ok) {
+        pwErr.querySelector('span:last-child').textContent = check.error;
+        pwErr.hidden = false;
+        return;
+      }
+      pwErr.hidden = true;
+      pwBtn.disabled = true;
+      pwBtn.classList.add('btn-success-loading');
+      pwBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Creating account...';
+
+      setTimeout(function () {
+        var created = D.addUser(pendingOtp.name, pendingOtp.email, pw, pendingOtp.avatar);
+        D.setSession(created);
+        pendingOtp = null;
+        signupForm.reset();
+        pwForm.reset();
+        resetSignupAvatar();
+        wrap.querySelector('#password-step-view').hidden = true;
+        wrap.querySelector('#auth-main-view').hidden = false;
+        pwBtn.disabled = false;
+        pwBtn.classList.remove('btn-success-loading');
+        pwBtn.textContent = 'Create account';
+        finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Account verified & created. Welcome, ' + created.name.split(' ')[0] + '!');
+      }, 900);
     });
 
     /* Log In Submit */

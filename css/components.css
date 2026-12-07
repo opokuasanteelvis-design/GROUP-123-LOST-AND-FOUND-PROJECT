@@ -569,3 +569,57 @@ img.mini { width: 46px; height: 46px; border-radius: var(--r); object-fit: cover
   background: rgba(245, 196, 81, 0.14); color: var(--gold);
   border: 1px solid rgba(245, 196, 81, 0.32);
 }
+
+/* Password rules checklist & green loading button */
+.pw-rules {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 6px;
+}
+.pw-rule {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pw-rule::before {
+  content: '○';
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.pw-rule.met {
+  color: #34d399;
+}
+.pw-rule.met::before {
+  content: '✓';
+  font-weight: 700;
+  color: #34d399;
+}
+.btn.btn-success-loading {
+  background: #10b981 !important;
+  border-color: #10b981 !important;
+  color: #06281e !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: wait;
+  opacity: 1 !important;
+}
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid rgba(6, 40, 30, 0.25);
+  border-top-color: #06281e;
+  border-radius: 50%;
+  animation: qf-spin 0.7s linear infinite;
+}
+@keyframes qf-spin {
+  to { transform: rotate(360deg); }
+}

@@ -55,7 +55,7 @@
 
       /* 3. Signup validation */
       assert('AT-04', 'Rejects password shorter than 8 characters', !ui.auth.validateSignUp('Kofi', 'kofi@campus.edu', '12345').ok, 'short password blocked');
-      assert('AT-05', 'Validates well-formed student signup', ui.auth.validateSignUp('Kofi Mensah', 'kofi@campus.edu', 'strongpass123').ok, 'valid signup accepted');
+      assert('AT-05', 'Validates well-formed signup with strong password', ui.auth.validateSignUp('Kofi Mensah', 'kofi@gmail.com', 'StrongPass!1', 'StrongPass!1').ok, 'valid signup accepted');
 
       /* 4. User creation, profile photo & login */
       var u = D.addUser('Kofi Mensah', 'kofi@campus.edu', 'strongpass123', 'data:image/jpeg;base64,TESTAVATAR');
