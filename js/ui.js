@@ -218,19 +218,20 @@
 
   /* ---------- auth + 6-digit OTP verification ---------- */
   var auth = {};
-  auth.isEdu = function (email) { return /^[^\s@]+@[^\s@]+\.edu$/i.test(String(email).trim()); };
+  auth.isValidEmail = function (email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(String(email).trim()); };
+  auth.isEdu = auth.isValidEmail;
   auth.current = function () { return D.getSession(); };
 
   auth.validateSignUp = function (name, email, password) {
     if (!name.trim()) return { ok: false, error: 'Enter your full name.' };
-    if (!auth.isEdu(email)) return { ok: false, error: 'Use a valid university .edu email address.' };
+    if (!auth.isValidEmail(email)) return { ok: false, error: 'Use a valid personal email address.' };
     if (password.length < 8) return { ok: false, error: 'Password must be at least 8 characters.' };
     if (D.findUser(email)) return { ok: false, error: 'An account with that email already exists. Log in instead.' };
     return { ok: true };
   };
 
   auth.logIn = function (email, password) {
-    if (!auth.isEdu(email)) return { ok: false, error: 'Use your university .edu email address.' };
+    if (!auth.isValidEmail(email)) return { ok: false, error: 'Use a valid personal email address.' };
     var user = D.findUser(email);
     if (!user) return { ok: false, error: 'No account found for that email. Open an account first.' };
     if (!D.checkPassword(user, password)) return { ok: false, error: 'Incorrect password. Try again.' };
@@ -359,9 +360,9 @@
                 '<label class="field"><span class="label">Full name</span>' +
                   '<input class="input" name="name" type="text" required placeholder="Enter your full name" autocomplete="name"></label>' +
 
-                '<label class="field"><span class="label">University .edu email</span>' +
-                  '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">school</span>' +
-                  '<input class="input" name="email" type="email" required placeholder="student@university.edu" inputmode="email" autocomplete="email"></span>' +
+                '<label class="field"><span class="label">Personal email</span>' +
+                  '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">mail</span>' +
+                  '<input class="input" name="email" type="email" required placeholder="you@gmail.com" inputmode="email" autocomplete="email"></span>' +
                   '<span class="hint">We will send a 6-digit OTP verification code</span></label>' +
 
                 '<label class="field"><span class="label">Password</span>' +
@@ -373,9 +374,9 @@
 
               /* Log In Form */
               '<form data-mode="login" id="drawer-login-form" class="auth-panel" hidden novalidate>' +
-                '<label class="field"><span class="label">University .edu email</span>' +
-                  '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">school</span>' +
-                  '<input class="input" name="email" type="email" required placeholder="student@university.edu" inputmode="email" autocomplete="email"></span></label>' +
+                '<label class="field"><span class="label">Personal email</span>' +
+                  '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">mail</span>' +
+                  '<input class="input" name="email" type="email" required placeholder="you@gmail.com" inputmode="email" autocomplete="email"></span></label>' +
 
                 '<label class="field"><span class="row between"><span class="label">Password</span>' +
                   '<button class="btn-link small" type="button" data-action="forgot">Forgot password?</button></span>' +
@@ -425,7 +426,7 @@
             '<div id="drawer-auth-feedback" class="feedback" role="status" hidden style="margin-top:16px"><span class="material-symbols-outlined fill" aria-hidden="true">verified</span><span></span></div>' +
           '</div>' +
         '</div>' +
-        '<p class="drawer-foot">Every student account is protected with <span class="mono-sm text-gold">.edu</span> OTP verification.</p>' +
+        '<p class="drawer-foot">Every account is protected with <span class="mono-sm text-gold">6-digit</span> OTP email verification.</p>' +
       '</aside>';
 
     document.body.appendChild(wrap);
@@ -682,7 +683,7 @@
           '<div class="profile-hero-box">' +
             '<div id="prof-avatar-slot"></div>' +
             '<div class="stack gap-xs" style="align-items:center">' +
-              '<span class="badge badge-verified"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">verified</span>.edu OTP Verified</span>' +
+              '<span class="badge badge-verified"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">verified</span>Email OTP Verified</span>' +
               '<span class="mono-sm muted" id="prof-email-display"></span>' +
             '</div>' +
             '<div class="row wrap gap-sm" style="justify-content:center">' +
@@ -829,7 +830,7 @@
         '<a class="footer-dot-link" href="report.html"><span class="gold-dot sm" aria-hidden="true"></span>Report item</a>' +
         '<button type="button" class="footer-dot-link" data-action="open-profile"><span class="gold-dot sm" aria-hidden="true"></span>Profile &amp; photo</button>'
       : '<a class="footer-dot-link" href="browse.html"><span class="gold-dot sm" aria-hidden="true"></span>Browse feed</a>' +
-        '<button type="button" class="footer-dot-link" data-action="open-auth" data-mode="signup"><span class="gold-dot sm" aria-hidden="true"></span>Open .edu account</button>' +
+        '<button type="button" class="footer-dot-link" data-action="open-auth" data-mode="signup"><span class="gold-dot sm" aria-hidden="true"></span>Open account</button>' +
         '<button type="button" class="footer-dot-link" data-action="open-auth" data-mode="login"><span class="gold-dot sm" aria-hidden="true"></span>Student log in</button>';
     host.innerHTML =
       '<footer class="site-footer"><div class="footer-bar">' +

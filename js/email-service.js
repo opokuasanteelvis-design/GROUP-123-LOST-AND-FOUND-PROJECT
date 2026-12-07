@@ -46,7 +46,7 @@
       to_name: name || 'Student',
       otp_code: otpCode,
       subject: 'Your QuadFind Verification Code: ' + otpCode,
-      message: 'Your 6-digit QuadFind .edu verification code is ' + otpCode + '. It expires in 5 minutes.'
+      message: 'Your 6-digit QuadFind email verification code is ' + otpCode + '. It expires in 5 minutes.'
     });
   }
 

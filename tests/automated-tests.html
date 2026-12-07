@@ -49,9 +49,9 @@
       /* 1. Zero trial data on clean start */
       assert('AT-01', 'Clean start contains zero trial items', D.getItems().length === 0, 'items=' + D.getItems().length);
 
-      /* 2. .edu email validation */
-      assert('AT-02', 'Rejects non-.edu email addresses', !ui.auth.isEdu('student@gmail.com'), 'student@gmail.com rejected');
-      assert('AT-03', 'Accepts valid university .edu email', ui.auth.isEdu('kofi.mensah@campus.edu'), 'kofi.mensah@campus.edu accepted');
+      /* 2. Personal email validation */
+      assert('AT-02', 'Rejects malformed email addresses', !ui.auth.isValidEmail('not-an-email'), 'not-an-email rejected');
+      assert('AT-03', 'Accepts valid personal email', ui.auth.isValidEmail('kofi.mensah@gmail.com'), 'kofi.mensah@gmail.com accepted');
 
       /* 3. Signup validation */
       assert('AT-04', 'Rejects password shorter than 8 characters', !ui.auth.validateSignUp('Kofi', 'kofi@campus.edu', '12345').ok, 'short password blocked');

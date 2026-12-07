@@ -40,9 +40,9 @@ QF.onReady(function () {
       colAuth.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" data-action="open-profile">Edit profile</button>';
     } else {
       rTitle.textContent = 'Open your student account';
-      rDesc.innerHTML = 'Verify your university <span class="mono-sm text-gold">.edu</span> address with a 6-digit one-time code, upload your profile photo, and manage verified item claims.';
-      rCta.innerHTML = '<button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="signup">Open .edu account</button>';
-      colAuth.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" data-action="open-auth" data-mode="signup">Verify .edu</button>';
+      rDesc.innerHTML = 'Verify your <span class="mono-sm text-gold">personal email</span> address with a 6-digit one-time code, upload your profile photo, and manage verified item claims.';
+      rCta.innerHTML = '<button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="signup">Open account</button>';
+      colAuth.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" data-action="open-auth" data-mode="signup">Verify email</button>';
     }
 
     /* Recent real items strip (hidden when 0 items exist — zero fake/trial items) */
