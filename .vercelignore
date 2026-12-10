@@ -1,5 +1,6 @@
 .git
 .gitignore
+node_modules
 serve.ps1
 docs/convert.ps1
 tests/run-tests.ps1

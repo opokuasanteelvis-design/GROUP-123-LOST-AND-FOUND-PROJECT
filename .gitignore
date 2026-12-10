@@ -7,6 +7,10 @@ desktop.ini
 # Temporary Office lock files
 ~$*
 
+# Dependencies
+node_modules/
+
 # Vercel local link & env files
 .vercel
+.env
 .env*.local

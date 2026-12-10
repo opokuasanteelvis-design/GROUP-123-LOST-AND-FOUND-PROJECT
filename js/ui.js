@@ -715,13 +715,17 @@
       startOtpCountdown();
       if (QF.email && QF.email.sendOtpEmail) {
         QF.email.sendOtpEmail(pendingOtp.email, pendingOtp.name, pendingOtp.code).then(function (r) {
-          if (liveEmail && (!r || !r.ok)) {
-            otpErr.querySelector('span:last-child').textContent = (r && r.error) ? r.error : 'Could not send OTP email. Check EmailJS settings.';
+          var isLive = !!(r && r.mode === 'live');
+          sandboxCard.hidden = isLive;
+          liveCard.hidden = !isLive;
+          wrap.querySelector('#otp-demo-code').textContent = isLive ? '••••••' : (pendingOtp ? pendingOtp.code : '------');
+          if (isLive && !r.ok) {
+            otpErr.querySelector('span:last-child').textContent = r.error || 'Could not send OTP email. Verify Gmail settings on Vercel.';
             otpErr.hidden = false;
             return;
           }
-          var via = (r && r.mode === 'live' && r.ok) ? 'to your inbox' : '(Sandbox Preview)';
-          ui.toast('OTP code sent to ' + pendingOtp.email + ' ' + via, 'mark_email_read');
+          var via = (isLive && r.ok) ? 'to your inbox' : '(Sandbox Preview)';
+          ui.toast('OTP code sent to ' + (pendingOtp ? pendingOtp.email : '') + ' ' + via, 'mark_email_read');
         });
       } else {
         ui.toast('OTP code ' + pendingOtp.code + ' sent to ' + pendingOtp.email, 'mark_email_read');
