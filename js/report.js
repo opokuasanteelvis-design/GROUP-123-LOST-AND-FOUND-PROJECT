@@ -15,7 +15,7 @@ QF.onReady(function () {
     spot: $('spot'), deskField: $('desk-field'), pickupDesk: $('pickup-desk'),
     date: $('date'), time: $('time'),
     mediaTabs: $('media-choice-tabs'), tabPhoto: $('media-tab-photo'), tabDescribe: $('media-tab-describe'),
-    photoWrap: $('photo-upload-wrap'), detailsLabel: $('details-label'), detailsHint: $('details-hint'),
+    photoWrap: $('photo-upload-wrap'), detailsField: $('details-field'),
     details: $('details'), question: $('question'), questionField: $('question-field'),
     photo: $('photo'), preview: $('photo-preview'), uploadLabel: $('upload-label'),
     alerts: $('alerts'), alertEmail: $('alert-email'), error: $('form-error'), notice: $('login-notice')
@@ -64,18 +64,13 @@ QF.onReady(function () {
     el.tabDescribe.setAttribute('aria-selected', isDesc ? 'true' : 'false');
     ui.syncTabGlider(el.mediaTabs, false);
     el.photoWrap.hidden = isDesc;
+    el.detailsField.hidden = !isDesc;
+    el.error.hidden = true;
     if (isDesc) {
       clearPhoto();
-      el.detailsLabel.textContent = 'Detailed description of the item (no picture needed)';
-      el.details.rows = 5;
-      el.details.placeholder = 'Describe color, brand, size, material, marks, stickers, contents, or any unique feature so people can identify it without a picture...';
-      el.detailsHint.textContent = 'Your written description will be displayed directly on the item card in place of a picture.';
       if (focusDetails) el.details.focus();
     } else {
-      el.detailsLabel.textContent = 'Item description & distinguishing details';
-      el.details.rows = 3;
-      el.details.placeholder = 'Describe stickers, scratches, case color, or initials so it can be matched quickly.';
-      el.detailsHint.textContent = 'Don\u2019t have a picture? Switch to \u201CNo picture \u2014 describe instead\u201D above.';
+      el.details.value = '';
     }
   }
   el.tabPhoto.addEventListener('click', function () { setMediaMode('photo', false); });
@@ -213,8 +208,12 @@ QF.onReady(function () {
     if (!typedLocation) { showError('Type the location where the item was ' + (mode === 'found' ? 'found.' : 'lost.')); el.building.focus(); return; }
     if (!el.date.value) { showError('Choose a date.'); el.date.focus(); return; }
     if (el.date.value > todayIso()) { showError('The date cannot be in the future.'); el.date.focus(); return; }
-    if (!details) {
-      showError(photoData ? 'Add a short description of the item.' : 'Please describe the item since no picture is attached.');
+    if (mediaMode === 'photo' && !photoData) {
+      showError('Attach a picture of the item, or choose \u201CNo picture \u2014 describe instead\u201D.');
+      return;
+    }
+    if (mediaMode === 'describe' && !details) {
+      showError('Please describe the item since no picture is attached.');
       el.details.focus();
       return;
     }
@@ -224,7 +223,7 @@ QF.onReady(function () {
       building: typedLocation,
       spot: spot,
       pickupDesk: mode === 'found' ? el.pickupDesk.value : '',
-      details: details,
+      details: mediaMode === 'describe' ? details : '',
       date: el.date.value,
       time: el.time.value,
       question: el.question.value.trim(),
