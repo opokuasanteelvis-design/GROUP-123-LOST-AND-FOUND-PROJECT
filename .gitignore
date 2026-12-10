@@ -6,3 +6,7 @@ desktop.ini
 
 # Temporary Office lock files
 ~$*
+
+# Vercel local link & env files
+.vercel
+.env*.local
