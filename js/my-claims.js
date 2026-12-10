@@ -48,7 +48,7 @@ QF.onReady(function () {
       var item = D.getItem(cl.itemId);
       var kind = cl.type === 'lead' ? 'Location note sent' : 'Ownership answer';
       if (!item) {
-        return '<article class="glass list-row"><div class="who"><div><p class="title-lg">Listing removed</p><p class="body-md muted">' + ui.esc(cl.itemId) + ' was removed by its poster.</p></div></div>' +
+        return '<article class="glass list-row"><div class="who"><div><p class="title-lg">Listing removed</p><p class="body-md muted">This item listing was removed by its poster.</p></div></div>' +
           '<div class="actions"><button type="button" class="btn btn-secondary btn-sm" data-cancel-claim="' + ui.esc(cl.id) + '">Remove</button></div></article>';
       }
       var actions = cl.status === 'Pending'
@@ -57,7 +57,7 @@ QF.onReady(function () {
       return '<article class="glass list-row">' +
         '<div class="who">' + ui.miniMedia(item) +
           '<div><p class="title-lg">' + ui.esc(item.title) + '</p>' +
-          '<p class="mono-sm muted">' + ui.esc(item.id) + ' \u00B7 ' + ui.esc(item.building) + ' \u00B7 ' + ui.esc(ui.relTime(cl.createdAt)) + '</p>' +
+          '<p class="mono-sm muted">' + ui.esc(item.building) + ' \u00B7 ' + ui.esc(ui.relTime(cl.createdAt)) + '</p>' +
           '<p class="body-md muted" style="margin-top:4px">' + ui.esc(kind) + ': \u201C' + ui.esc(cl.answer) + '\u201D</p></div></div>' +
         '<div class="actions">' + claimStatusBadge(cl.status) + actions + '</div></article>';
     }).join('');
@@ -86,7 +86,7 @@ QF.onReady(function () {
       return '<article class="glass list-row">' +
         '<div class="who">' + ui.miniMedia(it) +
           '<div><p class="title-lg">' + ui.esc(it.title) + '</p>' +
-          '<p class="mono-sm muted">' + ui.esc(it.id) + ' \u00B7 ' + ui.esc(ui.relTime(it.createdAt)) + '</p>' +
+          '<p class="mono-sm muted">' + ui.esc(it.building) + ' \u00B7 ' + ui.esc(ui.relTime(it.createdAt)) + '</p>' +
           '<p class="body-md muted" style="margin-top:4px">' + ui.esc(it.location) + '</p>' + recvHtml + '</div></div>' +
         '<div class="actions">' + ui.statusBadge(it.status) + actions + '</div></article>';
     }).join('');

@@ -24,7 +24,12 @@
   var cloudConnected = false;
 
   var CATEGORIES = ['Electronics', 'Drinkware', 'Bags & Gear', 'IDs & Keys', 'Clothing', 'Other'];
-  var BUILDINGS = ['Science Library', 'North Gym', 'Student Union', 'Engineering Hall', 'Dining Commons'];
+  var BUILDINGS = [
+    'Opoku Ware Hall',
+    'First Gate Security Checkpoint',
+    'Second Gate Security Checkpoint',
+    'Executive Student Association Building'
+  ];
   var CATEGORY_ICONS = {
     'Electronics': 'devices',
     'Drinkware': 'local_drink',
@@ -34,9 +39,10 @@
     'Other': 'category'
   };
   var DESKS = [
-    { name: 'Student Union Desk', note: 'Central drop-off for IDs, keys, and wallets.', hours: 'Mon\u2013Sun \u00B7 7:00 AM \u2013 11:00 PM' },
-    { name: 'Science Library Desk', note: 'Chargers, earbuds, and study room gear.', hours: 'Mon\u2013Fri \u00B7 8:00 AM \u2013 Midnight' },
-    { name: 'North Gym Desk', note: 'Water bottles, gym bags, and locker keys.', hours: 'Daily \u00B7 6:00 AM \u2013 10:00 PM' }
+    { name: 'Opoku Ware Hall', note: 'Hall pickup desk and lost-item turn-ins.', hours: 'Mon\u2013Fri \u00B7 7:00 AM \u2013 5:30 PM' },
+    { name: 'First Gate Security Checkpoint', note: 'Main gate round-the-clock security pickup & drop-off.', hours: '24/7' },
+    { name: 'Second Gate Security Checkpoint', note: 'Second gate round-the-clock security pickup & drop-off.', hours: '24/7' },
+    { name: 'Executive Student Association Building', note: 'Student association office pickup & verification desk.', hours: 'Mon\u2013Fri \u00B7 8:00 AM \u2013 3:30 PM' }
   ];
 
   /* ---------- storage helpers ---------- */

@@ -108,7 +108,7 @@
       to_email: toEmail,
       to_name: 'QuadFind Member',
       otp_code: itemId,
-      subject: 'New claim on ' + itemTitle + ' (' + itemId + ')',
+      subject: 'New claim on ' + itemTitle,
       message: (claimantName || 'A verified member') + ' submitted an ownership check for ' + itemTitle + ': "' + answer + '".'
     });
   }

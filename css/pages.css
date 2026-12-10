@@ -161,7 +161,7 @@
   .hairline-cols { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 1024px) {
-  .hairline-cols { grid-template-columns: repeat(5, 1fr); }
+  .hairline-cols { grid-template-columns: repeat(4, 1fr); }
 }
 .h-col {
   padding: 28px 24px;

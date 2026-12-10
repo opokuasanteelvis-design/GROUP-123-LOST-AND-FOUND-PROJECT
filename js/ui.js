@@ -39,6 +39,12 @@
       '</button>';
     }
     var icon = D.CATEGORY_ICONS[item.category] || 'category';
+    if (item.details) {
+      return '<div class="media thumb desc-thumb ' + cls + '" data-cat="' + ui.esc(item.category) + '" role="img" aria-label="' + ui.esc(item.title) + '">' +
+        '<div class="desc-thumb-head"><span class="material-symbols-outlined icon-18" aria-hidden="true">' + icon + '</span><span>Written description</span></div>' +
+        '<p class="desc-thumb-body">' + ui.esc(item.details) + '</p>' +
+      '</div>';
+    }
     return '<div class="media thumb ' + cls + '" data-cat="' + ui.esc(item.category) + '" role="img" aria-label="' + ui.esc(item.title) + '">' +
       '<span class="material-symbols-outlined" aria-hidden="true">' + icon + '</span></div>';
   };
@@ -1200,7 +1206,7 @@
     else if (a === 'open-image') {
       var item = D.getItem(t.getAttribute('data-item-id'));
       if (item && item.photo) {
-        ui.openImage(item.photo, item.title, item.status + ' \u00B7 ' + item.building + ' \u00B7 ' + item.id);
+        ui.openImage(item.photo, item.title, item.status + ' \u00B7 ' + item.building);
       }
     }
     else if (a === 'logout') auth.logOut();

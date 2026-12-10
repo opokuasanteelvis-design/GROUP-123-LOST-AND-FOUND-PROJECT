@@ -1,4 +1,4 @@
-/* QuadFind browse page: search, filters, item grid, claim drawer */
+/* QuadFind browse page: search, dynamic location filters, item grid, claim drawer */
 QF.onReady(function () {
   'use strict';
   var D = QF.data, ui = QF.ui;
@@ -19,11 +19,26 @@ QF.onReady(function () {
     chips: document.getElementById('cat-chips')
   };
 
-  D.BUILDINGS.forEach(function (b) {
-    var o = document.createElement('option');
-    o.value = b; o.textContent = b;
-    el.building.appendChild(o);
-  });
+  function syncLocationOptions(allItems) {
+    var prev = el.building.value || 'all';
+    var seen = {};
+    var opts = [];
+    D.BUILDINGS.forEach(function (b) {
+      var key = b.toLowerCase();
+      if (!seen[key]) { seen[key] = true; opts.push(b); }
+    });
+    (allItems || []).forEach(function (it) {
+      var b = String(it.building || '').trim();
+      if (!b) return;
+      var key = b.toLowerCase();
+      if (!seen[key]) { seen[key] = true; opts.push(b); }
+    });
+    el.building.innerHTML = '<option value="all">All locations &amp; pickup desks</option>' +
+      opts.map(function (b) {
+        return '<option value="' + ui.esc(b) + '">' + ui.esc(b) + '</option>';
+      }).join('');
+    el.building.value = seen[prev.toLowerCase()] ? prev : 'all';
+  }
 
   function renderChips() {
     var cats = ['all'].concat(D.CATEGORIES);
@@ -76,14 +91,15 @@ QF.onReady(function () {
 
   function apply() {
     var all = D.getItems();
+    syncLocationOptions(all);
     var q = el.search.value.trim().toLowerCase();
     var building = el.building.value;
     var list = all.filter(function (it) {
       if (state.status !== 'all' && it.status !== state.status) return false;
       if (state.category !== 'all' && it.category !== state.category) return false;
-      if (building !== 'all' && it.building !== building) return false;
+      if (building !== 'all' && String(it.building || '').toLowerCase() !== building.toLowerCase() && String(it.location || '').toLowerCase().indexOf(building.toLowerCase()) === -1) return false;
       if (q) {
-        var hay = (it.title + ' ' + it.building + ' ' + it.category + ' ' + it.id + ' ' + it.location + ' ' + it.details).toLowerCase();
+        var hay = (it.title + ' ' + it.building + ' ' + it.category + ' ' + it.location + ' ' + it.details).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -103,12 +119,12 @@ QF.onReady(function () {
       if (total === 0) {
         el.emptyIcon.textContent = 'inventory_2';
         el.emptyTitle.textContent = 'No campus items posted yet';
-        el.emptyDesc.textContent = 'All trial data has been cleared. Report a lost or found item to populate the live feed.';
+        el.emptyDesc.textContent = 'Report a lost or found item to populate the live campus feed.';
         el.emptyActions.innerHTML = '<a class="btn btn-primary" href="report.html">Post the first report</a>';
       } else {
         el.emptyIcon.textContent = 'search_off';
         el.emptyTitle.textContent = 'No matching campus items';
-        el.emptyDesc.textContent = 'Try clearing a filter or searching by building name.';
+        el.emptyDesc.textContent = 'Try clearing a filter or searching by location or description.';
         el.emptyActions.innerHTML = '<button type="button" class="btn btn-primary" id="reset-filters">Clear all filters</button>';
       }
       return;
@@ -121,7 +137,7 @@ QF.onReady(function () {
       return '<article class="glass item-card anim-card-rise" style="animation-delay:' + (idx * 45) + 'ms">' +
         ui.media(it) +
         '<div class="item-body"><div class="item-meta">' + ui.statusBadge(it.status) +
-        '<span class="mono-sm muted">' + ui.esc(it.id) + ' \u00B7 ' + ui.esc(ui.relTime(it.createdAt)) + '</span></div>' +
+        '<span class="mono-sm muted">' + ui.esc(ui.relTime(it.createdAt)) + '</span></div>' +
         '<h2 class="item-title">' + ui.esc(it.title) + '</h2>' +
         '<p class="item-desc">' + ui.esc(it.location) + '</p></div>' +
         '<footer class="item-foot"><span class="label-sm muted">' + ui.esc(it.building) + '</span>' + action + '</footer></article>';
@@ -172,29 +188,29 @@ QF.onReady(function () {
     current = item;
     var isLead = item.status === 'Lost';
 
-    c.code.textContent = item.id;
+    c.code.textContent = item.category;
     c.media.innerHTML = ui.media(item, 'tall');
     c.title.textContent = item.title;
-    c.meta.textContent = item.building + ' \u00B7 ' + ui.relTime(item.createdAt);
+    c.meta.textContent = item.location + ' \u00B7 ' + ui.relTime(item.createdAt);
     c.details.textContent = item.details || '';
-    c.details.hidden = !item.details;
+    c.details.hidden = !item.details || !item.photo;
     c.answer.value = '';
     c.error.hidden = true;
     c.feedback.hidden = true;
     c.form.hidden = false;
 
     if (isLead) {
-      c.label.textContent = 'Tell the owner where it is';
-      c.question.textContent = 'Where can the owner pick it up? For example, handed in at the Student Union Desk.';
-      c.answer.placeholder = 'e.g., Turned in at the desk';
+      c.label.textContent = 'Tell the owner where to pick it up';
+      c.question.textContent = 'Which pickup desk or location did you hand it in to? (e.g., Opoku Ware Hall, First Gate 24/7, Second Gate 24/7, or Executive Student Association Building)';
+      c.answer.placeholder = 'e.g., Handed in at First Gate Security Checkpoint';
       c.submit.textContent = 'Notify the owner';
-      c.foot.textContent = 'The owner will see your message in their Account page.';
+      c.foot.textContent = 'The owner will see your message immediately in their Account page.';
     } else {
       c.label.textContent = 'Ownership check';
       c.question.textContent = item.question || 'Describe a unique detail only the owner would know.';
       c.answer.placeholder = 'Describe a unique detail...';
       c.submit.textContent = 'Verify & claim item';
-      c.foot.textContent = 'Pickup desk holds verified items for 14 days.';
+      c.foot.textContent = 'Pickup desks: Opoku Ware Hall (Mon\u2013Fri 7:00 AM\u20135:30 PM) \u00B7 First & Second Gate Checkpoints (24/7) \u00B7 Executive Student Assoc. Building (Mon\u2013Fri 8:00 AM\u20133:30 PM).';
     }
 
     var user = ui.auth.current();
@@ -221,7 +237,7 @@ QF.onReady(function () {
       }
       showFeedback(isLead
         ? 'Message sent! The owner will see where to collect it.'
-        : 'Claim submitted! Show your Student ID at the ' + item.building + ' desk.');
+        : 'Claim submitted! Once approved, collect your item at the listed pickup desk.');
       ui.toast(isLead ? 'Owner notified.' : 'Claim submitted.', 'check_circle');
     }, 'login');
   });

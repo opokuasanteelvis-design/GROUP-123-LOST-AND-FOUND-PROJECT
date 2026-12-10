@@ -54,14 +54,20 @@
 
             <div class="form-grid two">
               <label class="field">
-                <span class="label">Campus building</span>
-                <select class="select" id="building" name="building" required></select>
+                <span class="label" id="location-label">Where was the item lost?</span>
+                <input class="input" id="building" name="building" type="text" list="campus-locations-list" required maxlength="100" placeholder="Type any hall, lecture room, gate, hostel, or spot...">
+                <datalist id="campus-locations-list"></datalist>
               </label>
               <label class="field">
-                <span class="label">Floor, room, or spot</span>
-                <input class="input" id="spot" name="spot" type="text" required maxlength="80" placeholder="e.g., 3rd floor east tables">
+                <span class="label" id="spot-label">Specific room or landmark (optional)</span>
+                <input class="input" id="spot" name="spot" type="text" maxlength="80" placeholder="e.g., Near front benches or Room 12">
               </label>
             </div>
+
+            <label class="field" id="desk-field" hidden>
+              <span class="label">Pickup desk (where owner can collect it)</span>
+              <select class="select" id="pickup-desk" name="pickupDesk"></select>
+            </label>
 
             <div class="form-grid two">
               <label class="field">
@@ -78,9 +84,29 @@
               </label>
             </div>
 
+            <div class="field">
+              <span class="label">Picture or written description</span>
+              <div role="tablist" aria-label="Picture or description choice" class="tabs small" id="media-choice-tabs">
+                <button type="button" role="tab" class="tab" id="media-tab-photo" data-media="photo" aria-selected="true"><span class="material-symbols-outlined icon-16" aria-hidden="true">add_a_photo</span>Attach a picture</button>
+                <button type="button" role="tab" class="tab" id="media-tab-describe" data-media="describe" aria-selected="false"><span class="material-symbols-outlined icon-16" aria-hidden="true">edit_note</span>No picture — describe instead</button>
+              </div>
+            </div>
+
+            <div class="field" id="photo-upload-wrap">
+              <span class="label">Item picture</span>
+              <label for="photo" class="upload" id="upload-box">
+                <img class="preview" id="photo-preview" alt="Selected photo preview" hidden>
+                <span class="material-symbols-outlined icon-28 text-primary" aria-hidden="true">add_a_photo</span>
+                <span class="label-lg" id="upload-label">Click to attach a photo</span>
+                <span class="body-md muted">PNG or JPG up to 5 MB (or switch to “No picture — describe instead”)</span>
+                <input class="sr-only" id="photo" type="file" accept="image/*">
+              </label>
+            </div>
+
             <label class="field">
-              <span class="label">Distinguishing details</span>
-              <textarea class="textarea" id="details" name="details" rows="3" required maxlength="400" placeholder="Describe stickers, scratches, case color, or initials so desk staff can match it quickly."></textarea>
+              <span class="label" id="details-label">Item description &amp; distinguishing details</span>
+              <textarea class="textarea" id="details" name="details" rows="4" required maxlength="500" placeholder="Describe color, brand, size, stickers, scratches, case, or initials so people can recognize it quickly."></textarea>
+              <span class="hint" id="details-hint">Include clear physical details in case someone matches your item by description.</span>
             </label>
 
             <label class="field" id="question-field" hidden>
@@ -89,20 +115,9 @@
               <span class="hint">Only the real owner should be able to answer. Keep the answer to yourself.</span>
             </label>
 
-            <div class="field">
-              <span class="label">Reference photo (optional)</span>
-              <label for="photo" class="upload" id="upload-box">
-                <img class="preview" id="photo-preview" alt="Selected photo preview" hidden>
-                <span class="material-symbols-outlined icon-28 text-primary" aria-hidden="true">add_a_photo</span>
-                <span class="label-lg" id="upload-label">Click to attach a photo</span>
-                <span class="body-md muted">PNG or JPG up to 5 MB</span>
-                <input class="sr-only" id="photo" type="file" accept="image/*">
-              </label>
-            </div>
-
             <label class="check-row">
               <input type="checkbox" id="alerts" checked>
-              <span class="body-md">Email <span class="mono-sm text-primary" id="alert-email">your campus email</span> when a matching item is posted in this building.</span>
+              <span class="body-md">Email <span class="mono-sm text-primary" id="alert-email">your personal email</span> when a matching item or claim is submitted.</span>
             </label>
 
             <div class="form-error" id="form-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>
@@ -117,8 +132,8 @@
         <article id="success-card" class="glass success-card anim-pop" hidden>
           <span class="success-icon"><span class="material-symbols-outlined icon-28 fill" aria-hidden="true">check_circle</span></span>
           <div>
-            <span class="mono-sm text-primary" id="success-id"></span>
-            <h2 class="headline-lg" id="success-title" style="margin-top:4px">Alert posted to campus feed</h2>
+            <span class="mono-sm text-primary" id="success-id" hidden></span>
+            <h2 class="headline-lg" id="success-title">Alert posted to campus feed</h2>
             <p class="body-lg muted" id="success-summary" style="margin-top:4px;max-width:448px"></p>
           </div>
           <div class="row wrap gap-sm" style="justify-content:center;padding-top:8px">

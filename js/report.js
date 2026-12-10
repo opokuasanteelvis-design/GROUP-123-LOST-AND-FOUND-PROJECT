@@ -1,26 +1,36 @@
-/* QuadFind report page: lost / found form, photo upload, save to localStorage */
+/* QuadFind report page: lost / found form, free-text location, photo OR written description */
 QF.onReady(function () {
   'use strict';
   var D = QF.data, ui = QF.ui;
 
   var mode = 'lost';
+  var mediaMode = 'photo'; // 'photo' | 'describe'
   var category = D.CATEGORIES[0];
   var photoData = null;
 
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     form: $('report-form'), card: $('form-card'), success: $('success-card'),
-    title: $('item-title'), building: $('building'), spot: $('spot'), date: $('date'),
-    time: $('time'), details: $('details'), question: $('question'), questionField: $('question-field'),
+    title: $('item-title'), building: $('building'), locationList: $('campus-locations-list'),
+    spot: $('spot'), deskField: $('desk-field'), pickupDesk: $('pickup-desk'),
+    date: $('date'), time: $('time'),
+    mediaTabs: $('media-choice-tabs'), tabPhoto: $('media-tab-photo'), tabDescribe: $('media-tab-describe'),
+    photoWrap: $('photo-upload-wrap'), detailsLabel: $('details-label'), detailsHint: $('details-hint'),
+    details: $('details'), question: $('question'), questionField: $('question-field'),
     photo: $('photo'), preview: $('photo-preview'), uploadLabel: $('upload-label'),
     alerts: $('alerts'), alertEmail: $('alert-email'), error: $('form-error'), notice: $('login-notice')
   };
 
-  /* ---------- setup ---------- */
-  D.BUILDINGS.forEach(function (b) {
-    var o = document.createElement('option');
-    o.value = b; o.textContent = b;
-    el.building.appendChild(o);
+  /* ---------- populate location suggestions & pickup desks ---------- */
+  D.DESKS.forEach(function (d) {
+    var opt = document.createElement('option');
+    opt.value = d.name;
+    el.locationList.appendChild(opt);
+
+    var deskOpt = document.createElement('option');
+    deskOpt.value = d.name + ' (' + d.hours + ')';
+    deskOpt.textContent = d.name + ' \u2014 ' + d.hours;
+    el.pickupDesk.appendChild(deskOpt);
   });
 
   function todayIso() {
@@ -46,23 +56,50 @@ QF.onReady(function () {
     });
   });
 
+  /* ---------- photo vs written description toggle ---------- */
+  function setMediaMode(next, focusDetails) {
+    mediaMode = next;
+    var isDesc = mediaMode === 'describe';
+    el.tabPhoto.setAttribute('aria-selected', isDesc ? 'false' : 'true');
+    el.tabDescribe.setAttribute('aria-selected', isDesc ? 'true' : 'false');
+    ui.syncTabGlider(el.mediaTabs, false);
+    el.photoWrap.hidden = isDesc;
+    if (isDesc) {
+      clearPhoto();
+      el.detailsLabel.textContent = 'Detailed description of the item (no picture needed)';
+      el.details.rows = 5;
+      el.details.placeholder = 'Describe color, brand, size, material, marks, stickers, contents, or any unique feature so people can identify it without a picture...';
+      el.detailsHint.textContent = 'Your written description will be displayed directly on the item card in place of a picture.';
+      if (focusDetails) el.details.focus();
+    } else {
+      el.detailsLabel.textContent = 'Item description & distinguishing details';
+      el.details.rows = 3;
+      el.details.placeholder = 'Describe stickers, scratches, case color, or initials so it can be matched quickly.';
+      el.detailsHint.textContent = 'Don\u2019t have a picture? Switch to \u201CNo picture \u2014 describe instead\u201D above.';
+    }
+  }
+  el.tabPhoto.addEventListener('click', function () { setMediaMode('photo', false); });
+  el.tabDescribe.addEventListener('click', function () { setMediaMode('describe', true); });
+
   /* ---------- lost / found mode ---------- */
   var copy = {
     lost: {
       title: 'Report a lost item',
-      subtitle: 'Post an alert to the campus feed. We\u2019ll notify you the moment a matching item is turned in.',
+      subtitle: 'Type where you lost it and attach a photo — or describe it in detail if you don\u2019t have a picture.',
       titleLabel: 'What did you lose?',
+      locationLabel: 'Where was the item lost?',
+      locationPlaceholder: 'Type location (e.g., Opoku Ware Hall, Lecture Room B2, Canteen...)',
       dateLabel: 'Date last seen',
-      submit: 'Post lost item alert',
-      spotPlaceholder: 'e.g., 3rd floor east tables'
+      submit: 'Post lost item alert'
     },
     found: {
       title: 'Report a found item',
-      subtitle: 'Log an item you spotted on campus so its owner can verify and pick it up.',
+      subtitle: 'Type where you found it and select which pickup desk holds it so the owner can verify and collect it.',
       titleLabel: 'What did you find?',
+      locationLabel: 'Where was the item found?',
+      locationPlaceholder: 'Type location where you found it...',
       dateLabel: 'Date found',
-      submit: 'Publish found item',
-      spotPlaceholder: 'e.g., Left on the 3rd floor east tables, or handed in at the desk'
+      submit: 'Publish found item'
     }
   };
 
@@ -79,10 +116,12 @@ QF.onReady(function () {
     $('page-title').textContent = t.title;
     $('page-subtitle').textContent = t.subtitle;
     $('title-label').textContent = t.titleLabel;
+    $('location-label').textContent = t.locationLabel;
+    el.building.placeholder = t.locationPlaceholder;
     $('date-label').textContent = t.dateLabel;
     $('submit-btn').textContent = t.submit;
-    el.spot.placeholder = t.spotPlaceholder;
     el.questionField.hidden = mode !== 'found';
+    el.deskField.hidden = mode !== 'found';
     el.error.hidden = true;
     if (changed) {
       var head = $('page-title').parentElement;
@@ -90,6 +129,7 @@ QF.onReady(function () {
       void head.offsetWidth;
       head.classList.add('anim-panel');
     }
+    requestAnimationFrame(function () { ui.syncTabGlider(el.mediaTabs, true); });
     modeReady = true;
   }
   ['mode-lost', 'mode-found'].forEach(function (id) {
@@ -107,7 +147,7 @@ QF.onReady(function () {
   function syncAccount() {
     var user = ui.auth.current();
     el.notice.hidden = !!user;
-    el.alertEmail.textContent = user ? user.email : 'your campus email';
+    el.alertEmail.textContent = user ? user.email : 'your personal email';
   }
   syncAccount();
   document.addEventListener('qf:authchange', syncAccount);
@@ -166,18 +206,31 @@ QF.onReady(function () {
     el.error.hidden = true;
 
     var title = el.title.value.trim();
+    var typedLocation = el.building.value.trim();
     var spot = el.spot.value.trim();
     var details = el.details.value.trim();
     if (!title) { showError('Enter the item name.'); el.title.focus(); return; }
-    if (!spot) { showError('Tell us the floor, room, or spot.'); el.spot.focus(); return; }
+    if (!typedLocation) { showError('Type the location where the item was ' + (mode === 'found' ? 'found.' : 'lost.')); el.building.focus(); return; }
     if (!el.date.value) { showError('Choose a date.'); el.date.focus(); return; }
     if (el.date.value > todayIso()) { showError('The date cannot be in the future.'); el.date.focus(); return; }
-    if (!details) { showError('Add a few distinguishing details.'); el.details.focus(); return; }
+    if (!details) {
+      showError(photoData ? 'Add a short description of the item.' : 'Please describe the item since no picture is attached.');
+      el.details.focus();
+      return;
+    }
 
     var snapshot = {
-      title: title, spot: spot, details: details, building: el.building.value,
-      date: el.date.value, time: el.time.value, question: el.question.value.trim(),
-      category: category, photo: photoData, mode: mode
+      title: title,
+      building: typedLocation,
+      spot: spot,
+      pickupDesk: mode === 'found' ? el.pickupDesk.value : '',
+      details: details,
+      date: el.date.value,
+      time: el.time.value,
+      question: el.question.value.trim(),
+      category: category,
+      photo: mediaMode === 'describe' ? null : photoData,
+      mode: mode
     };
 
     ui.requireAuth(function () { save(snapshot); }, 'login');
@@ -186,12 +239,16 @@ QF.onReady(function () {
   function save(s) {
     var user = ui.auth.current();
     var found = s.mode === 'found';
+    var fullLocation = s.spot ? (s.spot + ', ' + s.building) : s.building;
+    if (found && s.pickupDesk) {
+      fullLocation += ' \u00B7 Pickup: ' + s.pickupDesk;
+    }
     var res = QF.data.addItem({
       title: s.title,
       status: found ? 'Found' : 'Lost',
       category: s.category,
       building: s.building,
-      location: s.spot + ', ' + s.building + '.',
+      location: fullLocation,
       details: s.details,
       question: found ? (s.question || 'What unique detail can you describe about this item?') : '',
       photo: s.photo,
@@ -201,15 +258,15 @@ QF.onReady(function () {
       timeOfDay: s.time
     });
     if (!res.ok) { showError('Browser storage is full. Remove an old report and try again.'); return; }
-    if (res.photoDropped) ui.toast('Photo was too large to store, so the report was saved without it.', 'warning');
+    if (res.photoDropped) ui.toast('Photo was too large to store, so the report was saved with your written description.', 'warning');
 
-    $('success-id').textContent = res.item.id;
-    $('success-title').textContent = found ? 'Found item published' : 'Alert posted to campus feed';
+    $('success-id').textContent = '';
+    $('success-title').textContent = found ? 'Found item published' : 'Lost item alert posted';
     $('success-summary').textContent = found
-      ? '\u201C' + s.title + '\u201D is now live on the campus feed for ' + s.building + '.'
+      ? '\u201C' + s.title + '\u201D (found at ' + s.building + ') is now live on the campus feed. Pickup desk: ' + s.pickupDesk + '.'
       : (el.alerts.checked
-          ? 'We\u2019ll email ' + user.email + ' as soon as anyone logs \u201C' + s.title + '\u201D near ' + s.building + '.'
-          : '\u201C' + s.title + '\u201D is now on the campus feed for ' + s.building + '.');
+          ? 'Your alert for \u201C' + s.title + '\u201D near ' + s.building + ' is live. We\u2019ll email ' + user.email + ' when someone responds.'
+          : '\u201C' + s.title + '\u201D (lost near ' + s.building + ') is now live on the campus feed.');
     el.card.hidden = true;
     el.success.hidden = false;
     el.success.classList.remove('anim-pop');
@@ -224,6 +281,7 @@ QF.onReady(function () {
     category = D.CATEGORIES[0];
     renderChips();
     clearPhoto();
+    setMediaMode('photo', false);
     el.success.hidden = true;
     el.card.hidden = false;
     el.title.focus();
@@ -231,6 +289,7 @@ QF.onReady(function () {
 
   /* ---------- init ---------- */
   renderChips();
+  setMediaMode('photo', false);
   setMode('lost');
   var wanted = new URLSearchParams(window.location.search).get('type');
   if (wanted === 'found') setMode('found');

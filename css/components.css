@@ -859,3 +859,48 @@ img.mini { width: 46px; height: 46px; border-radius: var(--r); object-fit: cover
   .lightbox-dialog { padding: 12px; border-radius: 16px; }
   .lightbox-stage img.is-zoomed { width: 200%; }
 }
+
+/* Written Description Tile (when an item has no picture) */
+.thumb.desc-thumb {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 14px 16px;
+  gap: 8px;
+  text-align: left;
+}
+.desc-thumb-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  opacity: 0.92;
+}
+.thumb.desc-thumb .material-symbols-outlined {
+  font-size: 18px;
+}
+.desc-thumb-body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #E2E8F0;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.thumb.desc-thumb.tall {
+  height: auto;
+  min-height: 120px;
+}
+.thumb.desc-thumb.tall .desc-thumb-body {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
