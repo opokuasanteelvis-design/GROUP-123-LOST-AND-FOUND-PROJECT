@@ -9,8 +9,11 @@
   flex: 1;
   display: flex;
   align-items: center;
-  padding: 48px var(--g-lg);
+  padding: 28px 16px 36px;
   background: transparent;
+}
+@media (min-width: 640px) {
+  .mockup-hero { padding: 44px var(--g-lg); }
 }
 @media (min-width: 1024px) {
   .mockup-hero { padding: 64px var(--page-margin); min-height: 460px; }
@@ -22,8 +25,26 @@
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 36px;
+  gap: 28px;
   align-items: center;
+}
+@media (max-width: 959px) {
+  .hero-wing {
+    align-items: center;
+    text-align: center;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .hero-wing .row {
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
+@media (max-width: 479px) {
+  .hero-wing .row > .btn {
+    width: 100%;
+  }
 }
 @media (min-width: 960px) {
   .dual-wing-grid {
@@ -65,12 +86,15 @@
 /* Central organic orbital emblem over the wave background */
 .hero-centerpiece {
   position: relative;
-  width: 240px;
-  height: 240px;
+  width: 204px;
+  height: 204px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+@media (min-width: 640px) {
+  .hero-centerpiece { width: 240px; height: 240px; }
 }
 @media (min-width: 1160px) {
   .hero-centerpiece { width: 276px; height: 276px; }
@@ -188,22 +212,32 @@
 .auth-panel { padding-top: 18px; display: flex; flex-direction: column; gap: 14px; animation: panelSwitch 240ms var(--ease-spring); }
 
 /* ---------- Browse ---------- */
-.page-main { padding: 32px 0 44px; flex: 1; }
+.page-main { padding: 20px 0 36px; flex: 1; }
+@media (min-width: 768px) { .page-main { padding: 32px 0 44px; } }
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--g-md); animation: riseIn 420ms var(--ease-enter) both; }
-.controls { padding: 20px; display: flex; flex-direction: column; gap: var(--g-md); box-shadow: var(--shadow-glass); animation: riseIn 480ms var(--ease-enter) 40ms both; }
+.controls { padding: 14px; display: flex; flex-direction: column; gap: var(--g-md); box-shadow: var(--shadow-glass); animation: riseIn 480ms var(--ease-enter) 40ms both; }
+@media (min-width: 640px) { .controls { padding: 20px; } }
 .controls-top { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .controls-top { grid-template-columns: 1fr 1fr; }
+  .controls-top > :first-child { grid-column: 1 / -1; }
+}
 @media (min-width: 1024px) { .controls-top { grid-template-columns: 6fr 3fr 3fr; align-items: center; } }
 .controls-bottom {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--g-md);
   padding-top: 12px; border-top: 1px solid var(--hairline);
+}
+@media (max-width: 639px) {
+  .controls-bottom > .tabs { width: 100%; }
 }
 .items-grid { display: grid; grid-template-columns: 1fr; gap: var(--g-md); align-items: stretch; }
 @media (min-width: 768px) { .items-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .items-grid { grid-template-columns: repeat(3, 1fr); } }
 
 /* ---------- Report ---------- */
-.narrow { max-width: 680px; width: 100%; margin: 0 auto; padding: 0 var(--g-lg); }
-.report-card { padding: var(--g-lg); box-shadow: var(--shadow-glass); }
+.narrow { max-width: 680px; width: 100%; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 640px) { .narrow { padding: 0 var(--g-lg); } }
+.report-card { padding: 18px 16px; box-shadow: var(--shadow-glass); }
 @media (min-width: 640px) { .report-card { padding: 28px 32px; } }
 #report-form > * { animation: riseIn 360ms var(--ease-enter) both; }
 #report-form > *:nth-child(2) { animation-delay: 30ms; }
@@ -264,3 +298,10 @@
 .list-row .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--g-sm); }
 .section-title { margin: 28px 0 12px; }
 .gate { max-width: 460px; margin: 36px auto; padding: 36px 28px; display: flex; flex-direction: column; align-items: center; gap: var(--g-md); text-align: center; animation: cardRise 320ms var(--ease-spring) both; }
+@media (max-width: 639px) {
+  .profile-banner { padding: 16px; }
+  .profile-banner > .row, .profile-banner > .btn { width: 100%; justify-content: flex-start; }
+  .list-row { padding: 14px; }
+  .list-row .actions { width: 100%; justify-content: flex-end; }
+  .gate { margin: 20px auto; padding: 26px 18px; }
+}
