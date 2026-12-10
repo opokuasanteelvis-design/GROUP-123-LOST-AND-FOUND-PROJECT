@@ -1,26 +1,29 @@
 # QuadFind — Campus Lost & Found Portal
 
-> Students and campus staff can report, search, verify, and reclaim lost or found items in one centralized `.edu`-verified portal so that misplaced belongings are returned quickly and securely.
+**Live Production App (Vercel):** <https://quadfind.vercel.app>  
+**GitHub Repository:** <https://github.com/opokuasanteelvis-design/GROUP-123-LOST-AND-FOUND-PROJECT>
+
+> Students and campus staff can report, search, verify, and reclaim lost or found items in one centralized OTP-verified portal so that misplaced belongings are returned quickly and securely across mobile and desktop devices.
 
 ## The problem
 Students and staff frequently lose ID cards, laptops, keys, and textbooks across lecture halls, libraries, and hostels. Today, they cope by posting in fragmented WhatsApp groups or checking physical noticeboards, where posts get buried within hours and ownership cannot be verified. This matters because replacing lost academic devices and IDs is costly, stressful, and disrupts campus life.
 
 ## Core features
-1. **`.edu` Account Sign-Up with 6-Digit OTP Verification & Profile Picture** — see [docs/SRS-and-Design-Document.md](docs/SRS-and-Design-Document.md)
-2. **Report Lost or Found Items** (with category, campus building, date, description, and photo upload) — see [docs/SRS-and-Design-Document.md](docs/SRS-and-Design-Document.md)
-3. **Live Search & Multi-Faceted Filtering** (keyword, Lost/Found status, category, and building)
+1. **3-Step OTP-First Account Sign-Up, Strong Password Rules & Live Camera Profile Photo** — see [docs/SRS-and-Design-Document.md](docs/SRS-and-Design-Document.md)
+2. **Report Lost or Found Items** (with category, campus building, date, description, and zoomable high-res photo lightbox) — see [docs/SRS-and-Design-Document.md](docs/SRS-and-Design-Document.md)
+3. **Live Search & Multi-Faceted Filtering** (keyword, Lost/Found/Returned status, category, and building across mobile & desktop)
 4. **Structured Ownership Claim & Reporter Approval Workflow** (claimants submit proof of ownership; reporters approve/reject in `my-claims.html`)
-5. **Cloud Database Sync & Automated Email Alerts** (Supabase PostgreSQL + EmailJS with automatic offline/sandbox fallback)
+5. **Cross-Device Cloud PostgreSQL Sync & Serverless Email Alerts** (Neon PostgreSQL via `/api/data` + Gmail SMTP via `/api/send-email`, with automatic offline/sandbox fallback)
 
 Later (out of scope for now): Native mobile app push notifications, QR-code sticker tags for student devices, and campus security desk barcode check-in.
 
 ## External service and data
-- **External service:** EmailJS REST API (`js/email-service.js`) for sending 6-digit OTP verification emails and item claim alert notifications (falls back to on-screen Sandbox Preview when keys are blank).
-- **Data stored:** Supabase PostgreSQL (`sql/schema.sql`) storing `qf_users` (verified `.edu` accounts and profile avatars), `qf_items` (lost/found listings and resolution status), and `qf_claims` (ownership verification claims and approval decisions), mirrored to `localStorage` for instant UI rendering.
+- **External service:** Vercel Serverless Function (`api/send-email.mjs` via Gmail SMTP / `nodemailer`) and optional EmailJS adapter (`js/email-service.js`) for 6-digit OTP verification emails and item claim alert notifications (falls back to on-screen Sandbox Preview when SMTP env vars are not set).
+- **Data stored:** Shared **Neon Serverless PostgreSQL (`quadfind-db`)** via Vercel Function (`api/data.mjs`, schema in `sql/schema.sql`) storing `qf_users` (OTP-verified accounts and `180×180` profile avatars), `qf_items` (lost/found listings, photos, and resolution status), and `qf_claims` (ownership verification claims and approval decisions), mirrored to `localStorage` for instant UI rendering across all devices.
 
 ## Team (roles rotate every 3 weeks)
-| Name | GitHub | Weeks 1–3 | Weeks 4–6 | Weeks 7–8 |
-|------|--------|-----------|-----------|-----------|
+| Name | GitHub / Contact | Weeks 1–3 | Weeks 4–6 | Weeks 7–8 |
+|------|------------------|-----------|-----------|-----------|
 | Elvis Opoku Asante | @opokuasanteelvis-design | Project manager | Lead developer | Tester |
 | Godrules1211 | @Godrules1211 | Lead developer | Tester | Documentation lead |
 | Natty Justin | @nattyjustinn-rgb | Tester | Documentation lead | Project manager |
@@ -43,25 +46,33 @@ Later (out of scope for now): Native mobile app push notifications, QR-code stic
 | [docs/Demo-Presentation-Outline.md](docs/Demo-Presentation-Outline.md) | Unit 10: 10-minute demo and presentation script |
 | [docs/Individual-Reflection-Template.md](docs/Individual-Reflection-Template.md) | Unit 10: One-page individual reflection template linking ≥ 2 course units |
 
-## How to run
+## How to run & collaborate
 
-### 1. Local Preview
-From PowerShell in the project root, start the included static server:
+### 1. Live Production Site
+Open <https://quadfind.vercel.app> on any phone, tablet, or desktop. Every push to `main` on GitHub automatically deploys to Vercel.
 
+### 2. Collaborator Setup (Clone / Pull Latest Updates)
+```bash
+# First time:
+git clone https://github.com/opokuasanteelvis-design/GROUP-123-LOST-AND-FOUND-PROJECT.git
+cd GROUP-123-LOST-AND-FOUND-PROJECT
+npm install
+
+# Before starting new work, always pull the latest updates:
+git pull origin main
+```
+
+### 3. Local Preview
+From PowerShell in the project root:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\serve.ps1 -Port 8080
 ```
+Then open <http://localhost:8080/> (or run `vercel dev` to test `/api/data` and `/api/send-email` locally).
 
-Then open <http://localhost:8080/> in your browser.
-
-### 2. Optional Cloud Setup (Supabase + EmailJS)
-1. Run `sql/schema.sql` in your Supabase SQL Editor and paste your `SUPABASE_URL` and `SUPABASE_ANON_KEY` into `js/config.js`.
-2. Paste your `EMAILJS_PUBLIC_KEY`, `EMAILJS_SERVICE_ID`, and `EMAILJS_TEMPLATE_ID` into `js/config.js` (or leave blank to use Sandbox Preview Mode).
-
-### 3. Run Automated Tests
+### 4. Run Automated Tests
 - **CLI Suite (6 assertions):**
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-tests.ps1
   ```
 - **Browser Unit & Integration Suite (14 assertions):**
-  Open <http://localhost:8080/tests/automated-tests.html> while `serve.ps1` is running.
+  Open <http://localhost:8080/tests/automated-tests.html> (or <https://quadfind.vercel.app/tests/automated-tests.html>).
