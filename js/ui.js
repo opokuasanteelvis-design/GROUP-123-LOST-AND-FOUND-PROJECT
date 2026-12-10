@@ -33,7 +33,10 @@
   ui.media = function (item, cls) {
     cls = cls || '';
     if (item.photo) {
-      return '<img class="media ' + cls + '" src="' + ui.esc(item.photo) + '" alt="' + ui.esc(item.title) + '">';
+      return '<button type="button" class="media-zoom-btn" data-action="open-image" data-item-id="' + ui.esc(item.id) + '" aria-label="View full image of ' + ui.esc(item.title) + '">' +
+        '<img class="media ' + cls + '" src="' + ui.esc(item.photo) + '" alt="' + ui.esc(item.title) + '">' +
+        '<span class="media-zoom-pill" aria-hidden="true"><span class="material-symbols-outlined icon-16">open_in_full</span><span>View photo</span></span>' +
+      '</button>';
     }
     var icon = D.CATEGORY_ICONS[item.category] || 'category';
     return '<div class="media thumb ' + cls + '" data-cat="' + ui.esc(item.category) + '" role="img" aria-label="' + ui.esc(item.title) + '">' +
@@ -41,9 +44,94 @@
   };
 
   ui.miniMedia = function (item) {
-    if (item.photo) return '<img class="mini" src="' + ui.esc(item.photo) + '" alt="">';
+    if (item.photo) {
+      return '<button type="button" class="mini-zoom-btn" data-action="open-image" data-item-id="' + ui.esc(item.id) + '" title="View full photo" aria-label="View full image of ' + ui.esc(item.title) + '">' +
+        '<img class="mini" src="' + ui.esc(item.photo) + '" alt="">' +
+      '</button>';
+    }
     var icon = D.CATEGORY_ICONS[item.category] || 'category';
     return '<span class="thumb mini" data-cat="' + ui.esc(item.category) + '" aria-hidden="true"><span class="material-symbols-outlined">' + icon + '</span></span>';
+  };
+
+  /* ---------- full-screen zoomable lightbox for item images ---------- */
+  var lightboxEl = null, lightboxZoomed = false;
+
+  function closeLightbox() {
+    if (!lightboxEl || lightboxEl.hidden) return;
+    lightboxEl.hidden = true;
+    lightboxZoomed = false;
+    var img = lightboxEl.querySelector('#qf-lb-img');
+    if (img) {
+      img.classList.remove('is-zoomed');
+      img.removeAttribute('src');
+    }
+  }
+
+  ui.openImage = function (src, title, meta) {
+    if (!src) return;
+    if (!lightboxEl) {
+      lightboxEl = document.createElement('div');
+      lightboxEl.className = 'lightbox-backdrop';
+      lightboxEl.hidden = true;
+      lightboxEl.innerHTML =
+        '<div class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="qf-lb-title">' +
+          '<header class="lightbox-head">' +
+            '<div class="lightbox-meta">' +
+              '<h3 id="qf-lb-title" class="title-lg"></h3>' +
+              '<p id="qf-lb-sub" class="mono-sm muted"></p>' +
+            '</div>' +
+            '<div class="row gap-xs">' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="qf-lb-zoom"><span class="material-symbols-outlined icon-16" aria-hidden="true">zoom_in</span><span>Zoom</span></button>' +
+              '<a class="btn btn-secondary btn-sm" id="qf-lb-download" download="quadfind-item.jpg"><span class="material-symbols-outlined icon-16" aria-hidden="true">download</span><span>Save</span></a>' +
+              '<button type="button" class="btn-icon" id="qf-lb-close" aria-label="Close image preview"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>' +
+            '</div>' +
+          '</header>' +
+          '<div class="lightbox-stage" id="qf-lb-stage">' +
+            '<img id="qf-lb-img" alt="">' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(lightboxEl);
+
+      var zoomBtn = lightboxEl.querySelector('#qf-lb-zoom');
+      var imgEl = lightboxEl.querySelector('#qf-lb-img');
+      function toggleZoom() {
+        lightboxZoomed = !lightboxZoomed;
+        imgEl.classList.toggle('is-zoomed', lightboxZoomed);
+        zoomBtn.querySelector('.material-symbols-outlined').textContent = lightboxZoomed ? 'zoom_out' : 'zoom_in';
+        zoomBtn.querySelector('span:last-child').textContent = lightboxZoomed ? 'Fit' : 'Zoom';
+      }
+
+      lightboxEl.querySelector('#qf-lb-close').addEventListener('click', closeLightbox);
+      zoomBtn.addEventListener('click', toggleZoom);
+      imgEl.addEventListener('click', toggleZoom);
+      lightboxEl.addEventListener('click', function (e) {
+        if (e.target === lightboxEl || e.target.id === 'qf-lb-stage') closeLightbox();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lightboxEl && !lightboxEl.hidden) {
+          e.stopPropagation();
+          closeLightbox();
+        }
+      }, true);
+    }
+
+    lightboxZoomed = false;
+    var img = lightboxEl.querySelector('#qf-lb-img');
+    img.classList.remove('is-zoomed');
+    img.src = src;
+    img.alt = title || 'Item photo';
+    lightboxEl.querySelector('#qf-lb-title').textContent = title || 'Item photo';
+    var subEl = lightboxEl.querySelector('#qf-lb-sub');
+    subEl.textContent = meta || '';
+    subEl.hidden = !meta;
+    var dl = lightboxEl.querySelector('#qf-lb-download');
+    dl.href = src;
+    dl.download = ((title || 'quadfind-item').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'quadfind-item') + '.jpg';
+    var zBtn = lightboxEl.querySelector('#qf-lb-zoom');
+    zBtn.querySelector('.material-symbols-outlined').textContent = 'zoom_in';
+    zBtn.querySelector('span:last-child').textContent = 'Zoom';
+    lightboxEl.hidden = false;
+    lightboxEl.querySelector('#qf-lb-close').focus();
   };
 
   ui.initials = function (name) {
@@ -1109,6 +1197,12 @@
     else if (a === 'close-auth') ui.closeAuth();
     else if (a === 'open-profile') ui.openProfile();
     else if (a === 'close-profile') ui.closeProfile();
+    else if (a === 'open-image') {
+      var item = D.getItem(t.getAttribute('data-item-id'));
+      if (item && item.photo) {
+        ui.openImage(item.photo, item.title, item.status + ' \u00B7 ' + item.building + ' \u00B7 ' + item.id);
+      }
+    }
     else if (a === 'logout') auth.logOut();
     else if (a === 'forgot') ui.toast('Password reset will connect to campus SSO in Phase 2.', 'lock_reset');
   });

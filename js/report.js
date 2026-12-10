@@ -123,7 +123,7 @@ QF.onReady(function () {
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        cb(canvas.toDataURL('image/jpeg', 0.75));
+        cb(canvas.toDataURL('image/jpeg', 0.82));
       };
       img.onerror = function () { cb(null); };
       img.src = reader.result;
@@ -146,7 +146,7 @@ QF.onReady(function () {
     if (!/^image\//.test(file.type)) { showError('Please choose an image file (PNG or JPG).'); clearPhoto(); return; }
     if (file.size > 5 * 1024 * 1024) { showError('That photo is larger than 5 MB. Choose a smaller one.'); clearPhoto(); return; }
     el.error.hidden = true;
-    resizeImage(file, 800, function (data) {
+    resizeImage(file, 1200, function (data) {
       if (!data) { showError('We could not read that image. Try another one.'); clearPhoto(); return; }
       photoData = data;
       el.preview.src = data;
