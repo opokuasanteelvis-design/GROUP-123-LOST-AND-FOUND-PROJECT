@@ -86,6 +86,113 @@
     reader.readAsDataURL(file);
   };
 
+  /* ---------- live camera capture for profile photos ---------- */
+  var camModal = null, camStream = null, camFacing = 'user', camCallback = null;
+
+  function stopCamStream() {
+    if (camStream) {
+      camStream.getTracks().forEach(function (t) { t.stop(); });
+      camStream = null;
+    }
+  }
+
+  function fallbackCameraInput(cb) {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.setAttribute('capture', 'user');
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (f) ui.cropAvatar(f, cb);
+    });
+    inp.click();
+  }
+
+  function startCamStream(videoEl, errEl) {
+    stopCamStream();
+    errEl.hidden = true;
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 640 } },
+      audio: false
+    }).then(function (stream) {
+      camStream = stream;
+      videoEl.srcObject = stream;
+      videoEl.classList.toggle('is-mirrored', camFacing === 'user');
+      videoEl.play().catch(function () {});
+    }).catch(function () {
+      closeCamModal();
+      fallbackCameraInput(camCallback);
+    });
+  }
+
+  function closeCamModal() {
+    stopCamStream();
+    if (camModal) {
+      var v = camModal.querySelector('#qf-cam-video');
+      if (v) v.srcObject = null;
+      camModal.hidden = true;
+    }
+  }
+
+  ui.openCamera = function (cb) {
+    camCallback = cb;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      fallbackCameraInput(cb);
+      return;
+    }
+    if (!camModal) {
+      camModal = document.createElement('div');
+      camModal.className = 'camera-modal-backdrop';
+      camModal.hidden = true;
+      camModal.innerHTML =
+        '<div class="camera-modal" role="dialog" aria-modal="true" aria-label="Take profile photo">' +
+          '<div class="row between">' +
+            '<span class="headline-md">Take profile photo</span>' +
+            '<button type="button" class="btn-icon" id="qf-cam-close" aria-label="Close camera"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>' +
+          '</div>' +
+          '<div class="camera-viewport">' +
+            '<video id="qf-cam-video" autoplay playsinline muted></video>' +
+          '</div>' +
+          '<div class="form-error" id="qf-cam-err" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+          '<div class="row between gap-sm">' +
+            '<button type="button" class="btn btn-secondary" id="qf-cam-flip"><span class="material-symbols-outlined icon-18" aria-hidden="true">cameraswitch</span>Flip</button>' +
+            '<button type="button" class="btn btn-primary" id="qf-cam-snap"><span class="material-symbols-outlined icon-18" aria-hidden="true">photo_camera</span>Capture photo</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(camModal);
+
+      camModal.querySelector('#qf-cam-close').addEventListener('click', closeCamModal);
+      camModal.addEventListener('click', function (e) { if (e.target === camModal) closeCamModal(); });
+      camModal.querySelector('#qf-cam-flip').addEventListener('click', function () {
+        camFacing = camFacing === 'user' ? 'environment' : 'user';
+        startCamStream(camModal.querySelector('#qf-cam-video'), camModal.querySelector('#qf-cam-err'));
+      });
+      camModal.querySelector('#qf-cam-snap').addEventListener('click', function () {
+        var video = camModal.querySelector('#qf-cam-video');
+        if (!video.videoWidth || !video.videoHeight) return;
+        var side = Math.min(video.videoWidth, video.videoHeight);
+        var sx = Math.round((video.videoWidth - side) / 2);
+        var sy = Math.round((video.videoHeight - side) / 2);
+        var canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        var ctx = canvas.getContext('2d');
+        if (camFacing === 'user') {
+          ctx.translate(180, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(video, sx, sy, side, side, 0, 0, 180, 180);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        var done = camCallback;
+        closeCamModal();
+        if (done) done({ ok: true, dataUrl: dataUrl });
+      });
+    }
+    camFacing = 'user';
+    camModal.hidden = false;
+    startCamStream(camModal.querySelector('#qf-cam-video'), camModal.querySelector('#qf-cam-err'));
+  };
+
   /* ---------- toast ---------- */
   var toastEl = null, toastTimer = null;
   ui.toast = function (message, icon) {
@@ -371,8 +478,11 @@
                   '</label>' +
                   '<div class="avatar-picker-meta">' +
                     '<span class="label-lg">Profile picture</span>' +
-                    '<span class="hint">Optional JPG or PNG, auto-cropped</span>' +
-                    '<button type="button" id="signup-avatar-clear" class="btn-link small" hidden>Remove photo</button>' +
+                    '<span class="hint">Upload JPG/PNG or take a photo</span>' +
+                    '<div class="row wrap gap-xs" style="margin-top:4px">' +
+                      '<button type="button" id="signup-open-camera" class="btn btn-secondary btn-sm"><span class="material-symbols-outlined icon-16" aria-hidden="true">photo_camera</span>Open camera</button>' +
+                      '<button type="button" id="signup-avatar-clear" class="btn-link small" hidden>Remove</button>' +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
 
@@ -411,12 +521,16 @@
                 '<p class="body-md muted" style="margin-top:4px">We sent a 6-digit one-time code to <span class="mono-sm text-gold" id="otp-target-email"></span>.</p>' +
               '</div>' +
 
-              '<div class="otp-inbox-card" role="status" aria-live="polite">' +
+              '<div class="otp-inbox-card" id="otp-sandbox-card" role="status" aria-live="polite">' +
                 '<div class="row between gap-sm">' +
-                  '<span class="row gap-xs"><span class="material-symbols-outlined icon-18 text-gold" aria-hidden="true">mark_email_unread</span><span class="label-sm">Campus Mail OTP</span></span>' +
+                  '<span class="row gap-xs"><span class="material-symbols-outlined icon-18 text-gold" aria-hidden="true">mark_email_unread</span><span class="label-sm">Sandbox Preview OTP</span></span>' +
                   '<button type="button" class="btn-link small" id="otp-autofill-btn">Auto-fill code</button>' +
                 '</div>' +
                 '<p class="body-md" style="margin-top:4px">Your verification code is <strong class="mono-lg text-gold" id="otp-demo-code">------</strong></p>' +
+              '</div>' +
+              '<div class="otp-inbox-card" id="otp-live-card" role="status" aria-live="polite" hidden>' +
+                '<div class="row gap-xs"><span class="material-symbols-outlined icon-18 text-gold" aria-hidden="true">forward_to_inbox</span><span class="label-sm">Email Sent</span></div>' +
+                '<p class="body-md" style="margin-top:4px">Check your inbox (and Spam folder) for your 6-digit verification code.</p>' +
               '</div>' +
 
               '<form id="otp-verify-form" class="stack gap-md" novalidate>' +
@@ -512,6 +626,17 @@
       });
     });
     avClear.addEventListener('click', resetSignupAvatar);
+    wrap.querySelector('#signup-open-camera').addEventListener('click', function () {
+      ui.openCamera(function (res) {
+        if (!res || !res.ok) return;
+        signupErr.hidden = true;
+        signupAvatarData = res.dataUrl;
+        avPrev.src = res.dataUrl;
+        avPrev.hidden = false;
+        avPh.hidden = true;
+        avClear.hidden = false;
+      });
+    });
 
     /* Wire OTP boxes */
     var otpBoxes = Array.prototype.slice.call(wrap.querySelectorAll('.otp-box'));
@@ -580,12 +705,22 @@
       pendingOtp.code = generateOtpCode();
       pendingOtp.expiresAt = Date.now() + 5 * 60 * 1000;
       wrap.querySelector('#otp-target-email').textContent = pendingOtp.email;
-      wrap.querySelector('#otp-demo-code').textContent = pendingOtp.code;
+      var liveEmail = !!(QF.email && QF.email.isConfigured && QF.email.isConfigured());
+      var sandboxCard = wrap.querySelector('#otp-sandbox-card');
+      var liveCard = wrap.querySelector('#otp-live-card');
+      sandboxCard.hidden = liveEmail;
+      liveCard.hidden = !liveEmail;
+      wrap.querySelector('#otp-demo-code').textContent = liveEmail ? '••••••' : pendingOtp.code;
       clearOtpBoxes();
       startOtpCountdown();
       if (QF.email && QF.email.sendOtpEmail) {
         QF.email.sendOtpEmail(pendingOtp.email, pendingOtp.name, pendingOtp.code).then(function (r) {
-          var via = (r && r.mode === 'live' && r.ok) ? 'via EmailJS' : '(Sandbox Preview)';
+          if (liveEmail && (!r || !r.ok)) {
+            otpErr.querySelector('span:last-child').textContent = (r && r.error) ? r.error : 'Could not send OTP email. Check EmailJS settings.';
+            otpErr.hidden = false;
+            return;
+          }
+          var via = (r && r.mode === 'live' && r.ok) ? 'to your inbox' : '(Sandbox Preview)';
           ui.toast('OTP code sent to ' + pendingOtp.email + ' ' + via, 'mark_email_read');
         });
       } else {
@@ -799,6 +934,9 @@
                 '<span class="material-symbols-outlined icon-18" aria-hidden="true">upload</span>Upload photo' +
                 '<input id="prof-photo-input" type="file" accept="image/*" class="sr-only">' +
               '</label>' +
+              '<button type="button" class="btn btn-secondary" id="prof-open-camera">' +
+                '<span class="material-symbols-outlined icon-18" aria-hidden="true">photo_camera</span>Open camera' +
+              '</button>' +
               '<button type="button" class="btn btn-secondary" id="prof-remove-photo" hidden>Remove photo</button>' +
             '</div>' +
           '</div>' +
@@ -849,6 +987,17 @@
       var u = auth.current() || { name: '' };
       wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: null }, 'xxl');
       removeBtn.hidden = true;
+    });
+
+    wrap.querySelector('#prof-open-camera').addEventListener('click', function () {
+      ui.openCamera(function (res) {
+        if (!res || !res.ok) return;
+        errEl.hidden = true;
+        profileAvatarDraft = res.dataUrl;
+        var u = auth.current() || { name: '' };
+        wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: profileAvatarDraft }, 'xxl');
+        removeBtn.hidden = false;
+      });
     });
 
     wrap.querySelector('#prof-save-form').addEventListener('submit', function (e) {
