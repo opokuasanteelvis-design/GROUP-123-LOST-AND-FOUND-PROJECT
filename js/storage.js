@@ -202,7 +202,12 @@
           write(KEYS.users, res[1].map(function (u) {
             return {
               name: u.name, email: u.email, pw: u.pw,
-              avatar: u.avatar || null, verified: !!u.verified, createdAt: Number(u.created_at)
+              avatar: u.avatar || null, verified: !!u.verified,
+              studentVerified: !!u.student_verified,
+              studentId: u.student_id || '',
+              department: u.department || '',
+              hall: u.hall || '',
+              createdAt: Number(u.created_at)
             };
           }));
         }
@@ -335,6 +340,10 @@
       pw: weakHash(password),
       avatar: avatar || null,
       verified: true,
+      studentVerified: false,
+      studentId: '',
+      department: '',
+      hall: '',
       createdAt: Date.now()
     };
     users.push(user);
@@ -346,7 +355,12 @@
     apiPost({ op: 'upsert_user', user: user });
     sbFetch('qf_users', {
       method: 'POST', prefer: 'return=minimal',
-      body: { email: user.email, name: user.name, pw: user.pw, avatar: user.avatar, verified: user.verified, created_at: user.createdAt }
+      body: {
+        email: user.email, name: user.name, pw: user.pw, avatar: user.avatar,
+        verified: user.verified, student_verified: user.studentVerified,
+        student_id: user.studentId, department: user.department, hall: user.hall,
+        created_at: user.createdAt
+      }
     });
     return user;
   }
@@ -358,7 +372,14 @@
         for (var k in patch) users[i][k] = patch[k];
         if (!write(KEYS.users, users)) return null;
         apiPost({ op: 'update_user', email: e, patch: patch });
-        sbFetch('qf_users?email=eq.' + encodeURIComponent(e), { method: 'PATCH', prefer: 'return=minimal', body: patch });
+        var sbPatch = {};
+        if (patch.name !== undefined) sbPatch.name = patch.name;
+        if (patch.avatar !== undefined) sbPatch.avatar = patch.avatar;
+        if (patch.studentVerified !== undefined) sbPatch.student_verified = !!patch.studentVerified;
+        if (patch.studentId !== undefined) sbPatch.student_id = patch.studentId;
+        if (patch.department !== undefined) sbPatch.department = patch.department;
+        if (patch.hall !== undefined) sbPatch.hall = patch.hall;
+        sbFetch('qf_users?email=eq.' + encodeURIComponent(e), { method: 'PATCH', prefer: 'return=minimal', body: sbPatch });
         var sess = getSession();
         if (sess && sess.email === e) {
           setSession(users[i]);
@@ -376,7 +397,14 @@
     if (!s || !s.email) return null;
     var u = findUser(s.email);
     if (u) {
-      return { name: u.name, email: u.email, avatar: u.avatar || null, verified: !!u.verified };
+      return {
+        name: u.name, email: u.email, avatar: u.avatar || null,
+        verified: !!u.verified,
+        studentVerified: !!u.studentVerified,
+        studentId: u.studentId || '',
+        department: u.department || '',
+        hall: u.hall || ''
+      };
     }
     return s;
   }
@@ -385,7 +413,11 @@
       name: user.name,
       email: user.email,
       avatar: user.avatar || null,
-      verified: !!user.verified
+      verified: !!user.verified,
+      studentVerified: !!user.studentVerified,
+      studentId: user.studentId || '',
+      department: user.department || '',
+      hall: user.hall || ''
     });
   }
   function clearSession() { try { localStorage.removeItem(KEYS.session); } catch (e) { /* ignore */ } }

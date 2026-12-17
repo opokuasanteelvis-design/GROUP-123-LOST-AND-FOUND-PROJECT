@@ -21,20 +21,27 @@ QF.onReady(function () {
   }
 
   function renderProfile(user) {
+    var isVer = ui.auth.isStudentVerified();
+    var verifyBadge = isVer
+      ? '<span class="badge badge-verified"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">verified</span>Verified Student \u00B7 ' + ui.esc(user.studentId) + '</span>'
+      : '<span class="badge badge-warn"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">gpp_maybe</span>Student verification required</span>';
+    var subMeta = isVer
+      ? ui.esc(user.email) + ' \u00B7 ' + ui.esc(user.department) + (user.hall ? ' \u00B7 ' + ui.esc(user.hall) : '')
+      : ui.esc(user.email) + ' \u00B7 Open Settings to verify before posting or claiming';
     profileBanner.innerHTML =
       '<div class="profile-banner-left">' +
         ui.avatarHtml(user, 'xl') +
         '<div>' +
           '<div class="row wrap gap-sm">' +
             '<h2 class="headline-md">' + ui.esc(user.name) + '</h2>' +
-            '<span class="badge badge-verified"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">verified</span>OTP Verified</span>' +
+            verifyBadge +
           '</div>' +
-          '<p class="mono-sm muted" style="margin-top:4px">' + ui.esc(user.email) + '</p>' +
+          '<p class="mono-sm muted" style="margin-top:4px">' + subMeta + '</p>' +
         '</div>' +
       '</div>' +
       '<div class="row wrap gap-sm">' +
-        '<button type="button" class="btn btn-secondary" data-action="open-profile"><span class="material-symbols-outlined icon-18" aria-hidden="true">photo_camera</span>Edit photo &amp; profile</button>' +
-        '<a class="btn btn-primary" href="report.html"><span class="material-symbols-outlined icon-18" aria-hidden="true">add</span>New report</a>' +
+        '<button type="button" class="btn ' + (isVer ? 'btn-secondary' : 'btn-primary') + '" data-action="open-settings"><span class="material-symbols-outlined icon-18" aria-hidden="true">' + (isVer ? 'settings' : 'verified_user') + '</span>' + (isVer ? 'Settings' : 'Verify student in Settings') + '</button>' +
+        '<a class="btn ' + (isVer ? 'btn-primary' : 'btn-secondary') + '" href="report.html"><span class="material-symbols-outlined icon-18" aria-hidden="true">add</span>New report</a>' +
       '</div>';
   }
 
@@ -48,13 +55,13 @@ QF.onReady(function () {
       var item = D.getItem(cl.itemId);
       var kind = cl.type === 'lead' ? 'Location note sent' : 'Ownership answer';
       if (!item) {
-        return '<article class="glass list-row"><div class="who"><div><p class="title-lg">Listing removed</p><p class="body-md muted">This item listing was removed by its poster.</p></div></div>' +
+        return '<article class="list-row"><div class="who"><div><p class="title-lg">Listing removed</p><p class="body-md muted">This item listing was removed by its poster.</p></div></div>' +
           '<div class="actions"><button type="button" class="btn btn-secondary btn-sm" data-cancel-claim="' + ui.esc(cl.id) + '">Remove</button></div></article>';
       }
       var actions = cl.status === 'Pending'
         ? '<button type="button" class="btn btn-secondary btn-sm" data-cancel-claim="' + ui.esc(cl.id) + '">Withdraw</button>'
         : '';
-      return '<article class="glass list-row">' +
+      return '<article class="list-row">' +
         '<div class="who">' + ui.miniMedia(item) +
           '<div><p class="title-lg">' + ui.esc(item.title) + '</p>' +
           '<p class="mono-sm muted">' + ui.esc(item.building) + ' \u00B7 ' + ui.esc(ui.relTime(cl.createdAt)) + '</p>' +
@@ -77,13 +84,13 @@ QF.onReady(function () {
             var approveBtn = (c.status === 'Pending' && it.status !== 'Returned')
               ? ' <button type="button" class="btn-link small" data-approve="' + ui.esc(c.id) + '">Approve &amp; mark returned</button>'
               : '';
-            return '<p class="body-sm muted"><strong style="color:#F8FAFC">' + ui.esc(c.claimantName || c.email) + '</strong> (' + ui.esc(c.email) + '): \u201C' + ui.esc(c.answer) + '\u201D \u00B7 <span>' + ui.esc(c.status) + '</span>' + approveBtn + '</p>';
+            return '<p class="body-sm muted"><strong style="color:var(--on-surface)">' + ui.esc(c.claimantName || c.email) + '</strong> (' + ui.esc(c.email) + '): \u201C' + ui.esc(c.answer) + '\u201D \u00B7 <span>' + ui.esc(c.status) + '</span>' + approveBtn + '</p>';
           }).join('') + '</div>'
         : '';
       var actions = (it.status !== 'Returned'
         ? '<button type="button" class="btn btn-secondary btn-sm" data-return="' + ui.esc(it.id) + '">Mark returned</button>' : '') +
         '<button type="button" class="btn btn-secondary btn-sm" data-delete="' + ui.esc(it.id) + '">Delete</button>';
-      return '<article class="glass list-row">' +
+      return '<article class="list-row">' +
         '<div class="who">' + ui.miniMedia(it) +
           '<div><p class="title-lg">' + ui.esc(it.title) + '</p>' +
           '<p class="mono-sm muted">' + ui.esc(it.building) + ' \u00B7 ' + ui.esc(ui.relTime(it.createdAt)) + '</p>' +

@@ -19,21 +19,25 @@
   <div class="page-shell">
     <div id="site-header"></div>
 
-    <main class="page-main" style="padding-top:32px">
+    <main class="page-main">
+      <div class="edge-page-head">
+        <div class="page-head">
+          <div>
+            <a class="btn-link small" href="browse.html" style="margin-bottom:10px"><span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_back</span>Back to browse</a>
+            <h1 id="page-title" class="display-md">Report a lost item</h1>
+            <p id="page-subtitle" class="body-lg muted" style="margin-top:4px">Type where you lost it and attach a photo — or describe it in detail if you don’t have a picture.</p>
+          </div>
+        </div>
+      </div>
+
       <div class="narrow">
 
-        <div class="anim-enter-1" style="margin-bottom:24px">
-          <a class="btn btn-secondary" href="browse.html" style="margin-bottom:16px"><span class="material-symbols-outlined icon-18" aria-hidden="true">arrow_back</span>Back to browse</a>
-          <h1 id="page-title" class="display-md">Report a lost item</h1>
-          <p id="page-subtitle" class="body-lg muted" style="margin-top:4px">Post an alert to the campus feed. We’ll notify you the moment a matching item is turned in.</p>
-        </div>
-
         <div id="login-notice" class="notice" hidden>
-          <span class="label-lg">Log in with your personal email to post. You can fill in the form first.</span>
-          <button type="button" class="btn btn-primary" data-action="open-auth" data-mode="login">Log in</button>
+          <span class="label-lg" id="login-notice-text">Log in and verify as a student in Settings before posting. You can fill in the form first.</span>
+          <button type="button" class="btn btn-primary btn-sm" id="login-notice-btn" data-action="open-auth" data-mode="login">Log in</button>
         </div>
 
-        <article id="form-card" class="glass report-card anim-enter-2">
+        <section id="form-card" class="report-card anim-enter-2">
           <div style="margin-bottom:24px">
             <div role="tablist" aria-label="Report type" class="tabs tall">
               <button type="button" role="tab" class="tab" id="mode-lost" data-mode="lost" aria-selected="true"><span class="material-symbols-outlined icon-18" aria-hidden="true">search</span>Lost item</button>
@@ -127,20 +131,20 @@
               <button class="btn btn-primary btn-lg" type="submit" id="submit-btn">Post lost item alert</button>
             </div>
           </form>
-        </article>
+        </section>
 
-        <article id="success-card" class="glass success-card anim-pop" hidden>
+        <section id="success-card" class="success-card anim-pop" hidden>
           <span class="success-icon"><span class="material-symbols-outlined icon-28 fill" aria-hidden="true">check_circle</span></span>
           <div>
             <span class="mono-sm text-primary" id="success-id" hidden></span>
             <h2 class="headline-lg" id="success-title">Alert posted to campus feed</h2>
-            <p class="body-lg muted" id="success-summary" style="margin-top:4px;max-width:448px"></p>
+            <p class="body-lg muted" id="success-summary" style="margin-top:4px;max-width:480px"></p>
           </div>
-          <div class="row wrap gap-sm" style="justify-content:center;padding-top:8px">
+          <div class="row wrap gap-sm" style="padding-top:8px">
             <a class="btn btn-primary btn-lg" href="browse.html">Return to campus feed</a>
             <button type="button" class="btn btn-secondary btn-lg" id="post-another">Post another item</button>
           </div>
-        </article>
+        </section>
 
       </div>
     </main>

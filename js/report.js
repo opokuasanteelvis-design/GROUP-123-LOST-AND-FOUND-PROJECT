@@ -138,11 +138,32 @@ QF.onReady(function () {
     });
   });
 
-  /* ---------- account hints ---------- */
+  /* ---------- account & student verification hints ---------- */
+  var noticeText = $('login-notice-text');
+  var noticeBtn = $('login-notice-btn');
   function syncAccount() {
     var user = ui.auth.current();
-    el.notice.hidden = !!user;
+    var verified = ui.auth.isStudentVerified();
     el.alertEmail.textContent = user ? user.email : 'your personal email';
+    if (!user) {
+      el.notice.hidden = false;
+      if (noticeText) noticeText.textContent = 'Log in and verify as a student in Settings before posting. You can fill in the form first.';
+      if (noticeBtn) {
+        noticeBtn.textContent = 'Log in';
+        noticeBtn.setAttribute('data-action', 'open-auth');
+        noticeBtn.setAttribute('data-mode', 'login');
+      }
+    } else if (!verified) {
+      el.notice.hidden = false;
+      if (noticeText) noticeText.textContent = 'Verify your student status in Settings before posting lost or found items.';
+      if (noticeBtn) {
+        noticeBtn.textContent = 'Verify in Settings';
+        noticeBtn.setAttribute('data-action', 'open-settings');
+        noticeBtn.removeAttribute('data-mode');
+      }
+    } else {
+      el.notice.hidden = true;
+    }
   }
   syncAccount();
   document.addEventListener('qf:authchange', syncAccount);
@@ -232,7 +253,7 @@ QF.onReady(function () {
       mode: mode
     };
 
-    ui.requireAuth(function () { save(snapshot); }, 'login');
+    ui.requireVerifiedStudent(function () { save(snapshot); }, 'Verify as a student in Settings before posting a lost or found item.');
   });
 
   function save(s) {

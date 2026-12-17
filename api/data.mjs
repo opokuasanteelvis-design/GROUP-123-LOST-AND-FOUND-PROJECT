@@ -22,9 +22,17 @@ async function ensureSchema(sql) {
       pw TEXT NOT NULL,
       avatar TEXT,
       verified BOOLEAN NOT NULL DEFAULT TRUE,
+      student_verified BOOLEAN NOT NULL DEFAULT FALSE,
+      student_id TEXT DEFAULT '',
+      department TEXT DEFAULT '',
+      hall TEXT DEFAULT '',
       created_at BIGINT NOT NULL
     )
   `;
+  await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS student_verified BOOLEAN NOT NULL DEFAULT FALSE`;
+  await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS student_id TEXT DEFAULT ''`;
+  await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS department TEXT DEFAULT ''`;
+  await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS hall TEXT DEFAULT ''`;
   await sql`
     CREATE TABLE IF NOT EXISTS qf_items (
       id TEXT PRIMARY KEY,
@@ -84,6 +92,10 @@ function mapUser(u) {
     pw: u.pw,
     avatar: u.avatar || null,
     verified: Boolean(u.verified),
+    studentVerified: Boolean(u.student_verified),
+    studentId: u.student_id || '',
+    department: u.department || '',
+    hall: u.hall || '',
     createdAt: Number(u.created_at)
   };
 }
@@ -160,11 +172,20 @@ export async function POST(request) {
         return Response.json({ ok: false, error: 'Missing user fields.' }, { status: 400 });
       }
       await sql`
-        INSERT INTO qf_users (email, name, pw, avatar, verified, created_at)
-        VALUES (${email}, ${String(u.name)}, ${String(u.pw)}, ${u.avatar || null}, ${Boolean(u.verified !== false)}, ${Number(u.createdAt || Date.now())})
+        INSERT INTO qf_users (email, name, pw, avatar, verified, student_verified, student_id, department, hall, created_at)
+        VALUES (
+          ${email}, ${String(u.name)}, ${String(u.pw)}, ${u.avatar || null},
+          ${Boolean(u.verified !== false)}, ${Boolean(u.studentVerified)},
+          ${String(u.studentId || '')}, ${String(u.department || '')}, ${String(u.hall || '')},
+          ${Number(u.createdAt || Date.now())}
+        )
         ON CONFLICT (email) DO UPDATE SET
           name = EXCLUDED.name,
-          avatar = COALESCE(EXCLUDED.avatar, qf_users.avatar)
+          avatar = COALESCE(EXCLUDED.avatar, qf_users.avatar),
+          student_verified = COALESCE(EXCLUDED.student_verified, qf_users.student_verified),
+          student_id = CASE WHEN EXCLUDED.student_id <> '' THEN EXCLUDED.student_id ELSE qf_users.student_id END,
+          department = CASE WHEN EXCLUDED.department <> '' THEN EXCLUDED.department ELSE qf_users.department END,
+          hall = CASE WHEN EXCLUDED.hall <> '' THEN EXCLUDED.hall ELSE qf_users.hall END
       `;
       return Response.json({ ok: true });
     }
@@ -181,7 +202,16 @@ export async function POST(request) {
         const cur = existing[0];
         const nextName = patch.name !== undefined ? String(patch.name) : cur.name;
         const nextAvatar = patch.avatar !== undefined ? (patch.avatar || null) : cur.avatar;
-        await sql`UPDATE qf_users SET name = ${nextName}, avatar = ${nextAvatar} WHERE email = ${email}`;
+        const nextSv = patch.studentVerified !== undefined ? Boolean(patch.studentVerified) : Boolean(cur.student_verified);
+        const nextSid = patch.studentId !== undefined ? String(patch.studentId || '') : (cur.student_id || '');
+        const nextDept = patch.department !== undefined ? String(patch.department || '') : (cur.department || '');
+        const nextHall = patch.hall !== undefined ? String(patch.hall || '') : (cur.hall || '');
+        await sql`
+          UPDATE qf_users
+          SET name = ${nextName}, avatar = ${nextAvatar}, student_verified = ${nextSv},
+              student_id = ${nextSid}, department = ${nextDept}, hall = ${nextHall}
+          WHERE email = ${email}
+        `;
       }
       return Response.json({ ok: true });
     }
@@ -284,8 +314,13 @@ export async function POST(request) {
       for (const u of users) {
         if (!u || !u.email || !u.name || !u.pw) continue;
         await sql`
-          INSERT INTO qf_users (email, name, pw, avatar, verified, created_at)
-          VALUES (${String(u.email).toLowerCase()}, ${String(u.name)}, ${String(u.pw)}, ${u.avatar || null}, ${Boolean(u.verified !== false)}, ${Number(u.createdAt || Date.now())})
+          INSERT INTO qf_users (email, name, pw, avatar, verified, student_verified, student_id, department, hall, created_at)
+          VALUES (
+            ${String(u.email).toLowerCase()}, ${String(u.name)}, ${String(u.pw)}, ${u.avatar || null},
+            ${Boolean(u.verified !== false)}, ${Boolean(u.studentVerified)},
+            ${String(u.studentId || '')}, ${String(u.department || '')}, ${String(u.hall || '')},
+            ${Number(u.createdAt || Date.now())}
+          )
           ON CONFLICT (email) DO NOTHING
         `;
       }

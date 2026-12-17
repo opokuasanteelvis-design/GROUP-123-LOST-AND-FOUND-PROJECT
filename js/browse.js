@@ -132,9 +132,9 @@ QF.onReady(function () {
     el.empty.hidden = true;
     el.grid.innerHTML = list.map(function (it, idx) {
       var action = it.status === 'Returned'
-        ? '<span class="label-sm text-gold">Returned</span>'
+        ? '<span class="label-sm text-primary">Returned</span>'
         : '<button type="button" class="btn-link" data-claim="' + ui.esc(it.id) + '">' + (it.status === 'Lost' ? 'I found this' : 'Claim item') + '</button>';
-      return '<article class="glass item-card anim-card-rise" style="animation-delay:' + (idx * 45) + 'ms">' +
+      return '<article class="item-card anim-card-rise" style="animation-delay:' + (idx * 35) + 'ms">' +
         ui.media(it) +
         '<div class="item-body"><div class="item-meta">' + ui.statusBadge(it.status) +
         '<span class="mono-sm muted">' + ui.esc(ui.relTime(it.createdAt)) + '</span></div>' +
@@ -148,7 +148,7 @@ QF.onReady(function () {
     var b = e.target.closest('[data-claim]');
     if (!b) return;
     var id = b.getAttribute('data-claim');
-    ui.requireAuth(function () { openClaim(id); }, 'login');
+    ui.requireVerifiedStudent(function () { openClaim(id); }, 'Verify as a student in Settings before claiming or reporting a match.');
   });
 
   var drawer = ui.drawer(document.getElementById('claim-backdrop'));
@@ -226,7 +226,7 @@ QF.onReady(function () {
     var answer = c.answer.value.trim();
     if (!answer) { showError('Please fill this in before continuing.'); c.answer.focus(); return; }
     var item = current;
-    ui.requireAuth(function () {
+    ui.requireVerifiedStudent(function () {
       var user = ui.auth.current();
       if (item.reporter === user.email) { showError('This is your own report, so you cannot claim it.'); return; }
       if (D.findClaim(item.id, user.email)) { showFeedback('You already submitted a claim on this item.'); return; }
@@ -239,14 +239,18 @@ QF.onReady(function () {
         ? 'Message sent! The owner will see where to collect it.'
         : 'Claim submitted! Once approved, collect your item at the listed pickup desk.');
       ui.toast(isLead ? 'Owner notified.' : 'Claim submitted.', 'check_circle');
-    }, 'login');
+    }, 'Verify as a student in Settings before claiming this item.');
   });
+
+  var params = new URLSearchParams(window.location.search);
+  var initialQuery = params.get('q');
+  if (initialQuery) el.search.value = initialQuery;
 
   renderChips();
   apply();
 
-  var wanted = new URLSearchParams(window.location.search).get('item');
-  if (wanted) ui.requireAuth(function () { openClaim(wanted); }, 'login');
+  var wanted = params.get('item');
+  if (wanted) ui.requireVerifiedStudent(function () { openClaim(wanted); }, 'Verify as a student in Settings to claim this item.');
 
   document.addEventListener('qf:authchange', apply);
 });

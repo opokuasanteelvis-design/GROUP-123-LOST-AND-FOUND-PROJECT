@@ -422,6 +422,10 @@
   auth.isValidEmail = function (email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(String(email).trim()); };
   auth.isEdu = auth.isValidEmail;
   auth.current = function () { return D.getSession(); };
+  auth.isStudentVerified = function () {
+    var u = auth.current();
+    return !!(u && u.studentVerified && String(u.studentId || '').trim());
+  };
 
   auth.validateSignUpDetails = function (name, email) {
     if (!String(name || '').trim()) return { ok: false, error: 'Enter your full name.' };
@@ -473,6 +477,21 @@
     ui.pending = fn;
     ui.openAuth(mode || 'login');
   };
+  ui.requireVerifiedStudent = function (fn, promptMsg) {
+    var reason = promptMsg || 'Verify as a student in Settings before posting or claiming items.';
+    if (!auth.current()) {
+      ui.pending = function () { ui.requireVerifiedStudent(fn, reason); };
+      ui.openAuth('login');
+      return;
+    }
+    if (auth.isStudentVerified()) {
+      fn();
+      return;
+    }
+    ui.pending = fn;
+    ui.openSettings({ focusVerify: true, prompt: reason });
+    ui.toast('Verify your student status in Settings to continue.', 'verified_user');
+  };
 
   function generateOtpCode() {
     if (window.crypto && window.crypto.getRandomValues) {
@@ -483,11 +502,10 @@
     return String(Math.floor(100000 + Math.random() * 900000));
   }
 
-  /* ---------- Auth Drawer (Sign up + Profile Photo + 6-digit OTP | Log in) ---------- */
+  /* ---------- Auth Drawer (Sign up — NO image upload + 6-digit OTP + Password | Log in) ---------- */
   var authDrawer = null, authSetMode = null;
-  var pendingOtp = null; // { name, email, password, avatar, code, expiresAt }
+  var pendingOtp = null; // { name, email, code, expiresAt, otpVerified }
   var otpCountdownTimer = null;
-  var signupAvatarData = null;
 
   ui.wireAuthTabs = function (root) {
     var tablist = root.querySelector('.tabs');
@@ -522,7 +540,7 @@
     return setMode;
   };
 
-  function finishAuthSuccess(feedbackEl, msg) {
+  function finishAuthSuccess(feedbackEl, msg, openSettingsAfter) {
     if (feedbackEl) {
       feedbackEl.querySelector('span:last-child').textContent = msg;
       feedbackEl.hidden = false;
@@ -533,12 +551,14 @@
     setTimeout(function () {
       if (feedbackEl) feedbackEl.hidden = true;
       var fn = ui.pending; ui.pending = null;
-      if (document.body.dataset.page === 'index') {
-        if (fn) { authDrawer.close(); fn(); } else { window.location.href = 'browse.html'; }
-        return;
-      }
       authDrawer.close();
-      if (fn) setTimeout(fn, 360);
+      if (fn) {
+        setTimeout(fn, 360);
+      } else if (openSettingsAfter && !auth.isStudentVerified()) {
+        setTimeout(function () {
+          ui.openSettings({ focusVerify: true, prompt: 'Account created! Verify your Student ID here to unlock posting and claiming.' });
+        }, 360);
+      }
     }, 750);
   }
 
@@ -561,24 +581,9 @@
                 '<button role="tab" type="button" class="tab" data-mode="login" aria-selected="false" tabindex="-1">Log in</button>' +
               '</div>' +
 
-              /* Sign Up Step 1: Profile Photo + Details */
+              /* Sign Up Step 1: Name + Personal Email only (no image during account creation) */
               '<form data-mode="signup" id="drawer-signup-form" class="auth-panel" novalidate>' +
-                '<div class="avatar-picker">' +
-                  '<label for="signup-avatar-input" class="avatar-drop" title="Upload profile picture">' +
-                    '<img id="signup-avatar-preview" class="avatar-img xl" alt="Profile preview" hidden>' +
-                    '<span id="signup-avatar-placeholder" class="avatar xl"><span class="material-symbols-outlined icon-28" aria-hidden="true">add_a_photo</span></span>' +
-                    '<span class="avatar-cam-badge" aria-hidden="true"><span class="material-symbols-outlined icon-14">photo_camera</span></span>' +
-                    '<input id="signup-avatar-input" type="file" accept="image/*" class="sr-only">' +
-                  '</label>' +
-                  '<div class="avatar-picker-meta">' +
-                    '<span class="label-lg">Profile picture</span>' +
-                    '<span class="hint">Upload JPG/PNG or take a photo</span>' +
-                    '<div class="row wrap gap-xs" style="margin-top:4px">' +
-                      '<button type="button" id="signup-open-camera" class="btn btn-secondary btn-sm"><span class="material-symbols-outlined icon-16" aria-hidden="true">photo_camera</span>Open camera</button>' +
-                      '<button type="button" id="signup-avatar-clear" class="btn-link small" hidden>Remove</button>' +
-                    '</div>' +
-                  '</div>' +
-                '</div>' +
+                '<p class="body-sm muted">Create your account first. You can verify your Student ID and optionally add a photo later in <strong>Settings</strong>.</p>' +
 
                 '<label class="field"><span class="label">Full name</span>' +
                   '<input class="input" name="name" type="text" required placeholder="Enter your full name" autocomplete="name"></label>' +
@@ -685,52 +690,7 @@
     authDrawer = ui.drawer(wrap);
     authSetMode = ui.wireAuthTabs(wrap.querySelector('#drawer-auth'));
 
-    /* Wire Sign-Up Avatar Picker */
-    var avInput = wrap.querySelector('#signup-avatar-input');
-    var avPrev = wrap.querySelector('#signup-avatar-preview');
-    var avPh = wrap.querySelector('#signup-avatar-placeholder');
-    var avClear = wrap.querySelector('#signup-avatar-clear');
     var signupErr = wrap.querySelector('#signup-error');
-
-    function resetSignupAvatar() {
-      signupAvatarData = null;
-      avInput.value = '';
-      avPrev.hidden = true;
-      avPrev.removeAttribute('src');
-      avPh.hidden = false;
-      avClear.hidden = true;
-    }
-
-    avInput.addEventListener('change', function () {
-      var f = avInput.files && avInput.files[0];
-      if (!f) return;
-      ui.cropAvatar(f, function (res) {
-        if (!res.ok) {
-          signupErr.querySelector('span:last-child').textContent = res.error;
-          signupErr.hidden = false;
-          resetSignupAvatar();
-          return;
-        }
-        signupErr.hidden = true;
-        signupAvatarData = res.dataUrl;
-        avPrev.src = res.dataUrl;
-        avPrev.hidden = false;
-        avPh.hidden = true;
-        avClear.hidden = false;
-      });
-    });
-    avClear.addEventListener('click', resetSignupAvatar);
-    wrap.querySelector('#signup-open-camera').addEventListener('click', function () {
-      ui.openCamera(function (res) {
-        if (!res || !res.ok) return;
-        signupErr.hidden = true;
-        signupAvatarData = res.dataUrl;
-        avPrev.src = res.dataUrl;
-        avPrev.hidden = false;
-        avPh.hidden = true;
-        avClear.hidden = false;
-      });
-    });
 
     /* Wire OTP boxes */
     var otpBoxes = Array.prototype.slice.call(wrap.querySelectorAll('.otp-box'));
@@ -843,7 +803,6 @@
       pendingOtp = {
         name: name.trim(),
         email: email.trim().toLowerCase(),
-        avatar: signupAvatarData,
         code: '',
         expiresAt: 0,
         otpVerified: false
@@ -953,18 +912,17 @@
       pwBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Creating account...';
 
       setTimeout(function () {
-        var created = D.addUser(pendingOtp.name, pendingOtp.email, pw, pendingOtp.avatar);
+        var created = D.addUser(pendingOtp.name, pendingOtp.email, pw, null);
         D.setSession(created);
         pendingOtp = null;
         signupForm.reset();
         pwForm.reset();
-        resetSignupAvatar();
         wrap.querySelector('#password-step-view').hidden = true;
         wrap.querySelector('#auth-main-view').hidden = false;
         pwBtn.disabled = false;
         pwBtn.classList.remove('btn-success-loading');
         pwBtn.textContent = 'Create account';
-        finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Account verified & created. Welcome, ' + created.name.split(' ')[0] + '!');
+        finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Account created! Opening Settings to verify as a student...', true);
       }, 900);
     });
 
@@ -992,17 +950,38 @@
   };
   ui.closeAuth = function () { authDrawer.close(); };
 
-  /* ---------- Profile Settings Drawer (Edit Profile Picture & Name Anytime) ---------- */
+  /* ---------- Settings Drawer (Student Verification + Profile & Photo) ---------- */
   var profileDrawer = null;
   var profileAvatarDraft = null;
 
-  function syncProfileDrawerFields() {
+  function syncProfileDrawerFields(opts) {
     if (!profileDrawer) return;
     var user = auth.current();
     if (!user) return;
+    opts = opts || {};
     var root = profileDrawer.el;
     profileAvatarDraft = user.avatar || null;
-    root.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml(user, 'xxl');
+
+    var isVer = auth.isStudentVerified();
+    var banner = root.querySelector('#settings-verify-banner');
+    var bannerIcon = root.querySelector('#settings-verify-icon');
+    var bannerText = root.querySelector('#settings-verify-banner-text');
+    banner.classList.toggle('is-verified', isVer);
+    bannerIcon.textContent = isVer ? 'verified' : 'gpp_maybe';
+    if (isVer) {
+      bannerText.textContent = 'Verified student (ID: ' + user.studentId + ' · ' + user.department + '). You can post lost/found items and submit claims.';
+    } else {
+      bannerText.textContent = opts.prompt || 'Not yet verified as a student. Complete the form below before posting lost/found items or claiming belongings.';
+    }
+
+    root.querySelector('#verify-student-id').value = user.studentId || '';
+    root.querySelector('#verify-department').value = user.department || '';
+    root.querySelector('#verify-hall').value = user.hall || '';
+    root.querySelector('#verify-pledge').checked = isVer;
+    root.querySelector('#verify-submit-btn').textContent = isVer ? 'Update student verification' : 'Verify as a student';
+    root.querySelector('#verify-error').hidden = true;
+
+    root.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml(user, 'lg');
     root.querySelector('#prof-remove-photo').hidden = !user.avatar;
     root.querySelector('#prof-name-input').value = user.name || '';
     root.querySelector('#prof-email-display').textContent = user.email || '';
@@ -1015,49 +994,138 @@
     wrap.className = 'drawer-backdrop';
     wrap.innerHTML =
       '<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="prof-heading">' +
-        '<div class="stack gap-lg">' +
-          '<div class="row between">' +
-            '<div class="row gap-sm"><span class="gold-dot" aria-hidden="true"></span><h2 id="prof-heading" class="headline-md">Student profile</h2></div>' +
-            '<button type="button" class="btn-icon" data-action="close-profile" aria-label="Close dialog"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>' +
+        '<div>' +
+          '<div class="row between" style="margin-bottom:16px">' +
+            '<div class="row gap-sm"><span class="material-symbols-outlined icon-22 text-primary" aria-hidden="true">settings</span><h2 id="prof-heading" class="headline-md">Settings</h2></div>' +
+            '<button type="button" class="btn-icon" data-action="close-profile" aria-label="Close settings"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>' +
           '</div>' +
 
-          '<div class="profile-hero-box">' +
-            '<div id="prof-avatar-slot"></div>' +
-            '<div class="stack gap-xs" style="align-items:center">' +
-              '<span class="badge badge-verified"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">verified</span>Email OTP Verified</span>' +
-              '<span class="mono-sm muted" id="prof-email-display"></span>' +
+          /* Section 1: Student Verification */
+          '<section class="settings-section" aria-labelledby="settings-verify-title">' +
+            '<div>' +
+              '<h3 id="settings-verify-title" class="title-lg">Student verification</h3>' +
+              '<p class="body-sm muted" style="margin-top:2px">Required before posting lost/found reports or claiming items.</p>' +
             '</div>' +
-            '<div class="row wrap gap-sm" style="justify-content:center">' +
-              '<label for="prof-photo-input" class="btn btn-secondary" style="cursor:pointer">' +
-                '<span class="material-symbols-outlined icon-18" aria-hidden="true">upload</span>Upload photo' +
-                '<input id="prof-photo-input" type="file" accept="image/*" class="sr-only">' +
+            '<div class="settings-banner" id="settings-verify-banner" role="status">' +
+              '<span class="material-symbols-outlined icon-18 fill" id="settings-verify-icon" aria-hidden="true">gpp_maybe</span>' +
+              '<span id="settings-verify-banner-text"></span>' +
+            '</div>' +
+            '<form id="settings-verify-form" class="stack gap-md" novalidate>' +
+              '<label class="field">' +
+                '<span class="label">Student ID number</span>' +
+                '<input class="input" id="verify-student-id" type="text" required maxlength="32" placeholder="e.g., 20948123 or STU/2025/0412" autocomplete="off">' +
               '</label>' +
-              '<button type="button" class="btn btn-secondary" id="prof-open-camera">' +
-                '<span class="material-symbols-outlined icon-18" aria-hidden="true">photo_camera</span>Open camera' +
-              '</button>' +
-              '<button type="button" class="btn btn-secondary" id="prof-remove-photo" hidden>Remove photo</button>' +
-            '</div>' +
-          '</div>' +
+              '<label class="field">' +
+                '<span class="label">Department / Programme</span>' +
+                '<input class="input" id="verify-department" type="text" required maxlength="80" placeholder="e.g., BSc Computer Science">' +
+              '</label>' +
+              '<label class="field">' +
+                '<span class="label">Hall / Campus affiliation</span>' +
+                '<input class="input" id="verify-hall" type="text" required maxlength="80" placeholder="e.g., Opoku Ware Hall or Non-Resident">' +
+              '</label>' +
+              '<label class="check-row">' +
+                '<input type="checkbox" id="verify-pledge">' +
+                '<span class="body-sm">I confirm I am a registered student and will submit honest lost &amp; found claims and reports.</span>' +
+              '</label>' +
+              '<div class="form-error" id="verify-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+              '<button type="submit" id="verify-submit-btn" class="btn btn-primary btn-lg btn-block">Verify as a student</button>' +
+            '</form>' +
+          '</section>' +
 
-          '<form id="prof-save-form" class="stack gap-md" novalidate>' +
-            '<label class="field">' +
-              '<span class="label">Display name</span>' +
-              '<input class="input" id="prof-name-input" type="text" required maxlength="60" placeholder="Your full name">' +
-            '</label>' +
-            '<div class="form-error" id="prof-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
-            '<button type="submit" class="btn btn-primary btn-lg btn-block">Save profile changes</button>' +
-          '</form>' +
+          /* Section 2: Profile & Optional Photo */
+          '<section class="settings-section" aria-labelledby="settings-profile-title">' +
+            '<div>' +
+              '<h3 id="settings-profile-title" class="title-lg">Profile &amp; photo</h3>' +
+              '<p class="mono-sm muted" id="prof-email-display" style="margin-top:2px"></p>' +
+            '</div>' +
+            '<div class="settings-avatar-row">' +
+              '<div id="prof-avatar-slot"></div>' +
+              '<div class="row wrap gap-xs">' +
+                '<label for="prof-photo-input" class="btn btn-secondary btn-sm" style="cursor:pointer">' +
+                  '<span class="material-symbols-outlined icon-16" aria-hidden="true">upload</span>Upload photo' +
+                  '<input id="prof-photo-input" type="file" accept="image/*" class="sr-only">' +
+                '</label>' +
+                '<button type="button" class="btn btn-secondary btn-sm" id="prof-open-camera">' +
+                  '<span class="material-symbols-outlined icon-16" aria-hidden="true">photo_camera</span>Camera' +
+                '</button>' +
+                '<button type="button" class="btn-link small" id="prof-remove-photo" hidden>Remove</button>' +
+              '</div>' +
+            '</div>' +
+            '<form id="prof-save-form" class="stack gap-md" novalidate>' +
+              '<label class="field">' +
+                '<span class="label">Display name</span>' +
+                '<input class="input" id="prof-name-input" type="text" required maxlength="60" placeholder="Your full name">' +
+              '</label>' +
+              '<div class="form-error" id="prof-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+              '<button type="submit" class="btn btn-secondary btn-block">Save profile changes</button>' +
+            '</form>' +
+          '</section>' +
         '</div>' +
 
         '<div class="drawer-foot row between">' +
           '<a class="btn-link" href="my-claims.html">View my claims &amp; reports</a>' +
-          '<button type="button" class="btn btn-secondary" data-action="logout">Log out</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log out</button>' +
         '</div>' +
       '</aside>';
 
     document.body.appendChild(wrap);
     profileDrawer = ui.drawer(wrap);
 
+    /* Student Verification Submit */
+    var verifyForm = wrap.querySelector('#settings-verify-form');
+    var verifyErr = wrap.querySelector('#verify-error');
+    verifyForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var u = auth.current();
+      if (!u) return;
+      var sid = wrap.querySelector('#verify-student-id').value.trim();
+      var dept = wrap.querySelector('#verify-department').value.trim();
+      var hall = wrap.querySelector('#verify-hall').value.trim();
+      var pledge = wrap.querySelector('#verify-pledge').checked;
+
+      if (sid.length < 4) {
+        verifyErr.querySelector('span:last-child').textContent = 'Enter a valid Student ID number (at least 4 characters).';
+        verifyErr.hidden = false;
+        return;
+      }
+      if (!dept) {
+        verifyErr.querySelector('span:last-child').textContent = 'Enter your department or programme.';
+        verifyErr.hidden = false;
+        return;
+      }
+      if (!hall) {
+        verifyErr.querySelector('span:last-child').textContent = 'Enter your hall or campus affiliation.';
+        verifyErr.hidden = false;
+        return;
+      }
+      if (!pledge) {
+        verifyErr.querySelector('span:last-child').textContent = 'Confirm the student verification checkbox to continue.';
+        verifyErr.hidden = false;
+        return;
+      }
+      verifyErr.hidden = true;
+      D.updateUser(u.email, {
+        studentVerified: true,
+        studentId: sid,
+        department: dept,
+        hall: hall
+      });
+      syncProfileDrawerFields();
+      ui.renderHeader();
+      ui.renderFooter();
+      document.dispatchEvent(new CustomEvent('qf:authchange'));
+      ui.toast('Student status verified! You can now post and claim items.', 'verified');
+
+      var fn = ui.pending;
+      ui.pending = null;
+      if (fn) {
+        profileDrawer.close();
+        setTimeout(fn, 320);
+      }
+    });
+    verifyForm.addEventListener('input', function () { verifyErr.hidden = true; });
+
+    /* Profile Photo & Name Submit */
     var photoInput = wrap.querySelector('#prof-photo-input');
     var removeBtn = wrap.querySelector('#prof-remove-photo');
     var errEl = wrap.querySelector('#prof-error');
@@ -1074,7 +1142,7 @@
         errEl.hidden = true;
         profileAvatarDraft = res.dataUrl;
         var u = auth.current() || { name: '' };
-        wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: profileAvatarDraft }, 'xxl');
+        wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: profileAvatarDraft }, 'lg');
         removeBtn.hidden = false;
       });
     });
@@ -1083,7 +1151,7 @@
       profileAvatarDraft = null;
       photoInput.value = '';
       var u = auth.current() || { name: '' };
-      wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: null }, 'xxl');
+      wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: null }, 'lg');
       removeBtn.hidden = true;
     });
 
@@ -1093,7 +1161,7 @@
         errEl.hidden = true;
         profileAvatarDraft = res.dataUrl;
         var u = auth.current() || { name: '' };
-        wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: profileAvatarDraft }, 'xxl');
+        wrap.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml({ name: u.name, avatar: profileAvatarDraft }, 'lg');
         removeBtn.hidden = false;
       });
     });
@@ -1118,19 +1186,30 @@
       ui.renderHeader();
       ui.renderFooter();
       document.dispatchEvent(new CustomEvent('qf:authchange'));
-      ui.toast('Profile updated.', 'check_circle');
-      profileDrawer.close();
+      ui.toast('Profile settings saved.', 'check_circle');
     });
   }
 
-  ui.openProfile = function () {
-    if (!auth.current()) { ui.openAuth('login'); return; }
-    syncProfileDrawerFields();
+  ui.openSettings = function (opts) {
+    if (!auth.current()) {
+      ui.pending = function () { ui.openSettings(opts); };
+      ui.openAuth('login');
+      return;
+    }
+    syncProfileDrawerFields(opts);
     profileDrawer.open();
+    if (opts && opts.focusVerify) {
+      setTimeout(function () {
+        var sid = profileDrawer.el.querySelector('#verify-student-id');
+        if (sid) sid.focus();
+      }, 120);
+    }
   };
+  ui.openProfile = ui.openSettings;
   ui.closeProfile = function () { if (profileDrawer) profileDrawer.close(); };
+  ui.closeSettings = ui.closeProfile;
 
-  /* ---------- Architectural Header & Slim Gold-Dot Footer ---------- */
+  /* ---------- Edge-to-Edge Header & Footer ---------- */
   ui.renderHeader = function () {
     var host = document.getElementById('site-header');
     if (!host) return;
@@ -1141,34 +1220,39 @@
       ['index.html', 'Home', 'index', 'home'],
       ['browse.html', 'Browse', 'browse', 'travel_explore'],
       ['report.html', 'Report', 'report', 'add_location_alt'],
-      ['my-claims.html', 'Account', 'my-claims', 'verified_user']
+      ['my-claims.html', 'Account', 'my-claims', 'badge']
     ];
     var nav = links.map(function (l) {
       return '<a href="' + l[0] + '"' + (l[2] === page ? ' aria-current="page"' : '') + '>' +
         '<span class="material-symbols-outlined nav-ico" aria-hidden="true">' + l[3] + '</span>' +
         '<span>' + l[1] + '</span></a>';
-    }).join('');
+    }).join('') +
+      '<button type="button" class="nav-btn" data-action="open-settings">' +
+        '<span class="material-symbols-outlined nav-ico" aria-hidden="true">settings</span>' +
+        '<span>Settings</span></button>';
 
     var actions;
     if (user) {
+      var dotCls = auth.isStudentVerified() ? 'verified-dot' : 'unverified-dot';
+      var dotTitle = auth.isStudentVerified() ? 'Verified student — open Settings' : 'Student verification needed — open Settings';
       actions =
         '<a class="btn btn-primary btn-pill" href="report.html"><span class="material-symbols-outlined icon-16" aria-hidden="true">add</span>Report item</a>' +
-        '<button type="button" class="profile-trigger" data-action="open-profile" title="Edit profile & photo">' +
+        '<button type="button" class="profile-trigger" data-action="open-settings" title="' + dotTitle + '">' +
           ui.avatarHtml(user, 'sm') +
           '<span class="profile-name">' + ui.esc(user.name.split(' ')[0]) + '</span>' +
+          '<span class="' + dotCls + '" aria-hidden="true"></span>' +
         '</button>' +
         '<button type="button" class="btn-nav-ghost" data-action="logout">Log out</button>';
     } else {
       actions =
         '<button type="button" class="btn-nav-ghost" data-action="open-auth" data-mode="login">Log in</button>' +
-        '<button type="button" class="btn btn-primary btn-pill" data-action="open-auth" data-mode="signup">Open account</button>';
+        '<button type="button" class="btn btn-primary btn-pill" data-action="open-auth" data-mode="signup">Create account</button>';
     }
 
     host.innerHTML =
       '<header class="site-header"><div class="bar">' +
         '<a class="brand" href="index.html">' +
-          '<span class="gold-dot" aria-hidden="true"></span>' +
-          '<img class="brand-logo" src="assets/logo-mark.png" alt="QuadFind logo" width="32" height="32">' +
+          '<img class="brand-logo" src="assets/logo-mark.png" alt="QuadFind logo" width="30" height="30">' +
           '<span class="brand-name">QUAD FIND</span>' +
         '</a>' +
         '<nav class="site-nav app" aria-label="Primary navigation">' + nav + '</nav>' +
@@ -1183,13 +1267,13 @@
     var right = user
       ? '<a class="footer-dot-link" href="browse.html"><span class="gold-dot sm" aria-hidden="true"></span>Browse feed</a>' +
         '<a class="footer-dot-link" href="report.html"><span class="gold-dot sm" aria-hidden="true"></span>Report item</a>' +
-        '<button type="button" class="footer-dot-link" data-action="open-profile"><span class="gold-dot sm" aria-hidden="true"></span>Profile &amp; photo</button>'
+        '<button type="button" class="footer-dot-link" data-action="open-settings"><span class="gold-dot sm" aria-hidden="true"></span>Settings &amp; verification</button>'
       : '<a class="footer-dot-link" href="browse.html"><span class="gold-dot sm" aria-hidden="true"></span>Browse feed</a>' +
-        '<button type="button" class="footer-dot-link" data-action="open-auth" data-mode="signup"><span class="gold-dot sm" aria-hidden="true"></span>Open account</button>' +
-        '<button type="button" class="footer-dot-link" data-action="open-auth" data-mode="login"><span class="gold-dot sm" aria-hidden="true"></span>Student log in</button>';
+        '<button type="button" class="footer-dot-link" data-action="open-auth" data-mode="signup"><span class="gold-dot sm" aria-hidden="true"></span>Create account</button>' +
+        '<button type="button" class="footer-dot-link" data-action="open-settings"><span class="gold-dot sm" aria-hidden="true"></span>Settings</button>';
     host.innerHTML =
       '<footer class="site-footer"><div class="footer-bar">' +
-        '<div class="row gap-sm"><span class="gold-dot sm" aria-hidden="true"></span><img class="brand-logo xs" src="assets/logo-mark.png" alt="" width="22" height="22"><span class="brand-name sm">QUAD FIND</span><span class="body-sm muted">Campus Lost &amp; Found</span></div>' +
+        '<div class="row gap-sm"><img class="brand-logo xs" src="assets/logo-mark.png" alt="" width="20" height="20"><span class="brand-name sm">QUAD FIND</span><span class="body-sm muted">Campus Lost &amp; Found</span></div>' +
         '<div class="row wrap gap-lg">' + right + '</div>' +
       '</div></footer>';
   };
@@ -1201,8 +1285,8 @@
     var a = t.getAttribute('data-action');
     if (a === 'open-auth') { ui.pending = null; ui.openAuth(t.getAttribute('data-mode')); }
     else if (a === 'close-auth') ui.closeAuth();
-    else if (a === 'open-profile') ui.openProfile();
-    else if (a === 'close-profile') ui.closeProfile();
+    else if (a === 'open-profile' || a === 'open-settings') ui.openSettings();
+    else if (a === 'close-profile' || a === 'close-settings') ui.closeSettings();
     else if (a === 'open-image') {
       var item = D.getItem(t.getAttribute('data-item-id'));
       if (item && item.photo) {

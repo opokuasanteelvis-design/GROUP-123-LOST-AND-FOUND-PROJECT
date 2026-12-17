@@ -1,4 +1,4 @@
-/* QuadFind home page: dual-wing hero, real live campus strip, hairline columns */
+/* QuadFind home page: edge editorial hero, live metrics, recent campus feed */
 QF.onReady(function () {
   'use strict';
   var D = QF.data, ui = QF.ui;
@@ -7,42 +7,56 @@ QF.onReady(function () {
     window.location.href = 'browse.html?item=' + encodeURIComponent(id);
   }
 
+  /* Hero inline search -> browse.html?q=... */
+  var heroSearch = document.getElementById('hero-search-form');
+  if (heroSearch) {
+    heroSearch.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = (document.getElementById('hero-search-input').value || '').trim();
+      window.location.href = q ? ('browse.html?q=' + encodeURIComponent(q)) : 'browse.html';
+    });
+  }
+
   function renderHome() {
     var items = D.getItems();
-    var active = items.filter(function (i) { return i.status !== 'Returned'; }).length;
+    var lost = items.filter(function (i) { return i.status === 'Lost'; }).length;
+    var found = items.filter(function (i) { return i.status === 'Found'; }).length;
     var returned = items.filter(function (i) { return i.status === 'Returned'; }).length;
+    var active = lost + found;
 
     document.getElementById('hero-feed-count').textContent =
       active + (active === 1 ? ' active campus post' : ' active campus posts');
 
-    var colSum = document.getElementById('col-feed-summary');
-    if (colSum) {
-      colSum.textContent = items.length
-        ? (active + ' active and ' + returned + ' returned across campus buildings.')
-        : 'Clean live directory — post the first lost or found item to begin.';
-    }
+    var mLost = document.getElementById('metric-lost');
+    var mFound = document.getElementById('metric-found');
+    var mRet = document.getElementById('metric-returned');
+    if (mLost) mLost.textContent = String(lost);
+    if (mFound) mFound.textContent = String(found);
+    if (mRet) mRet.textContent = String(returned);
 
-    /* Right Wing & Column 2 adapt to signed-in user */
+    /* Right editorial rail adapts to signed-in & student verification status */
     var user = ui.auth.current();
     var rTitle = document.getElementById('right-wing-title');
     var rDesc = document.getElementById('right-wing-desc');
     var rCta = document.getElementById('right-wing-cta');
-    var colAuth = document.getElementById('col-auth-slot');
 
-    if (user) {
-      rTitle.textContent = 'Found something on campus?';
-      rDesc.textContent = 'Signed in as ' + user.email + '. Log a found item with an ownership check question or update your profile photo.';
+    if (user && ui.auth.isStudentVerified()) {
+      rTitle.textContent = 'Student status verified';
+      rDesc.textContent = 'Signed in as ' + user.name + ' (ID: ' + user.studentId + '). You can report lost/found items and submit claims immediately.';
       rCta.innerHTML =
-        '<div class="row wrap gap-sm">' +
-          '<a class="btn btn-primary btn-lg" href="report.html?type=found">Report found item</a>' +
-          '<button type="button" class="btn btn-secondary btn-lg" data-action="open-profile">Edit profile photo</button>' +
-        '</div>';
-      if (colAuth) colAuth.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" data-action="open-auth">Edit profile</button>';
+        '<a class="btn btn-primary" href="report.html?type=found">Report found item</a>' +
+        '<button type="button" class="btn btn-secondary" data-action="open-settings"><span class="material-symbols-outlined icon-16" aria-hidden="true">settings</span>Settings</button>';
+    } else if (user) {
+      rTitle.textContent = 'Verify as a student in Settings';
+      rDesc.textContent = 'Signed in as ' + user.email + '. Complete Student Verification in Settings before posting or claiming items.';
+      rCta.innerHTML =
+        '<button type="button" class="btn btn-primary" data-action="open-settings"><span class="material-symbols-outlined icon-16" aria-hidden="true">verified_user</span>Verify student status</button>';
     } else {
-      rTitle.textContent = 'Open your student account';
-      rDesc.innerHTML = 'Verify your <span class="mono-sm text-gold">personal email</span> address with a 6-digit one-time code, upload your profile photo, and manage verified item claims.';
-      rCta.innerHTML = '<button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="signup">Open account</button>';
-      if (colAuth) colAuth.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" data-action="open-auth" data-mode="signup">Verify email</button>';
+      rTitle.textContent = 'Get verified to post & claim';
+      rDesc.textContent = 'Create your account with a 6-digit email OTP, then verify your Student ID in Settings before posting or claiming items.';
+      rCta.innerHTML =
+        '<button type="button" class="btn btn-primary" data-action="open-auth" data-mode="signup">Create account</button>' +
+        '<button type="button" class="btn btn-secondary" data-action="open-auth" data-mode="login">Log in</button>';
     }
 
     /* Recent real items strip (hidden when 0 items exist — zero fake/trial items) */
@@ -57,9 +71,9 @@ QF.onReady(function () {
     var recent = items.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 3);
     grid.innerHTML = recent.map(function (it, idx) {
       var action = it.status === 'Returned'
-        ? '<span class="label-sm text-gold">Returned</span>'
+        ? '<span class="label-sm text-primary">Returned</span>'
         : '<button type="button" class="btn-link" data-claim="' + ui.esc(it.id) + '">' + (it.status === 'Lost' ? 'I found this' : 'Claim item') + '</button>';
-      return '<article class="glass item-card anim-card-rise" style="animation-delay:' + (idx * 45) + 'ms">' +
+      return '<article class="item-card anim-card-rise" style="animation-delay:' + (idx * 40) + 'ms">' +
         ui.media(it, 'short') +
         '<div class="item-body"><div class="item-meta">' + ui.statusBadge(it.status) +
         '<span class="mono-sm muted">' + ui.esc(ui.relTime(it.createdAt)) + '</span></div>' +
@@ -73,7 +87,7 @@ QF.onReady(function () {
     var btn = e.target.closest('[data-claim]');
     if (!btn) return;
     var id = btn.getAttribute('data-claim');
-    ui.requireAuth(function () { goToItem(id); }, 'login');
+    ui.requireVerifiedStudent(function () { goToItem(id); });
   });
 
   renderHome();
