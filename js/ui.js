@@ -1311,7 +1311,98 @@
   ui.closeProfile = function () { if (profileDrawer) profileDrawer.close(); };
   ui.closeSettings = ui.closeProfile;
 
-  /* ---------- Edge-to-Edge Header & Footer ---------- */
+  /* ---------- Mobile Left-Slide Navigation Drawer (<= 767px) ---------- */
+  var mobileNavDrawer = null;
+
+  function renderMobileNavContents() {
+    var host = document.getElementById('mobile-nav-body');
+    if (!host) return;
+    var page = document.body.dataset.page;
+    var user = auth.current();
+    var verified = auth.isStudentVerified();
+
+    var userCard;
+    if (user) {
+      userCard =
+        '<div class="mnav-user">' +
+          ui.avatarHtml(user, 'lg') +
+          '<div class="mnav-user-meta">' +
+            '<strong class="title-lg">' + ui.esc(user.name) + '</strong>' +
+            '<span class="body-sm muted">' + ui.esc(user.email) + '</span>' +
+            '<span class="badge ' + (verified ? 'badge-verified' : 'badge-warn') + '" style="margin-top:4px">' +
+              (verified ? 'USTED Verified' : 'Verify USTED ID') +
+            '</span>' +
+          '</div>' +
+        '</div>';
+    } else {
+      userCard =
+        '<div class="mnav-auth-cta">' +
+          '<button type="button" class="btn btn-primary btn-block" data-action="mnav-auth" data-mode="signup">Create account</button>' +
+          '<button type="button" class="btn btn-secondary btn-block" data-action="mnav-auth" data-mode="login">Log in</button>' +
+        '</div>';
+    }
+
+    var navItems = [
+      ['index.html', 'Home', 'home', page === 'index'],
+      ['browse.html', 'Browse items', 'travel_explore', page === 'browse'],
+      ['report.html?type=lost', 'Report lost item', 'search', false],
+      ['report.html?type=found', 'Report found item', 'volunteer_activism', false],
+      ['my-claims.html', 'My account & claims', 'badge', page === 'my-claims']
+    ];
+
+    var linksHtml = navItems.map(function (item) {
+      return '<a class="mnav-link' + (item[3] ? ' is-active' : '') + '" href="' + item[0] + '"' + (item[3] ? ' aria-current="page"' : '') + '>' +
+        '<span class="material-symbols-outlined icon-20" aria-hidden="true">' + item[2] + '</span>' +
+        '<span>' + item[1] + '</span></a>';
+    }).join('');
+
+    host.innerHTML =
+      userCard +
+      '<nav class="mnav-links" aria-label="Mobile menu">' +
+        linksHtml +
+        '<button type="button" class="mnav-link" data-action="mnav-settings">' +
+          '<span class="material-symbols-outlined icon-20" aria-hidden="true">settings</span>' +
+          '<span>Settings &amp; USTED ID</span>' +
+        '</button>' +
+      '</nav>' +
+      (user
+        ? '<div class="mnav-logout-wrap"><button type="button" class="btn btn-secondary btn-block" data-action="mnav-logout"><span class="material-symbols-outlined icon-18" aria-hidden="true">logout</span>Log out</button></div>'
+        : '');
+  }
+
+  function initMobileNavDrawer() {
+    var wrap = document.createElement('div');
+    wrap.id = 'mobile-nav-backdrop';
+    wrap.className = 'drawer-backdrop mobile-nav-backdrop';
+    wrap.innerHTML =
+      '<aside class="drawer mobile-nav-drawer" role="dialog" aria-modal="true" aria-labelledby="mnav-heading">' +
+        '<div>' +
+          '<div class="row between mnav-head">' +
+            '<div class="row gap-sm">' +
+              '<img class="brand-logo sm" src="assets/logo-mark.png" alt="" width="24" height="24">' +
+              '<h2 id="mnav-heading" class="headline-md">QuadFind</h2>' +
+            '</div>' +
+            '<button type="button" class="btn-icon" data-action="close-mobile-nav" aria-label="Close navigation menu">' +
+              '<span class="material-symbols-outlined icon-18" aria-hidden="true">close</span>' +
+            '</button>' +
+          '</div>' +
+          '<div id="mobile-nav-body"></div>' +
+        '</div>' +
+        '<div class="drawer-foot">Campus Lost &amp; Found · 4 Official Pickup Desks</div>' +
+      '</aside>';
+    document.body.appendChild(wrap);
+    mobileNavDrawer = ui.drawer(wrap);
+  }
+
+  ui.openMobileNav = function () {
+    renderMobileNavContents();
+    if (mobileNavDrawer) mobileNavDrawer.open();
+  };
+  ui.closeMobileNav = function () {
+    if (mobileNavDrawer) mobileNavDrawer.close();
+  };
+
+  /* ---------- Edge-to-Edge Header (Desktop) + Solid App Bar (Mobile) ---------- */
   ui.renderHeader = function () {
     var host = document.getElementById('site-header');
     if (!host) return;
@@ -1334,6 +1425,7 @@
         '<span>Settings</span></button>';
 
     var actions;
+    var mobileAccountBtn;
     if (user) {
       var dotCls = auth.isStudentVerified() ? 'verified-dot' : 'unverified-dot';
       var dotTitle = auth.isStudentVerified() ? 'Verified student — open Settings' : 'Student verification needed — open Settings';
@@ -1345,21 +1437,41 @@
           '<span class="' + dotCls + '" aria-hidden="true"></span>' +
         '</button>' +
         '<button type="button" class="btn-nav-ghost" data-action="logout">Log out</button>';
+      mobileAccountBtn =
+        '<button type="button" class="mobile-bar-btn mobile-bar-avatar" data-action="open-settings" aria-label="' + dotTitle + '">' +
+          ui.avatarHtml(user, 'sm') +
+          '<span class="mobile-status-dot ' + dotCls + '" aria-hidden="true"></span>' +
+        '</button>';
     } else {
       actions =
         '<button type="button" class="btn-nav-ghost" data-action="open-auth" data-mode="login">Log in</button>' +
         '<button type="button" class="btn btn-primary btn-pill" data-action="open-auth" data-mode="signup">Create account</button>';
+      mobileAccountBtn =
+        '<button type="button" class="mobile-bar-btn" data-action="open-auth" data-mode="login" aria-label="Account sign in">' +
+          '<span class="material-symbols-outlined" aria-hidden="true">account_circle</span>' +
+        '</button>';
     }
 
     host.innerHTML =
-      '<header class="site-header"><div class="bar">' +
-        '<a class="brand" href="index.html">' +
-          '<img class="brand-logo" src="assets/logo-mark.png" alt="QuadFind logo" width="30" height="30">' +
-          '<span class="brand-name">QUAD FIND</span>' +
-        '</a>' +
-        '<nav class="site-nav app" aria-label="Primary navigation">' + nav + '</nav>' +
-        '<div class="header-actions">' + actions + '</div>' +
-      '</div></header>';
+      '<header class="site-header">' +
+        '<div class="mobile-bar">' +
+          '<button type="button" class="mobile-bar-btn" data-action="open-mobile-nav" aria-label="Open navigation menu">' +
+            '<span class="material-symbols-outlined" aria-hidden="true">menu</span>' +
+          '</button>' +
+          '<a class="mobile-bar-brand" href="index.html">QuadFind</a>' +
+          mobileAccountBtn +
+        '</div>' +
+        '<div class="bar desktop-bar">' +
+          '<a class="brand" href="index.html">' +
+            '<img class="brand-logo" src="assets/logo-mark.png" alt="QuadFind logo" width="30" height="30">' +
+            '<span class="brand-name">QUAD FIND</span>' +
+          '</a>' +
+          '<nav class="site-nav app" aria-label="Primary navigation">' + nav + '</nav>' +
+          '<div class="header-actions">' + actions + '</div>' +
+        '</div>' +
+      '</header>';
+
+    renderMobileNavContents();
   };
 
   ui.renderFooter = function () {
@@ -1389,6 +1501,21 @@
     else if (a === 'close-auth') ui.closeAuth();
     else if (a === 'open-profile' || a === 'open-settings') ui.openSettings();
     else if (a === 'close-profile' || a === 'close-settings') ui.closeSettings();
+    else if (a === 'open-mobile-nav') ui.openMobileNav();
+    else if (a === 'close-mobile-nav') ui.closeMobileNav();
+    else if (a === 'mnav-auth') {
+      var mode = t.getAttribute('data-mode');
+      ui.closeMobileNav();
+      setTimeout(function () { ui.pending = null; ui.openAuth(mode); }, 220);
+    }
+    else if (a === 'mnav-settings') {
+      ui.closeMobileNav();
+      setTimeout(function () { ui.openSettings(); }, 220);
+    }
+    else if (a === 'mnav-logout') {
+      ui.closeMobileNav();
+      setTimeout(function () { auth.logOut(); }, 180);
+    }
     else if (a === 'open-image') {
       var item = D.getItem(t.getAttribute('data-item-id'));
       if (item && item.photo) {
@@ -1403,6 +1530,7 @@
   function init() {
     initAuthDrawer();
     initProfileDrawer();
+    initMobileNavDrawer();
     ui.renderHeader();
     ui.renderFooter();
     ui.isReady = true;

@@ -21,6 +21,159 @@
 
     <main id="top">
 
+      <!-- ====================================================
+           MOBILE HOMEPAGE (<= 767px): App-style search bar,
+           peeking highlight carousel + dots, horizontal peeking
+           tiles with "See all" headers (zero trial/seed data)
+           ==================================================== -->
+      <div class="mobile-home">
+        <!-- Full-width Rounded Search Bar -->
+        <div class="m-search-wrap">
+          <form class="m-search-bar" id="mobile-search-form" role="search" action="browse.html" method="get">
+            <label class="sr-only" for="mobile-search-input">Search lost or found items</label>
+            <input class="m-search-input" id="mobile-search-input" name="q" type="search" placeholder="Search...." autocomplete="off">
+            <button class="m-search-btn" type="submit" aria-label="Search campus items">
+              <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Horizontal Peeking Highlight Carousel + Pagination Dots -->
+        <section class="m-carousel-section" aria-roledescription="carousel" aria-label="Campus highlights">
+          <div class="m-carousel-track" id="m-carousel-track" tabindex="0" role="group" aria-label="Campus highlight slides">
+
+            <a class="m-slide m-slide--lost" href="report.html?type=lost" role="group" aria-roledescription="slide" aria-label="1 of 5" data-marker-name="Report Lost Item">
+              <div class="m-slide-art" aria-hidden="true">
+                <span class="material-symbols-outlined">manage_search</span>
+              </div>
+              <div class="m-slide-scrim">
+                <span class="m-slide-title">Report Lost Item</span>
+              </div>
+            </a>
+
+            <a class="m-slide m-slide--found" href="report.html?type=found" role="group" aria-roledescription="slide" aria-label="2 of 5" data-marker-name="Report Found Item">
+              <div class="m-slide-art" aria-hidden="true">
+                <span class="material-symbols-outlined">volunteer_activism</span>
+              </div>
+              <div class="m-slide-scrim">
+                <span class="m-slide-title">Report Found Item</span>
+              </div>
+            </a>
+
+            <a class="m-slide m-slide--feed" href="browse.html" role="group" aria-roledescription="slide" aria-label="3 of 5" data-marker-name="Campus Lost and Found">
+              <div class="m-slide-art" aria-hidden="true">
+                <span class="material-symbols-outlined">travel_explore</span>
+              </div>
+              <div class="m-slide-badge" id="m-hero-count">0 active posts</div>
+              <div class="m-slide-scrim">
+                <span class="m-slide-title">Campus Lost &amp; Found</span>
+              </div>
+            </a>
+
+            <button type="button" class="m-slide m-slide--verify" data-action="open-settings" role="group" aria-roledescription="slide" aria-label="4 of 5" data-marker-name="USTED ID Verification">
+              <div class="m-slide-art" aria-hidden="true">
+                <span class="material-symbols-outlined">badge</span>
+              </div>
+              <div class="m-slide-scrim">
+                <span class="m-slide-title">USTED ID Verification</span>
+              </div>
+            </button>
+
+            <a class="m-slide m-slide--desks" href="#m-desks-section" role="group" aria-roledescription="slide" aria-label="5 of 5" data-marker-name="Campus Pickup Desks">
+              <div class="m-slide-art" aria-hidden="true">
+                <span class="material-symbols-outlined">location_on</span>
+              </div>
+              <div class="m-slide-scrim">
+                <span class="m-slide-title">4 Official Pickup Desks</span>
+              </div>
+            </a>
+
+          </div>
+          <p class="sr-only" id="m-carousel-status" role="status" aria-live="polite"></p>
+          <nav class="m-carousel-dots" id="m-carousel-dots" aria-label="Choose a highlight slide"></nav>
+        </section>
+
+        <!-- Mobile Section 1: Latest Reports (when items exist) or Quick Actions (when 0 items) -->
+        <section class="m-section" id="m-primary-section" aria-labelledby="m-primary-title">
+          <div class="m-section-head">
+            <h2 class="m-section-title" id="m-primary-title">Quick actions</h2>
+            <a class="m-see-all" href="browse.html">See all</a>
+          </div>
+          <div class="m-hscroll" id="m-primary-track"></div>
+        </section>
+
+        <!-- Mobile Section 2: Official Campus Pickup Desks -->
+        <section class="m-section" id="m-desks-section" aria-labelledby="m-desks-title">
+          <div class="m-section-head">
+            <h2 class="m-section-title" id="m-desks-title">Pickup desks</h2>
+            <a class="m-see-all" href="browse.html">See all</a>
+          </div>
+          <div class="m-hscroll">
+
+            <article class="m-tile">
+              <div class="m-tile-top">
+                <div class="m-tile-art m-tile-art--blue" aria-hidden="true">
+                  <span class="material-symbols-outlined">apartment</span>
+                </div>
+                <h3 class="m-tile-title">Opoku Ware Hall</h3>
+                <p class="m-tile-sub">Mon–Fri · 7 AM–5:30 PM</p>
+              </div>
+              <a class="m-tile-btn" href="browse.html">
+                <span class="material-symbols-outlined icon-16" aria-hidden="true">inventory_2</span>
+                <span>Check items</span>
+              </a>
+            </article>
+
+            <article class="m-tile">
+              <div class="m-tile-top">
+                <div class="m-tile-art m-tile-art--indigo" aria-hidden="true">
+                  <span class="material-symbols-outlined">shield</span>
+                </div>
+                <h3 class="m-tile-title">First Gate Security</h3>
+                <p class="m-tile-sub">Open 24/7</p>
+              </div>
+              <a class="m-tile-btn" href="report.html?type=found">
+                <span class="material-symbols-outlined icon-16" aria-hidden="true">volunteer_activism</span>
+                <span>Log turn-in</span>
+              </a>
+            </article>
+
+            <article class="m-tile">
+              <div class="m-tile-top">
+                <div class="m-tile-art m-tile-art--teal" aria-hidden="true">
+                  <span class="material-symbols-outlined">verified_user</span>
+                </div>
+                <h3 class="m-tile-title">Second Gate Security</h3>
+                <p class="m-tile-sub">Open 24/7</p>
+              </div>
+              <a class="m-tile-btn" href="report.html?type=found">
+                <span class="material-symbols-outlined icon-16" aria-hidden="true">volunteer_activism</span>
+                <span>Log turn-in</span>
+              </a>
+            </article>
+
+            <article class="m-tile">
+              <div class="m-tile-top">
+                <div class="m-tile-art m-tile-art--violet" aria-hidden="true">
+                  <span class="material-symbols-outlined">account_balance</span>
+                </div>
+                <h3 class="m-tile-title">Executive Student Assoc.</h3>
+                <p class="m-tile-sub">Mon–Fri · 8 AM–3:30 PM</p>
+              </div>
+              <a class="m-tile-btn" href="browse.html">
+                <span class="material-symbols-outlined icon-16" aria-hidden="true">inventory_2</span>
+                <span>Check items</span>
+              </a>
+            </article>
+
+          </div>
+        </section>
+      </div>
+
+      <!-- ====================================================
+           DESKTOP / TABLET HOMEPAGE (>= 768px): Edge-to-Edge
+           ==================================================== -->
+      <div class="desktop-home">
       <!-- Edge-to-Edge Editorial Hero (no middle emblem, no side rail, no cards) -->
       <section class="edge-hero" aria-label="Campus lost and found overview">
         <div class="edge-hero-inner">
@@ -139,6 +292,7 @@
 
         </div>
       </section>
+      </div>
 
     </main>
 
