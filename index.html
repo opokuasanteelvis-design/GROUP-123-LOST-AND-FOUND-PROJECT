@@ -171,127 +171,114 @@
       </div>
 
       <!-- ====================================================
-           DESKTOP / TABLET HOMEPAGE (>= 768px): Edge-to-Edge
+           DESKTOP / TABLET HOMEPAGE (>= 640px): Original Dark
+           Purple Wave Dual-Wing Hero + 4-Column Pickup Desks
            ==================================================== -->
       <div class="desktop-home">
-      <!-- Edge-to-Edge Editorial Hero (no middle emblem, no side rail, no cards) -->
-      <section class="edge-hero" aria-label="Campus lost and found overview">
-        <div class="edge-hero-inner">
-          <div class="anim-enter-1">
-            <div class="hero-eyebrow">
-              <span class="dot" aria-hidden="true"></span>
-              <span id="hero-feed-count">0 active campus posts</span>
-            </div>
-            <h1 class="hero-headline">Find what you lost on campus. Return what you found.</h1>
-            <p class="hero-lead">
-              One verified campus directory connecting students and pickup desks. Search reported items immediately, verify with your USTED Student ID in Settings, and reclaim belongings safely.
-            </p>
+        <section class="mockup-hero">
+          <div class="dual-wing-grid">
 
-            <form class="hero-search-form" id="hero-search-form" role="search" action="browse.html" method="get">
-              <label class="input-icon search">
-                <span class="sr-only">Search lost or found items on campus</span>
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                <input class="input" id="hero-search-input" name="q" type="search" placeholder="Search lost keys, IDs, laptops, or campus locations...">
-              </label>
-              <button class="btn btn-primary" type="submit">Search feed</button>
-            </form>
-
-            <div class="hero-actions">
-              <a class="btn btn-dark btn-lg" href="report.html?type=lost"><span class="material-symbols-outlined icon-18" aria-hidden="true">search</span>Report lost item</a>
-              <a class="btn btn-secondary btn-lg" href="report.html?type=found"><span class="material-symbols-outlined icon-18" aria-hidden="true">volunteer_activism</span>Report found item</a>
-              <a class="btn-link" href="browse.html">Browse all items <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span></a>
+            <div class="hero-wing anim-enter-1">
+              <div class="pill">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="mono-sm" id="hero-feed-count">0 active campus posts</span>
+              </div>
+              <h1>Lost an item on campus?</h1>
+              <p>
+                Search live building turn-ins or publish a lost-item alert with room details and reference photos so campus finders can reconnect it fast.
+              </p>
+              <div class="row wrap gap-sm">
+                <a class="btn btn-secondary btn-lg" href="browse.html">Browse campus feed</a>
+                <a class="btn btn-link" href="report.html?type=lost">Post lost alert <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span></a>
+              </div>
             </div>
+
+            <div class="hero-centerpiece anim-enter-1" aria-hidden="true">
+              <span class="orbit-ring r1"></span>
+              <span class="orbit-ring r2"></span>
+              <span class="orbit-ring r3"></span>
+              <div class="center-emblem">
+                <img src="assets/logo-mark.png" alt="" width="84" height="84">
+                <span class="center-status"><span class="gold-dot sm"></span>Email OTP Protected</span>
+              </div>
+            </div>
+
+            <div class="hero-wing anim-enter-2">
+              <span class="badge badge-verified"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">verified</span>OTP &amp; USTED ID Security</span>
+              <h2 id="right-wing-title">Open your student account</h2>
+              <p id="right-wing-desc">
+                Verify your <span class="mono-sm text-gold">personal email</span> with a 6-digit OTP, then upload your USTED Student ID in Settings to post and claim items.
+              </p>
+              <div id="right-wing-cta">
+                <button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="signup">Open account</button>
+              </div>
+            </div>
+
           </div>
-        </div>
+        </section>
 
-        <div class="edge-metrics" aria-label="Live campus summary">
-          <div class="metric-cell">
-            <span class="metric-val" id="metric-lost">0</span>
-            <span class="metric-label">Active lost alerts</span>
+        <!-- Live Recent Reports (dark-glass grid, hidden when 0 items exist) -->
+        <section class="live-feed-strip" id="recent-strip" hidden>
+          <div class="row wrap between gap-md" style="margin-bottom:16px">
+            <div>
+              <h2 class="headline-md">Latest campus reports</h2>
+              <p class="body-sm muted">Submitted by verified students across campus.</p>
+            </div>
+            <a class="btn-link" href="browse.html">View all in browse <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span></a>
           </div>
-          <div class="metric-cell">
-            <span class="metric-val" id="metric-found">0</span>
-            <span class="metric-label">Found items waiting</span>
+          <div class="items-grid" id="recent-grid"></div>
+        </section>
+
+        <!-- Official Campus Pickup Desks (4-column dark-glass hairline band) -->
+        <section class="hairline-band" aria-label="Campus pickup desks">
+          <div class="hairline-cols">
+
+            <article class="h-col">
+              <div>
+                <span class="h-col-kicker">Pickup Desk</span>
+                <h3 class="h-col-title">Opoku Ware Hall</h3>
+                <p class="h-col-desc">Hall reception pickup and lost-item turn-ins.<br><span class="mono-sm text-gold">Mon–Fri · 7:00 AM – 5:30 PM</span></p>
+              </div>
+              <div>
+                <a class="btn btn-secondary btn-sm" href="browse.html">Check items</a>
+              </div>
+            </article>
+
+            <article class="h-col">
+              <div>
+                <span class="h-col-kicker">Security Desk</span>
+                <h3 class="h-col-title">First Gate Security Checkpoint</h3>
+                <p class="h-col-desc">Main gate security checkpoint for anytime drop-off and pickup.<br><span class="mono-sm text-gold">Open 24/7</span></p>
+              </div>
+              <div>
+                <a class="btn btn-secondary btn-sm" href="report.html?type=found">Log turn-in</a>
+              </div>
+            </article>
+
+            <article class="h-col">
+              <div>
+                <span class="h-col-kicker">Security Desk</span>
+                <h3 class="h-col-title">Second Gate Security Checkpoint</h3>
+                <p class="h-col-desc">Second gate security checkpoint for anytime drop-off and pickup.<br><span class="mono-sm text-gold">Open 24/7</span></p>
+              </div>
+              <div>
+                <a class="btn btn-secondary btn-sm" href="report.html?type=found">Log turn-in</a>
+              </div>
+            </article>
+
+            <article class="h-col">
+              <div>
+                <span class="h-col-kicker">Pickup Desk</span>
+                <h3 class="h-col-title">Executive Student Association Building</h3>
+                <p class="h-col-desc">Student association office pickup and verification desk.<br><span class="mono-sm text-gold">Mon–Fri · 8:00 AM – 3:30 PM</span></p>
+              </div>
+              <div>
+                <a class="btn btn-secondary btn-sm" href="browse.html">Check items</a>
+              </div>
+            </article>
+
           </div>
-          <div class="metric-cell">
-            <span class="metric-val" id="metric-returned">0</span>
-            <span class="metric-label">Items returned</span>
-          </div>
-          <div class="metric-cell">
-            <span class="metric-val">4</span>
-            <span class="metric-label">Official pickup desks</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Live Recent Reports (full-bleed hairline grid, hidden when empty) -->
-      <section class="live-feed-strip" id="recent-strip" hidden>
-        <div class="band-header">
-          <div>
-            <h2 class="headline-md">Latest campus reports</h2>
-            <p class="body-sm muted">Submitted by verified students across campus.</p>
-          </div>
-          <a class="btn-link" href="browse.html">View all in browse <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span></a>
-        </div>
-        <div class="items-grid" id="recent-grid"></div>
-      </section>
-
-      <!-- Official Campus Pickup Desks (full-bleed hairline columns, zero cards) -->
-      <section class="hairline-band" aria-label="Campus pickup desks">
-        <div class="band-header">
-          <div>
-            <h2 class="headline-md">Campus pickup &amp; drop-off desks</h2>
-            <p class="body-sm muted">Turn in found items or collect approved claims at any official desk below.</p>
-          </div>
-        </div>
-        <div class="hairline-cols">
-
-          <article class="h-col">
-            <div>
-              <span class="h-col-kicker">Pickup Desk</span>
-              <h3 class="h-col-title">Opoku Ware Hall</h3>
-              <p class="h-col-desc">Hall reception pickup and lost-item turn-ins.<br><span class="mono-sm text-primary">Mon–Fri · 7:00 AM – 5:30 PM</span></p>
-            </div>
-            <div>
-              <a class="btn btn-secondary btn-sm" href="browse.html">Check items</a>
-            </div>
-          </article>
-
-          <article class="h-col">
-            <div>
-              <span class="h-col-kicker">Security Desk</span>
-              <h3 class="h-col-title">First Gate Security Checkpoint</h3>
-              <p class="h-col-desc">Main gate security checkpoint for anytime drop-off and pickup.<br><span class="mono-sm text-primary">Open 24/7</span></p>
-            </div>
-            <div>
-              <a class="btn btn-secondary btn-sm" href="report.html?type=found">Log turn-in</a>
-            </div>
-          </article>
-
-          <article class="h-col">
-            <div>
-              <span class="h-col-kicker">Security Desk</span>
-              <h3 class="h-col-title">Second Gate Security Checkpoint</h3>
-              <p class="h-col-desc">Second gate security checkpoint for anytime drop-off and pickup.<br><span class="mono-sm text-primary">Open 24/7</span></p>
-            </div>
-            <div>
-              <a class="btn btn-secondary btn-sm" href="report.html?type=found">Log turn-in</a>
-            </div>
-          </article>
-
-          <article class="h-col">
-            <div>
-              <span class="h-col-kicker">Pickup Desk</span>
-              <h3 class="h-col-title">Executive Student Association Building</h3>
-              <p class="h-col-desc">Student association office pickup and verification desk.<br><span class="mono-sm text-primary">Mon–Fri · 8:00 AM – 3:30 PM</span></p>
-            </div>
-            <div>
-              <a class="btn btn-secondary btn-sm" href="browse.html">Check items</a>
-            </div>
-          </article>
-
-        </div>
-      </section>
+        </section>
       </div>
 
     </main>

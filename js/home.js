@@ -223,12 +223,35 @@ QF.onReady(function () {
     var mCount = document.getElementById('m-hero-count');
     if (mCount) mCount.textContent = active + (active === 1 ? ' active post' : ' active posts');
 
-    var mLost = document.getElementById('metric-lost');
-    var mFound = document.getElementById('metric-found');
-    var mRet = document.getElementById('metric-returned');
-    if (mLost) mLost.textContent = String(lost);
-    if (mFound) mFound.textContent = String(found);
-    if (mRet) mRet.textContent = String(returned);
+    /* Desktop Right Wing adapts cleanly to signed-in & USTED verification state */
+    var user = ui.auth.current();
+    var verified = ui.auth.isStudentVerified();
+    var rTitle = document.getElementById('right-wing-title');
+    var rDesc = document.getElementById('right-wing-desc');
+    var rCta = document.getElementById('right-wing-cta');
+    if (rTitle && rDesc && rCta) {
+      if (user && verified) {
+        rTitle.textContent = 'Found something on campus?';
+        rDesc.textContent = 'Verified student (' + user.studentId + '). Log a found item with an ownership check question or manage your profile in Settings.';
+        rCta.innerHTML =
+          '<div class="row wrap gap-sm">' +
+            '<a class="btn btn-primary btn-lg" href="report.html?type=found">Report found item</a>' +
+            '<button type="button" class="btn btn-secondary btn-lg" data-action="open-settings">Settings</button>' +
+          '</div>';
+      } else if (user) {
+        rTitle.textContent = 'Verify your USTED Student ID';
+        rDesc.textContent = 'Signed in as ' + user.email + '. Upload your USTED Student ID card in Settings to unlock posting and claiming items.';
+        rCta.innerHTML =
+          '<div class="row wrap gap-sm">' +
+            '<button type="button" class="btn btn-primary btn-lg" data-action="open-settings">Verify in Settings</button>' +
+            '<a class="btn btn-secondary btn-lg" href="browse.html">Browse items</a>' +
+          '</div>';
+      } else {
+        rTitle.textContent = 'Open your student account';
+        rDesc.innerHTML = 'Verify your <span class="mono-sm text-gold">personal email</span> with a 6-digit OTP, then upload your USTED Student ID in Settings to post and claim items.';
+        rCta.innerHTML = '<button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="signup">Open account</button>';
+      }
+    }
 
     renderMobilePrimary(items);
 

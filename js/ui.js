@@ -1463,7 +1463,8 @@
         '</div>' +
         '<div class="bar desktop-bar">' +
           '<a class="brand" href="index.html">' +
-            '<img class="brand-logo" src="assets/logo-mark.png" alt="QuadFind logo" width="30" height="30">' +
+            '<span class="gold-dot" aria-hidden="true"></span>' +
+            '<img class="brand-logo" src="assets/logo-mark.png" alt="QuadFind logo" width="32" height="32">' +
             '<span class="brand-name">QUAD FIND</span>' +
           '</a>' +
           '<nav class="site-nav app" aria-label="Primary navigation">' + nav + '</nav>' +
