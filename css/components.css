@@ -757,3 +757,14 @@ img.mini { width: 46px; height: 46px; border-radius: var(--r-sm); object-fit: co
   .lightbox-dialog { padding: 12px; }
   .lightbox-stage img.is-zoomed { width: 200%; }
 }
+
+/* USTED Student ID Card Upload Box */
+.id-upload-box {
+  padding: 16px;
+}
+.id-card-preview {
+  max-height: 150px !important;
+  object-fit: contain !important;
+  background: #F8FAFC;
+  border: 1px solid var(--hairline);
+}

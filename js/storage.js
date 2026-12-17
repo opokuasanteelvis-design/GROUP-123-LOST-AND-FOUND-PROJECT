@@ -205,6 +205,7 @@
               avatar: u.avatar || null, verified: !!u.verified,
               studentVerified: !!u.student_verified,
               studentId: u.student_id || '',
+              studentIdCard: u.student_id_card || null,
               department: u.department || '',
               hall: u.hall || '',
               createdAt: Number(u.created_at)
@@ -342,6 +343,7 @@
       verified: true,
       studentVerified: false,
       studentId: '',
+      studentIdCard: null,
       department: '',
       hall: '',
       createdAt: Date.now()
@@ -358,7 +360,7 @@
       body: {
         email: user.email, name: user.name, pw: user.pw, avatar: user.avatar,
         verified: user.verified, student_verified: user.studentVerified,
-        student_id: user.studentId, department: user.department, hall: user.hall,
+        student_id: user.studentId, student_id_card: user.studentIdCard, department: user.department, hall: user.hall,
         created_at: user.createdAt
       }
     });
@@ -377,6 +379,7 @@
         if (patch.avatar !== undefined) sbPatch.avatar = patch.avatar;
         if (patch.studentVerified !== undefined) sbPatch.student_verified = !!patch.studentVerified;
         if (patch.studentId !== undefined) sbPatch.student_id = patch.studentId;
+        if (patch.studentIdCard !== undefined) sbPatch.student_id_card = patch.studentIdCard;
         if (patch.department !== undefined) sbPatch.department = patch.department;
         if (patch.hall !== undefined) sbPatch.hall = patch.hall;
         sbFetch('qf_users?email=eq.' + encodeURIComponent(e), { method: 'PATCH', prefer: 'return=minimal', body: sbPatch });
@@ -402,6 +405,7 @@
         verified: !!u.verified,
         studentVerified: !!u.studentVerified,
         studentId: u.studentId || '',
+        studentIdCard: u.studentIdCard || null,
         department: u.department || '',
         hall: u.hall || ''
       };
@@ -416,6 +420,7 @@
       verified: !!user.verified,
       studentVerified: !!user.studentVerified,
       studentId: user.studentId || '',
+      studentIdCard: user.studentIdCard || null,
       department: user.department || '',
       hall: user.hall || ''
     });

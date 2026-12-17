@@ -11,6 +11,7 @@ create table if not exists public.qf_users (
   verified boolean not null default true,
   student_verified boolean not null default false,
   student_id text default '',
+  student_id_card text,
   department text default '',
   hall text default '',
   created_at bigint not null

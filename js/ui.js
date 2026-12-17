@@ -180,6 +180,30 @@
     reader.readAsDataURL(file);
   };
 
+  /* ---------- aspect-preserving resize for USTED Student ID card uploads ---------- */
+  ui.resizeIdCard = function (file, cb) {
+    if (!file) { cb({ ok: false, error: 'No USTED ID image selected.' }); return; }
+    if (!/^image\//.test(file.type)) { cb({ ok: false, error: 'USTED ID must be a PNG, JPG, or WebP image.' }); return; }
+    if (file.size > 5 * 1024 * 1024) { cb({ ok: false, error: 'USTED ID image must be 5 MB or smaller.' }); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var maxSide = 900;
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        cb({ ok: true, dataUrl: canvas.toDataURL('image/jpeg', 0.82) });
+      };
+      img.onerror = function () { cb({ ok: false, error: 'Could not read that USTED ID image.' }); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { cb({ ok: false, error: 'Could not load that USTED ID image.' }); };
+    reader.readAsDataURL(file);
+  };
+
   /* ---------- live camera capture for profile photos ---------- */
   var camModal = null, camStream = null, camFacing = 'user', camCallback = null;
 
@@ -424,7 +448,7 @@
   auth.current = function () { return D.getSession(); };
   auth.isStudentVerified = function () {
     var u = auth.current();
-    return !!(u && u.studentVerified && String(u.studentId || '').trim());
+    return !!(u && u.studentVerified && String(u.studentId || '').trim() && u.studentIdCard);
   };
 
   auth.validateSignUpDetails = function (name, email) {
@@ -950,9 +974,10 @@
   };
   ui.closeAuth = function () { authDrawer.close(); };
 
-  /* ---------- Settings Drawer (Student Verification + Profile & Photo) ---------- */
+  /* ---------- Settings Drawer (USTED Student Verification + Profile & Photo) ---------- */
   var profileDrawer = null;
   var profileAvatarDraft = null;
+  var verifyIdCardDraft = null;
 
   function syncProfileDrawerFields(opts) {
     if (!profileDrawer) return;
@@ -961,6 +986,7 @@
     opts = opts || {};
     var root = profileDrawer.el;
     profileAvatarDraft = user.avatar || null;
+    verifyIdCardDraft = user.studentIdCard || null;
 
     var isVer = auth.isStudentVerified();
     var banner = root.querySelector('#settings-verify-banner');
@@ -969,16 +995,34 @@
     banner.classList.toggle('is-verified', isVer);
     bannerIcon.textContent = isVer ? 'verified' : 'gpp_maybe';
     if (isVer) {
-      bannerText.textContent = 'Verified student (ID: ' + user.studentId + ' · ' + user.department + '). You can post lost/found items and submit claims.';
+      bannerText.textContent = 'USTED student verified (ID: ' + user.studentId + ' · ' + user.department + '). You can post lost/found items and submit claims.';
     } else {
-      bannerText.textContent = opts.prompt || 'Not yet verified as a student. Complete the form below before posting lost/found items or claiming belongings.';
+      bannerText.textContent = opts.prompt || 'Not yet verified. Upload your USTED Student ID card and complete the form below before posting or claiming items.';
     }
 
     root.querySelector('#verify-student-id').value = user.studentId || '';
     root.querySelector('#verify-department').value = user.department || '';
     root.querySelector('#verify-hall').value = user.hall || '';
     root.querySelector('#verify-pledge').checked = isVer;
-    root.querySelector('#verify-submit-btn').textContent = isVer ? 'Update student verification' : 'Verify as a student';
+
+    var idPrev = root.querySelector('#verify-id-preview');
+    var idLabel = root.querySelector('#verify-id-label');
+    var idClear = root.querySelector('#verify-id-clear');
+    var idInput = root.querySelector('#verify-id-card-input');
+    if (idInput) idInput.value = '';
+    if (verifyIdCardDraft) {
+      idPrev.src = verifyIdCardDraft;
+      idPrev.hidden = false;
+      idLabel.textContent = 'USTED ID card uploaded (click to replace)';
+      idClear.hidden = false;
+    } else {
+      idPrev.hidden = true;
+      idPrev.removeAttribute('src');
+      idLabel.textContent = 'Upload photo of your USTED Student ID card';
+      idClear.hidden = true;
+    }
+
+    root.querySelector('#verify-submit-btn').textContent = isVer ? 'Update USTED verification' : 'Verify with USTED ID';
     root.querySelector('#verify-error').hidden = true;
 
     root.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml(user, 'lg');
@@ -1000,20 +1044,34 @@
             '<button type="button" class="btn-icon" data-action="close-profile" aria-label="Close settings"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>' +
           '</div>' +
 
-          /* Section 1: Student Verification */
+          /* Section 1: USTED Student Verification */
           '<section class="settings-section" aria-labelledby="settings-verify-title">' +
             '<div>' +
-              '<h3 id="settings-verify-title" class="title-lg">Student verification</h3>' +
-              '<p class="body-sm muted" style="margin-top:2px">Required before posting lost/found reports or claiming items.</p>' +
+              '<h3 id="settings-verify-title" class="title-lg">USTED Student verification</h3>' +
+              '<p class="body-sm muted" style="margin-top:2px">Upload your USTED Student ID card (required) before posting or claiming items.</p>' +
             '</div>' +
             '<div class="settings-banner" id="settings-verify-banner" role="status">' +
               '<span class="material-symbols-outlined icon-18 fill" id="settings-verify-icon" aria-hidden="true">gpp_maybe</span>' +
               '<span id="settings-verify-banner-text"></span>' +
             '</div>' +
             '<form id="settings-verify-form" class="stack gap-md" novalidate>' +
+              '<div class="field">' +
+                '<span class="label">USTED Student ID card <strong style="color:var(--error)">*</strong></span>' +
+                '<label for="verify-id-card-input" class="upload id-upload-box">' +
+                  '<img id="verify-id-preview" class="preview id-card-preview" alt="Uploaded USTED Student ID preview" hidden>' +
+                  '<span class="material-symbols-outlined icon-28 text-primary" aria-hidden="true">badge</span>' +
+                  '<span class="label-lg" id="verify-id-label">Upload photo of your USTED Student ID card</span>' +
+                  '<span class="body-sm muted">Required · PNG or JPG up to 5 MB</span>' +
+                  '<input id="verify-id-card-input" type="file" accept="image/*" class="sr-only">' +
+                '</label>' +
+                '<div class="row between gap-xs">' +
+                  '<span class="hint">Verification will fail without a USTED ID card image.</span>' +
+                  '<button type="button" id="verify-id-clear" class="btn-link small" hidden>Remove ID</button>' +
+                '</div>' +
+              '</div>' +
               '<label class="field">' +
-                '<span class="label">Student ID number</span>' +
-                '<input class="input" id="verify-student-id" type="text" required maxlength="32" placeholder="e.g., 20948123 or STU/2025/0412" autocomplete="off">' +
+                '<span class="label">USTED Student ID number</span>' +
+                '<input class="input" id="verify-student-id" type="text" required maxlength="32" placeholder="e.g., 5240210132" autocomplete="off">' +
               '</label>' +
               '<label class="field">' +
                 '<span class="label">Department / Programme</span>' +
@@ -1025,10 +1083,10 @@
               '</label>' +
               '<label class="check-row">' +
                 '<input type="checkbox" id="verify-pledge">' +
-                '<span class="body-sm">I confirm I am a registered student and will submit honest lost &amp; found claims and reports.</span>' +
+                '<span class="body-sm">I confirm this is my valid USTED Student ID and I will submit honest lost &amp; found reports.</span>' +
               '</label>' +
               '<div class="form-error" id="verify-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
-              '<button type="submit" id="verify-submit-btn" class="btn btn-primary btn-lg btn-block">Verify as a student</button>' +
+              '<button type="submit" id="verify-submit-btn" class="btn btn-primary btn-lg btn-block">Verify with USTED ID</button>' +
             '</form>' +
           '</section>' +
 
@@ -1071,9 +1129,42 @@
     document.body.appendChild(wrap);
     profileDrawer = ui.drawer(wrap);
 
-    /* Student Verification Submit */
+    /* USTED Student Verification Upload & Submit */
     var verifyForm = wrap.querySelector('#settings-verify-form');
     var verifyErr = wrap.querySelector('#verify-error');
+    var idCardInput = wrap.querySelector('#verify-id-card-input');
+    var idCardPrev = wrap.querySelector('#verify-id-preview');
+    var idCardLabel = wrap.querySelector('#verify-id-label');
+    var idCardClear = wrap.querySelector('#verify-id-clear');
+
+    idCardInput.addEventListener('change', function () {
+      var f = idCardInput.files && idCardInput.files[0];
+      if (!f) return;
+      ui.resizeIdCard(f, function (res) {
+        if (!res.ok) {
+          verifyErr.querySelector('span:last-child').textContent = res.error;
+          verifyErr.hidden = false;
+          idCardInput.value = '';
+          return;
+        }
+        verifyErr.hidden = true;
+        verifyIdCardDraft = res.dataUrl;
+        idCardPrev.src = res.dataUrl;
+        idCardPrev.hidden = false;
+        idCardLabel.textContent = 'Attached: ' + f.name + ' (click to replace)';
+        idCardClear.hidden = false;
+      });
+    });
+
+    idCardClear.addEventListener('click', function () {
+      verifyIdCardDraft = null;
+      idCardInput.value = '';
+      idCardPrev.hidden = true;
+      idCardPrev.removeAttribute('src');
+      idCardLabel.textContent = 'Upload photo of your USTED Student ID card';
+      idCardClear.hidden = true;
+    });
+
     verifyForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var u = auth.current();
@@ -1083,38 +1174,49 @@
       var hall = wrap.querySelector('#verify-hall').value.trim();
       var pledge = wrap.querySelector('#verify-pledge').checked;
 
+      if (!verifyIdCardDraft) {
+        verifyErr.querySelector('span:last-child').textContent = 'Verification failed: You must upload a clear photo of your USTED Student ID card.';
+        verifyErr.hidden = false;
+        return;
+      }
       if (sid.length < 4) {
-        verifyErr.querySelector('span:last-child').textContent = 'Enter a valid Student ID number (at least 4 characters).';
+        verifyErr.querySelector('span:last-child').textContent = 'Verification failed: Enter a valid USTED Student ID number (at least 4 characters).';
         verifyErr.hidden = false;
         return;
       }
       if (!dept) {
-        verifyErr.querySelector('span:last-child').textContent = 'Enter your department or programme.';
+        verifyErr.querySelector('span:last-child').textContent = 'Verification failed: Enter your department or programme.';
         verifyErr.hidden = false;
         return;
       }
       if (!hall) {
-        verifyErr.querySelector('span:last-child').textContent = 'Enter your hall or campus affiliation.';
+        verifyErr.querySelector('span:last-child').textContent = 'Verification failed: Enter your hall or campus affiliation.';
         verifyErr.hidden = false;
         return;
       }
       if (!pledge) {
-        verifyErr.querySelector('span:last-child').textContent = 'Confirm the student verification checkbox to continue.';
+        verifyErr.querySelector('span:last-child').textContent = 'Verification failed: Confirm the USTED student verification checkbox.';
         verifyErr.hidden = false;
         return;
       }
       verifyErr.hidden = true;
-      D.updateUser(u.email, {
+      var updated = D.updateUser(u.email, {
         studentVerified: true,
         studentId: sid,
+        studentIdCard: verifyIdCardDraft,
         department: dept,
         hall: hall
       });
+      if (!updated) {
+        verifyErr.querySelector('span:last-child').textContent = 'Verification failed: Browser storage is full. Use a smaller USTED ID image.';
+        verifyErr.hidden = false;
+        return;
+      }
       syncProfileDrawerFields();
       ui.renderHeader();
       ui.renderFooter();
       document.dispatchEvent(new CustomEvent('qf:authchange'));
-      ui.toast('Student status verified! You can now post and claim items.', 'verified');
+      ui.toast('USTED student status verified! You can now post and claim items.', 'verified');
 
       var fn = ui.pending;
       ui.pending = null;

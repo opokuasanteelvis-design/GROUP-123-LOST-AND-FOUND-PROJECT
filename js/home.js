@@ -34,31 +34,6 @@ QF.onReady(function () {
     if (mFound) mFound.textContent = String(found);
     if (mRet) mRet.textContent = String(returned);
 
-    /* Right editorial rail adapts to signed-in & student verification status */
-    var user = ui.auth.current();
-    var rTitle = document.getElementById('right-wing-title');
-    var rDesc = document.getElementById('right-wing-desc');
-    var rCta = document.getElementById('right-wing-cta');
-
-    if (user && ui.auth.isStudentVerified()) {
-      rTitle.textContent = 'Student status verified';
-      rDesc.textContent = 'Signed in as ' + user.name + ' (ID: ' + user.studentId + '). You can report lost/found items and submit claims immediately.';
-      rCta.innerHTML =
-        '<a class="btn btn-primary" href="report.html?type=found">Report found item</a>' +
-        '<button type="button" class="btn btn-secondary" data-action="open-settings"><span class="material-symbols-outlined icon-16" aria-hidden="true">settings</span>Settings</button>';
-    } else if (user) {
-      rTitle.textContent = 'Verify as a student in Settings';
-      rDesc.textContent = 'Signed in as ' + user.email + '. Complete Student Verification in Settings before posting or claiming items.';
-      rCta.innerHTML =
-        '<button type="button" class="btn btn-primary" data-action="open-settings"><span class="material-symbols-outlined icon-16" aria-hidden="true">verified_user</span>Verify student status</button>';
-    } else {
-      rTitle.textContent = 'Get verified to post & claim';
-      rDesc.textContent = 'Create your account with a 6-digit email OTP, then verify your Student ID in Settings before posting or claiming items.';
-      rCta.innerHTML =
-        '<button type="button" class="btn btn-primary" data-action="open-auth" data-mode="signup">Create account</button>' +
-        '<button type="button" class="btn btn-secondary" data-action="open-auth" data-mode="login">Log in</button>';
-    }
-
     /* Recent real items strip (hidden when 0 items exist — zero fake/trial items) */
     var strip = document.getElementById('recent-strip');
     var grid = document.getElementById('recent-grid');

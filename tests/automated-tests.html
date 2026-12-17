@@ -63,11 +63,12 @@
       assert('AT-07', 'Rejects wrong password on login', !ui.auth.logIn('kofi@campus.edu', 'wrongpass').ok, 'wrong password rejected');
       assert('AT-08', 'Logs in with correct credentials', ui.auth.logIn('kofi@campus.edu', 'strongpass123').ok, 'session active');
 
-      /* 5. Profile update & Student verification in Settings */
-      assert('AT-09', 'New account is not student-verified until verified in Settings', ui.auth.isStudentVerified() === false, 'studentVerified=false');
-      D.updateUser('kofi@campus.edu', { name: 'Kofi A. Mensah', avatar: 'data:image/jpeg;base64,UPDATED', studentVerified: true, studentId: 'STU-2026-01', department: 'Computer Science', hall: 'Opoku Ware Hall' });
+      /* 5. Profile update & USTED Student ID verification in Settings */
+      D.updateUser('kofi@campus.edu', { studentVerified: true, studentId: '5240210132', studentIdCard: null });
+      assert('AT-09', 'Student verification fails without uploaded USTED ID card image', ui.auth.isStudentVerified() === false, 'missing USTED ID rejected');
+      D.updateUser('kofi@campus.edu', { name: 'Kofi A. Mensah', avatar: 'data:image/jpeg;base64,UPDATED', studentVerified: true, studentId: '5240210132', studentIdCard: 'data:image/jpeg;base64,USTEDID', department: 'Computer Science', hall: 'Opoku Ware Hall' });
       var sess = D.getSession();
-      assert('AT-09b', 'Settings updates display name, photo, and student verification', sess && sess.name === 'Kofi A. Mensah' && sess.avatar === 'data:image/jpeg;base64,UPDATED' && ui.auth.isStudentVerified() === true, 'studentId=' + (sess && sess.studentId));
+      assert('AT-09b', 'Settings verifies student once USTED ID card is uploaded', sess && sess.name === 'Kofi A. Mensah' && sess.avatar === 'data:image/jpeg;base64,UPDATED' && ui.auth.isStudentVerified() === true, 'studentId=' + (sess && sess.studentId));
 
       /* 6. Item CRUD & sequential ID */
       var added = D.addItem({ title: 'Scientific Calculator', status: 'Found', category: 'Electronics', building: 'Science Library', location: 'Room 201', details: 'Black cover', question: 'What initials are on the back?', reporter: 'kofi@campus.edu', reporterName: 'Kofi A. Mensah' });

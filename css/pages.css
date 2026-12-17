@@ -23,8 +23,7 @@
 @media (min-width: 1024px) {
   .edge-hero-inner {
     padding: 72px var(--page-margin) 56px;
-    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
-    gap: 48px;
+    grid-template-columns: 1fr;
   }
 }
 
