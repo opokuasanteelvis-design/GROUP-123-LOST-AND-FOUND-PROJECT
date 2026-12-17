@@ -28,7 +28,7 @@
 /* ---------- Edge-to-Edge Sticky Header ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 30;
-  background: var(--header-bg);
+  background: rgba(255, 255, 255, 0.72);
   color: var(--on-surface);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -271,7 +271,7 @@
   gap: 14px;
   padding: 20px 16px;
   height: 100%;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.42);
   border-bottom: 1px solid var(--hairline);
   transition: background-color var(--t-state) var(--ease-state);
 }
@@ -279,7 +279,7 @@
   .item-card { padding: 24px; }
 }
 .item-card:hover {
-  background: #F8FAFC;
+  background: rgba(255, 255, 255, 0.72);
 }
 .item-card .item-body { flex: 1; }
 .item-card .item-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--g-sm); margin-bottom: 8px; }
@@ -610,7 +610,9 @@ img.mini { width: 46px; height: 46px; border-radius: var(--r-sm); object-fit: co
 
 /* ---------- Edge-to-Edge Footer ---------- */
 .site-footer {
-  background: var(--surface-low);
+  background: rgba(255, 255, 255, 0.52);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   color: var(--on-surface-variant);
   border-top: 1px solid var(--hairline);
   padding: 18px 16px;

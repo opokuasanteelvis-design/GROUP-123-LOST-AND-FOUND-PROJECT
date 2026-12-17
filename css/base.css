@@ -23,10 +23,20 @@ body {
   font-size: 15px;
   line-height: 1.58;
   color: var(--on-surface);
-  background-color: var(--canvas-bg);
+  background-color: transparent;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Full-bleed uploaded light geometric background across desktop & mobile */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #FAF5FF url("../assets/site-bg.jpg") center center / cover no-repeat;
+  pointer-events: none;
 }
 
 ::selection { background: #BFDBFE; color: #0F172A; }
@@ -40,13 +50,13 @@ button { cursor: pointer; }
 
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-/* ---------- Edge-to-Edge Full-Width Shell ---------- */
+/* ---------- Edge-to-Edge Full-Width Shell Over Light Background ---------- */
 .page-shell {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--canvas-bg);
+  background: transparent;
 }
 .page-shell > main { flex: 1; display: flex; flex-direction: column; }
 
