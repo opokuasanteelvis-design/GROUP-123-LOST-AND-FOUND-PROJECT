@@ -1451,7 +1451,8 @@
       ['browse.html', 'Browse items', 'travel_explore', page === 'browse'],
       ['report.html?type=lost', 'Report lost item', 'search', false],
       ['report.html?type=found', 'Report found item', 'volunteer_activism', false],
-      ['my-claims.html', 'My account & claims', 'badge', page === 'my-claims']
+      ['my-claims.html', 'My account & claims', 'badge', page === 'my-claims'],
+      ['help.html', 'Help & campus guide', 'help', page === 'help']
     ];
 
     var linksHtml = navItems.map(function (item) {
@@ -1586,10 +1587,12 @@
     var right = user
       ? '<a class="footer-dot-link" href="browse.html"><span class="gold-dot sm" aria-hidden="true"></span>Browse feed</a>' +
         '<a class="footer-dot-link" href="report.html"><span class="gold-dot sm" aria-hidden="true"></span>Report item</a>' +
-        '<button type="button" class="footer-dot-link" data-action="open-settings"><span class="gold-dot sm" aria-hidden="true"></span>Settings &amp; verification</button>'
+        '<button type="button" class="footer-dot-link" data-action="open-settings"><span class="gold-dot sm" aria-hidden="true"></span>Settings</button>' +
+        '<a class="footer-dot-link" href="help.html"><span class="gold-dot sm" aria-hidden="true"></span>Help</a>'
       : '<a class="footer-dot-link" href="browse.html"><span class="gold-dot sm" aria-hidden="true"></span>Browse feed</a>' +
         '<button type="button" class="footer-dot-link" data-action="open-auth" data-mode="signup"><span class="gold-dot sm" aria-hidden="true"></span>Create account</button>' +
-        '<button type="button" class="footer-dot-link" data-action="open-settings"><span class="gold-dot sm" aria-hidden="true"></span>Settings</button>';
+        '<button type="button" class="footer-dot-link" data-action="open-settings"><span class="gold-dot sm" aria-hidden="true"></span>Settings</button>' +
+        '<a class="footer-dot-link" href="help.html"><span class="gold-dot sm" aria-hidden="true"></span>Help</a>';
     host.innerHTML =
       '<footer class="site-footer"><div class="footer-bar">' +
         '<div class="row gap-sm"><img class="brand-logo xs" src="assets/logo-mark.png" alt="" width="20" height="20"><span class="brand-name sm">QUAD FIND</span><span class="body-sm muted">Campus Lost &amp; Found</span></div>' +

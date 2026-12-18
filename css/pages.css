@@ -828,8 +828,110 @@
   backdrop-filter: blur(18px);
 }
 
+/* ---------- Help & Campus Guide Page ---------- */
+.help-shell {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 8px var(--g-lg) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+@media (min-width: 1024px) {
+  .help-shell { padding: 8px var(--page-margin) 40px; }
+}
+.help-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.help-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.help-steps-grid,
+.help-desks-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .help-steps-grid,
+  .help-desks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .help-steps-grid,
+  .help-desks-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.help-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.help-step-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--gold);
+}
+.help-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.help-faq {
+  padding: 16px 18px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.help-faq summary {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--on-surface);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.help-faq summary::-webkit-details-marker { display: none; }
+.help-faq summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.help-faq[open] summary::after { content: "−"; }
+.help-faq p {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
 /* Mobile Subpages Light Overrides (<= 639px) */
 @media (max-width: 639px) {
+  .help-shell { padding: 4px 16px 24px; gap: 22px; }
+  .help-card, .help-faq {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: #CBD5E1;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .edge-page-head { padding: 18px 16px 14px; }
   .controls {
     width: calc(100% - 32px); padding: 14px; margin-bottom: 16px;
