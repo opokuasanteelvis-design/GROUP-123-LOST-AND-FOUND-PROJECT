@@ -17,7 +17,45 @@ Write-Output "QuadFind preview running at http://localhost:$Port/ (Ctrl+C to sto
 try {
   while ($listener.IsListening) {
     $ctx = $listener.GetContext()
-    $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))
+    $rawPath = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))
+
+    # Proxy /api/data to live Vercel Neon PostgreSQL backend so localhost shares live campus posts
+    if ($rawPath -eq 'api/data') {
+      try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $req = [Net.HttpWebRequest]::Create('https://quadfind.vercel.app/api/data')
+        $req.Method = $ctx.Request.HttpMethod
+        $req.Timeout = 10000
+        if ($ctx.Request.HttpMethod -eq 'POST') {
+          $reader = New-Object IO.StreamReader($ctx.Request.InputStream, $ctx.Request.ContentEncoding)
+          $bodyText = $reader.ReadToEnd()
+          $bodyBytes = [Text.Encoding]::UTF8.GetBytes($bodyText)
+          $req.ContentType = 'application/json'
+          $req.ContentLength = $bodyBytes.Length
+          $reqStream = $req.GetRequestStream()
+          $reqStream.Write($bodyBytes, 0, $bodyBytes.Length)
+          $reqStream.Close()
+        }
+        $resp = $req.GetResponse()
+        $respReader = New-Object IO.StreamReader($resp.GetResponseStream())
+        $respText = $respReader.ReadToEnd()
+        $resp.Close()
+        $ctx.Response.StatusCode = 200
+        $ctx.Response.ContentType = 'application/json; charset=utf-8'
+        $bytes = [Text.Encoding]::UTF8.GetBytes($respText)
+      } catch {
+        $ctx.Response.StatusCode = 502
+        $ctx.Response.ContentType = 'application/json; charset=utf-8'
+        $bytes = [Text.Encoding]::UTF8.GetBytes('{"ok":false,"connected":false}')
+      }
+      $ctx.Response.Headers.Add('Cache-Control', 'no-store')
+      $ctx.Response.ContentLength64 = $bytes.Length
+      $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+      $ctx.Response.OutputStream.Close()
+      continue
+    }
+
+    $path = $rawPath
     if ([string]::IsNullOrEmpty($path)) { $path = 'index.html' }
     $file = Join-Path $root $path
     $full = [IO.Path]::GetFullPath($file)

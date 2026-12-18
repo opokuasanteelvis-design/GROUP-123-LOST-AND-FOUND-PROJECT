@@ -71,7 +71,7 @@
 
   /* ---------- Vercel Function (/api/data -> Neon Postgres) sync ---------- */
   function apiPost(payload) {
-    if (typeof fetch !== 'function' || window.location.protocol === 'file:') {
+    if (window.QF_TEST_MODE || typeof fetch !== 'function' || window.location.protocol === 'file:') {
       return Promise.resolve(null);
     }
     return fetch(API_DATA, {
@@ -85,7 +85,7 @@
   }
 
   function syncFromCloud() {
-    if (typeof fetch !== 'function' || window.location.protocol === 'file:') {
+    if (window.QF_TEST_MODE || typeof fetch !== 'function' || window.location.protocol === 'file:') {
       return Promise.resolve(false);
     }
     return fetch(API_DATA, { method: 'GET', cache: 'no-store' })
@@ -162,6 +162,7 @@
     return { url: c.SUPABASE_URL.replace(/\/+$/, ''), key: c.SUPABASE_ANON_KEY };
   }
   function sbFetch(path, opts) {
+    if (window.QF_TEST_MODE) return Promise.resolve(null);
     var sb = sbConfig();
     if (!sb || typeof fetch !== 'function') return Promise.resolve(null);
     opts = opts || {};
