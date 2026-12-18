@@ -6,6 +6,7 @@
 create table if not exists public.qf_users (
   email text primary key,
   name text not null,
+  phone text default '',
   pw text not null,
   avatar text,
   verified boolean not null default true,

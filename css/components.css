@@ -741,6 +741,72 @@ img.mini { width: 46px; height: 46px; border-radius: var(--r); object-fit: cover
 }
 .lightbox-stage img.is-zoomed { max-width: none; max-height: none; width: 165%; cursor: zoom-out; margin: auto; }
 
+/* ---------- 5-Second Post-Auth Loading Overlay (Desktop Dark & Mobile Light) ---------- */
+.auth-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(12, 8, 32, 0.94);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  transition: opacity 240ms var(--ease-enter);
+}
+.auth-loader-overlay[hidden] { display: none !important; }
+.auth-loader-overlay.is-visible { opacity: 1; }
+.auth-loader-box {
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.auth-loader-ring {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+.auth-loader-ring img {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  position: relative;
+  z-index: 1;
+}
+.auth-loader-spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(245, 196, 81, 0.2);
+  border-top-color: var(--gold);
+  animation: qf-spin 1s linear infinite;
+}
+.auth-loader-title { color: var(--on-surface); }
+.auth-loader-sub { max-width: 30ch; }
+.auth-loader-track {
+  width: 100%;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.auth-loader-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--r-full);
+  background: var(--primary-gradient);
+}
+
 /* ==========================================================
    MOBILE PHONE LIGHT THEME & APP BAR OVERRIDES (<= 639px)
    ========================================================== */
@@ -934,6 +1000,18 @@ img.mini { width: 46px; height: 46px; border-radius: var(--r); object-fit: cover
   .lightbox-dialog { background: #FFFFFF; color: var(--on-surface); padding: 12px; }
   .lightbox-stage { background: #F1F5F9; }
   .lightbox-stage img.is-zoomed { width: 200%; }
+
+  .auth-loader-overlay {
+    background: rgba(255, 255, 255, 0.96);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .auth-loader-spin {
+    border-color: rgba(0, 103, 192, 0.18);
+    border-top-color: var(--primary);
+  }
+  .auth-loader-track { background: #E2E8F0; }
+  .auth-loader-bar { background: var(--primary); }
 }
 @media (max-width: 420px) {
   .otp-boxes { gap: 5px; }

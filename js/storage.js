@@ -201,7 +201,7 @@
         if (Array.isArray(res[1])) {
           write(KEYS.users, res[1].map(function (u) {
             return {
-              name: u.name, email: u.email, pw: u.pw,
+              name: u.name, email: u.email, phone: u.phone || '', pw: u.pw,
               avatar: u.avatar || null, verified: !!u.verified,
               studentVerified: !!u.student_verified,
               studentId: u.student_id || '',
@@ -333,11 +333,12 @@
     for (var i = 0; i < users.length; i++) if (users[i].email === e) return users[i];
     return null;
   }
-  function addUser(name, email, password, avatar) {
+  function addUser(name, email, password, avatar, phone) {
     var users = getUsers();
     var user = {
       name: name.trim(),
       email: String(email).trim().toLowerCase(),
+      phone: String(phone || '').trim(),
       pw: weakHash(password),
       avatar: avatar || null,
       verified: true,
@@ -358,7 +359,7 @@
     sbFetch('qf_users', {
       method: 'POST', prefer: 'return=minimal',
       body: {
-        email: user.email, name: user.name, pw: user.pw, avatar: user.avatar,
+        email: user.email, name: user.name, phone: user.phone, pw: user.pw, avatar: user.avatar,
         verified: user.verified, student_verified: user.studentVerified,
         student_id: user.studentId, student_id_card: user.studentIdCard, department: user.department, hall: user.hall,
         created_at: user.createdAt
@@ -376,6 +377,7 @@
         apiPost({ op: 'update_user', email: e, patch: patch });
         var sbPatch = {};
         if (patch.name !== undefined) sbPatch.name = patch.name;
+        if (patch.phone !== undefined) sbPatch.phone = patch.phone;
         if (patch.avatar !== undefined) sbPatch.avatar = patch.avatar;
         if (patch.studentVerified !== undefined) sbPatch.student_verified = !!patch.studentVerified;
         if (patch.studentId !== undefined) sbPatch.student_id = patch.studentId;
@@ -401,7 +403,7 @@
     var u = findUser(s.email);
     if (u) {
       return {
-        name: u.name, email: u.email, avatar: u.avatar || null,
+        name: u.name, email: u.email, phone: u.phone || '', avatar: u.avatar || null,
         verified: !!u.verified,
         studentVerified: !!u.studentVerified,
         studentId: u.studentId || '',
@@ -416,6 +418,7 @@
     write(KEYS.session, {
       name: user.name,
       email: user.email,
+      phone: user.phone || '',
       avatar: user.avatar || null,
       verified: !!user.verified,
       studentVerified: !!user.studentVerified,

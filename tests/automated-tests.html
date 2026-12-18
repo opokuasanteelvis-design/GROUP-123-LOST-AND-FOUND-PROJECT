@@ -53,13 +53,13 @@
       assert('AT-02', 'Rejects malformed email addresses', !ui.auth.isValidEmail('not-an-email'), 'not-an-email rejected');
       assert('AT-03', 'Accepts valid personal email', ui.auth.isValidEmail('kofi.mensah@gmail.com'), 'kofi.mensah@gmail.com accepted');
 
-      /* 3. Signup validation */
+      /* 3. Signup & phone validation */
       assert('AT-04', 'Rejects password shorter than 8 characters', !ui.auth.validateSignUp('Kofi', 'kofi@campus.edu', '12345').ok, 'short password blocked');
-      assert('AT-05', 'Validates well-formed signup with strong password', ui.auth.validateSignUp('Kofi Mensah', 'kofi@gmail.com', 'StrongPass!1', 'StrongPass!1').ok, 'valid signup accepted');
+      assert('AT-05', 'Validates well-formed signup with strong password and phone', ui.auth.validateSignUp('Kofi Mensah', 'kofi@gmail.com', 'StrongPass!1', 'StrongPass!1', '024 123 4567').ok && !ui.auth.validateSignUp('Kofi Mensah', 'kofi@gmail.com', 'StrongPass!1', 'StrongPass!1', '123').ok, 'valid phone accepted, invalid rejected');
 
-      /* 4. User creation, profile photo & login */
-      var u = D.addUser('Kofi Mensah', 'kofi@campus.edu', 'strongpass123', 'data:image/jpeg;base64,TESTAVATAR');
-      assert('AT-06', 'Creates verified user with profile photo', u.verified === true && u.avatar === 'data:image/jpeg;base64,TESTAVATAR', 'user=' + u.email);
+      /* 4. User creation, phone number, profile photo & login */
+      var u = D.addUser('Kofi Mensah', 'kofi@campus.edu', 'strongpass123', 'data:image/jpeg;base64,TESTAVATAR', '024 123 4567');
+      assert('AT-06', 'Creates verified user with phone and profile photo', u.verified === true && u.phone === '024 123 4567' && u.avatar === 'data:image/jpeg;base64,TESTAVATAR', 'user=' + u.email + ', phone=' + u.phone);
       assert('AT-07', 'Rejects wrong password on login', !ui.auth.logIn('kofi@campus.edu', 'wrongpass').ok, 'wrong password rejected');
       assert('AT-08', 'Logs in with correct credentials', ui.auth.logIn('kofi@campus.edu', 'strongpass123').ok, 'session active');
 
@@ -68,7 +68,7 @@
       assert('AT-09', 'Student verification fails without uploaded USTED ID card image', ui.auth.isStudentVerified() === false, 'missing USTED ID rejected');
       D.updateUser('kofi@campus.edu', { name: 'Kofi A. Mensah', avatar: 'data:image/jpeg;base64,UPDATED', studentVerified: true, studentId: '5240210132', studentIdCard: 'data:image/jpeg;base64,USTEDID', department: 'Computer Science', hall: 'Opoku Ware Hall' });
       var sess = D.getSession();
-      assert('AT-09b', 'Settings verifies student once USTED ID card is uploaded', sess && sess.name === 'Kofi A. Mensah' && sess.avatar === 'data:image/jpeg;base64,UPDATED' && ui.auth.isStudentVerified() === true, 'studentId=' + (sess && sess.studentId));
+      assert('AT-09b', 'Settings verifies student once USTED ID card is uploaded', sess && sess.name === 'Kofi A. Mensah' && sess.phone === '024 123 4567' && sess.avatar === 'data:image/jpeg;base64,UPDATED' && ui.auth.isStudentVerified() === true, 'studentId=' + (sess && sess.studentId) + ', phone=' + (sess && sess.phone));
 
       /* 6. Item CRUD & sequential ID */
       var added = D.addItem({ title: 'Scientific Calculator', status: 'Found', category: 'Electronics', building: 'Science Library', location: 'Room 201', details: 'Black cover', question: 'What initials are on the back?', reporter: 'kofi@campus.edu', reporterName: 'Kofi A. Mensah' });

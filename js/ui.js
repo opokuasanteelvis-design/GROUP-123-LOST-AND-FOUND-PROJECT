@@ -429,6 +429,7 @@
   };
 
   document.addEventListener('keydown', function (e) {
+    if (authLoaderEl && !authLoaderEl.hidden) return;
     if (!openStack.length) return;
     var top = openStack[openStack.length - 1];
     if (e.key === 'Escape') { e.preventDefault(); top.close(); return; }
@@ -444,6 +445,12 @@
   /* ---------- auth + 6-digit OTP verification ---------- */
   var auth = {};
   auth.isValidEmail = function (email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(String(email).trim()); };
+  auth.isValidPhone = function (phone) {
+    var raw = String(phone || '').trim();
+    if (!raw || !/^[+\d][\d\s().-]{7,20}$/.test(raw)) return false;
+    var digits = raw.replace(/\D/g, '');
+    return digits.length >= 9 && digits.length <= 15;
+  };
   auth.isEdu = auth.isValidEmail;
   auth.current = function () { return D.getSession(); };
   auth.isStudentVerified = function () {
@@ -451,9 +458,10 @@
     return !!(u && u.studentVerified && String(u.studentId || '').trim() && u.studentIdCard);
   };
 
-  auth.validateSignUpDetails = function (name, email) {
+  auth.validateSignUpDetails = function (name, email, phone) {
     if (!String(name || '').trim()) return { ok: false, error: 'Enter your full name.' };
     if (!auth.isValidEmail(email)) return { ok: false, error: 'Use a valid personal email address.' };
+    if (phone !== undefined && !auth.isValidPhone(phone)) return { ok: false, error: 'Enter a valid phone number (e.g., 024 123 4567).' };
     if (D.findUser(email)) return { ok: false, error: 'An account with that email already exists. Log in instead.' };
     return { ok: true };
   };
@@ -470,8 +478,8 @@
     return { ok: true };
   };
 
-  auth.validateSignUp = function (name, email, password, confirmPassword) {
-    var d = auth.validateSignUpDetails(name, email);
+  auth.validateSignUp = function (name, email, password, confirmPassword, phone) {
+    var d = auth.validateSignUpDetails(name, email, phone);
     if (!d.ok) return d;
     return auth.validatePassword(password, confirmPassword);
   };
@@ -564,26 +572,80 @@
     return setMode;
   };
 
-  function finishAuthSuccess(feedbackEl, msg, openSettingsAfter) {
-    if (feedbackEl) {
-      feedbackEl.querySelector('span:last-child').textContent = msg;
-      feedbackEl.hidden = false;
+  /* ---------- 5-Second Post-Auth Loading Overlay (Desktop & Mobile) ---------- */
+  var authLoaderEl = null;
+  var authLoaderTimer = null;
+
+  function showAuthLoader(title, subtitle, durationMs, onDone) {
+    durationMs = durationMs || 5000;
+    if (!authLoaderEl) {
+      authLoaderEl = document.createElement('div');
+      authLoaderEl.id = 'qf-auth-loader';
+      authLoaderEl.className = 'auth-loader-overlay';
+      authLoaderEl.setAttribute('role', 'status');
+      authLoaderEl.setAttribute('aria-live', 'polite');
+      authLoaderEl.hidden = true;
+      authLoaderEl.innerHTML =
+        '<div class="auth-loader-box">' +
+          '<div class="auth-loader-ring" aria-hidden="true">' +
+            '<span class="auth-loader-spin"></span>' +
+            '<img src="assets/logo-mark.png" alt="" width="48" height="48">' +
+          '</div>' +
+          '<h3 class="headline-md auth-loader-title" id="qf-loader-title"></h3>' +
+          '<p class="body-md muted auth-loader-sub" id="qf-loader-sub"></p>' +
+          '<div class="auth-loader-track" aria-hidden="true"><div class="auth-loader-bar" id="qf-loader-bar"></div></div>' +
+        '</div>';
+      document.body.appendChild(authLoaderEl);
     }
-    ui.renderHeader();
-    ui.renderFooter();
-    document.dispatchEvent(new CustomEvent('qf:authchange'));
-    setTimeout(function () {
-      if (feedbackEl) feedbackEl.hidden = true;
+
+    var titleEl = authLoaderEl.querySelector('#qf-loader-title');
+    var subEl = authLoaderEl.querySelector('#qf-loader-sub');
+    var barEl = authLoaderEl.querySelector('#qf-loader-bar');
+    titleEl.textContent = title || 'Loading QuadFind...';
+    subEl.textContent = subtitle || 'Preparing your campus workspace...';
+
+    barEl.style.transition = 'none';
+    barEl.style.width = '0%';
+    authLoaderEl.hidden = false;
+    authLoaderEl.classList.remove('is-visible');
+
+    requestAnimationFrame(function () {
+      authLoaderEl.classList.add('is-visible');
+      requestAnimationFrame(function () {
+        barEl.style.transition = 'width ' + durationMs + 'ms linear';
+        barEl.style.width = '100%';
+      });
+    });
+
+    clearTimeout(authLoaderTimer);
+    authLoaderTimer = setTimeout(function () {
+      authLoaderEl.classList.remove('is-visible');
+      setTimeout(function () {
+        authLoaderEl.hidden = true;
+        if (onDone) onDone();
+      }, 260);
+    }, durationMs);
+  }
+
+  function finishAuthSuccess(feedbackEl, msg, openSettingsAfter) {
+    if (feedbackEl) feedbackEl.hidden = true;
+    var loaderTitle = openSettingsAfter ? 'Creating your account...' : 'Signing you in...';
+    var loaderSub = msg || 'Preparing your QuadFind campus workspace...';
+
+    showAuthLoader(loaderTitle, loaderSub, 5000, function () {
+      ui.renderHeader();
+      ui.renderFooter();
+      document.dispatchEvent(new CustomEvent('qf:authchange'));
       var fn = ui.pending; ui.pending = null;
       authDrawer.close();
       if (fn) {
         setTimeout(fn, 360);
       } else if (openSettingsAfter && !auth.isStudentVerified()) {
         setTimeout(function () {
-          ui.openSettings({ focusVerify: true, prompt: 'Account created! Verify your Student ID here to unlock posting and claiming.' });
+          ui.openSettings({ focusVerify: true, prompt: 'Account created! Verify your Student ID under My Profile to unlock posting and claiming.' });
         }, 360);
       }
-    }, 750);
+    });
   }
 
   function initAuthDrawer() {
@@ -605,7 +667,7 @@
                 '<button role="tab" type="button" class="tab" data-mode="login" aria-selected="false" tabindex="-1">Log in</button>' +
               '</div>' +
 
-              /* Sign Up Step 1: Name + Personal Email only (no image during account creation) */
+              /* Sign Up Step 1: Name + Personal Email + Phone Number (no image during account creation) */
               '<form data-mode="signup" id="drawer-signup-form" class="auth-panel" novalidate>' +
                 '<label class="field"><span class="label">Full name</span>' +
                   '<input class="input" name="name" type="text" required placeholder="Enter your full name" autocomplete="name"></label>' +
@@ -614,6 +676,10 @@
                   '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">mail</span>' +
                   '<input class="input" name="email" type="email" required placeholder="you@gmail.com" inputmode="email" autocomplete="email"></span>' +
                   '<span class="hint">We will verify your email with a 6-digit OTP first</span></label>' +
+
+                '<label class="field"><span class="label">Phone number</span>' +
+                  '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">call</span>' +
+                  '<input class="input" name="phone" type="tel" required placeholder="e.g., 024 123 4567" inputmode="tel" autocomplete="tel" maxlength="22"></span></label>' +
 
                 '<div class="form-error" id="signup-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
                 '<button class="btn btn-primary btn-lg btn-block" type="submit">Submit</button>' +
@@ -630,7 +696,7 @@
                   '<input class="input" name="password" type="password" required placeholder="Enter your password" autocomplete="current-password"></label>' +
 
                 '<div class="form-error" id="login-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
-                '<button class="btn btn-primary btn-lg btn-block" type="submit">Log in to QuadFind</button>' +
+                '<button class="btn btn-primary btn-lg btn-block" id="login-submit-btn" type="submit">Log in to QuadFind</button>' +
               '</form>' +
             '</div>' +
 
@@ -815,7 +881,8 @@
       e.preventDefault();
       var name = signupForm.elements.name.value;
       var email = signupForm.elements.email.value;
-      var check = auth.validateSignUpDetails(name, email);
+      var phone = signupForm.elements.phone.value;
+      var check = auth.validateSignUpDetails(name, email, phone);
       if (!check.ok) {
         signupErr.querySelector('span:last-child').textContent = check.error;
         signupErr.hidden = false;
@@ -825,6 +892,7 @@
       pendingOtp = {
         name: name.trim(),
         email: email.trim().toLowerCase(),
+        phone: phone.trim(),
         code: '',
         expiresAt: 0,
         otpVerified: false
@@ -933,24 +1001,25 @@
       pwBtn.classList.add('btn-success-loading');
       pwBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Creating account...';
 
+      var created = D.addUser(pendingOtp.name, pendingOtp.email, pw, null, pendingOtp.phone);
+      D.setSession(created);
+      pendingOtp = null;
+      signupForm.reset();
+      pwForm.reset();
+      wrap.querySelector('#password-step-view').hidden = true;
+      wrap.querySelector('#auth-main-view').hidden = false;
+      finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Setting up your QuadFind profile and campus feed...', true);
       setTimeout(function () {
-        var created = D.addUser(pendingOtp.name, pendingOtp.email, pw, null);
-        D.setSession(created);
-        pendingOtp = null;
-        signupForm.reset();
-        pwForm.reset();
-        wrap.querySelector('#password-step-view').hidden = true;
-        wrap.querySelector('#auth-main-view').hidden = false;
         pwBtn.disabled = false;
         pwBtn.classList.remove('btn-success-loading');
         pwBtn.textContent = 'Create account';
-        finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Account created! Opening Settings to verify as a student...', true);
-      }, 900);
+      }, 5200);
     });
 
     /* Log In Submit */
     var loginForm = wrap.querySelector('#drawer-login-form');
     var loginErr = wrap.querySelector('#login-error');
+    var loginBtn = wrap.querySelector('#login-submit-btn');
     loginForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var res = auth.logIn(loginForm.elements.email.value, loginForm.elements.password.value);
@@ -960,8 +1029,20 @@
         return;
       }
       loginErr.hidden = true;
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.classList.add('btn-success-loading');
+        loginBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Signing in...';
+      }
       loginForm.reset();
-      finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Welcome back! Opening your campus feed...');
+      finishAuthSuccess(wrap.querySelector('#drawer-auth-feedback'), 'Welcome back! Loading your campus feed...', false);
+      setTimeout(function () {
+        if (loginBtn) {
+          loginBtn.disabled = false;
+          loginBtn.classList.remove('btn-success-loading');
+          loginBtn.textContent = 'Log in to QuadFind';
+        }
+      }, 5200);
     });
     loginForm.addEventListener('input', function () { loginErr.hidden = true; });
   }
@@ -1026,6 +1107,8 @@
     root.querySelector('#prof-avatar-slot').innerHTML = ui.avatarHtml(user, 'lg');
     root.querySelector('#prof-remove-photo').hidden = !user.avatar;
     root.querySelector('#prof-name-input').value = user.name || '';
+    var profPhone = root.querySelector('#prof-phone-input');
+    if (profPhone) profPhone.value = user.phone || '';
     root.querySelector('#prof-email-display').textContent = user.email || '';
     root.querySelector('#prof-error').hidden = true;
     var badgeEl = root.querySelector('#settings-profile-status');
@@ -1078,6 +1161,10 @@
               '<label class="field">' +
                 '<span class="label">Display name</span>' +
                 '<input class="input" id="prof-name-input" type="text" required maxlength="60" placeholder="Your full name">' +
+              '</label>' +
+              '<label class="field">' +
+                '<span class="label">Phone number</span>' +
+                '<input class="input" id="prof-phone-input" type="tel" maxlength="22" placeholder="e.g., 024 123 4567" inputmode="tel" autocomplete="tel">' +
               '</label>' +
               '<div class="form-error" id="prof-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
               '<button type="submit" class="btn btn-secondary btn-block">Save profile changes</button>' +
@@ -1284,12 +1371,18 @@
       var u = auth.current();
       if (!u) return;
       var newName = wrap.querySelector('#prof-name-input').value.trim();
+      var newPhone = (wrap.querySelector('#prof-phone-input').value || '').trim();
       if (!newName) {
         errEl.querySelector('span:last-child').textContent = 'Enter a display name.';
         errEl.hidden = false;
         return;
       }
-      var updated = D.updateUser(u.email, { name: newName, avatar: profileAvatarDraft });
+      if (newPhone && !auth.isValidPhone(newPhone)) {
+        errEl.querySelector('span:last-child').textContent = 'Enter a valid phone number (e.g., 024 123 4567).';
+        errEl.hidden = false;
+        return;
+      }
+      var updated = D.updateUser(u.email, { name: newName, phone: newPhone, avatar: profileAvatarDraft });
       if (!updated) {
         errEl.querySelector('span:last-child').textContent = 'Browser storage is full. Try removing old photos first.';
         errEl.hidden = false;

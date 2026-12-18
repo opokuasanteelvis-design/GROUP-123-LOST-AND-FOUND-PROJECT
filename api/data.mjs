@@ -19,6 +19,7 @@ async function ensureSchema(sql) {
     CREATE TABLE IF NOT EXISTS qf_users (
       email TEXT PRIMARY KEY,
       name TEXT NOT NULL,
+      phone TEXT DEFAULT '',
       pw TEXT NOT NULL,
       avatar TEXT,
       verified BOOLEAN NOT NULL DEFAULT TRUE,
@@ -30,6 +31,7 @@ async function ensureSchema(sql) {
       created_at BIGINT NOT NULL
     )
   `;
+  await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS phone TEXT DEFAULT ''`;
   await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS student_verified BOOLEAN NOT NULL DEFAULT FALSE`;
   await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS student_id TEXT DEFAULT ''`;
   await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS student_id_card TEXT`;
@@ -91,6 +93,7 @@ function mapUser(u) {
   return {
     name: u.name,
     email: u.email,
+    phone: u.phone || '',
     pw: u.pw,
     avatar: u.avatar || null,
     verified: Boolean(u.verified),
@@ -175,15 +178,16 @@ export async function POST(request) {
         return Response.json({ ok: false, error: 'Missing user fields.' }, { status: 400 });
       }
       await sql`
-        INSERT INTO qf_users (email, name, pw, avatar, verified, student_verified, student_id, student_id_card, department, hall, created_at)
+        INSERT INTO qf_users (email, name, phone, pw, avatar, verified, student_verified, student_id, student_id_card, department, hall, created_at)
         VALUES (
-          ${email}, ${String(u.name)}, ${String(u.pw)}, ${u.avatar || null},
+          ${email}, ${String(u.name)}, ${String(u.phone || '')}, ${String(u.pw)}, ${u.avatar || null},
           ${Boolean(u.verified !== false)}, ${Boolean(u.studentVerified)},
           ${String(u.studentId || '')}, ${u.studentIdCard || null}, ${String(u.department || '')}, ${String(u.hall || '')},
           ${Number(u.createdAt || Date.now())}
         )
         ON CONFLICT (email) DO UPDATE SET
           name = EXCLUDED.name,
+          phone = CASE WHEN EXCLUDED.phone <> '' THEN EXCLUDED.phone ELSE qf_users.phone END,
           avatar = COALESCE(EXCLUDED.avatar, qf_users.avatar),
           student_verified = COALESCE(EXCLUDED.student_verified, qf_users.student_verified),
           student_id = CASE WHEN EXCLUDED.student_id <> '' THEN EXCLUDED.student_id ELSE qf_users.student_id END,
@@ -205,6 +209,7 @@ export async function POST(request) {
       if (existing.length) {
         const cur = existing[0];
         const nextName = patch.name !== undefined ? String(patch.name) : cur.name;
+        const nextPhone = patch.phone !== undefined ? String(patch.phone || '') : (cur.phone || '');
         const nextAvatar = patch.avatar !== undefined ? (patch.avatar || null) : cur.avatar;
         const nextSv = patch.studentVerified !== undefined ? Boolean(patch.studentVerified) : Boolean(cur.student_verified);
         const nextSid = patch.studentId !== undefined ? String(patch.studentId || '') : (cur.student_id || '');
@@ -213,7 +218,7 @@ export async function POST(request) {
         const nextHall = patch.hall !== undefined ? String(patch.hall || '') : (cur.hall || '');
         await sql`
           UPDATE qf_users
-          SET name = ${nextName}, avatar = ${nextAvatar}, student_verified = ${nextSv},
+          SET name = ${nextName}, phone = ${nextPhone}, avatar = ${nextAvatar}, student_verified = ${nextSv},
               student_id = ${nextSid}, student_id_card = ${nextCard}, department = ${nextDept}, hall = ${nextHall}
           WHERE email = ${email}
         `;
@@ -319,9 +324,9 @@ export async function POST(request) {
       for (const u of users) {
         if (!u || !u.email || !u.name || !u.pw) continue;
         await sql`
-          INSERT INTO qf_users (email, name, pw, avatar, verified, student_verified, student_id, student_id_card, department, hall, created_at)
+          INSERT INTO qf_users (email, name, phone, pw, avatar, verified, student_verified, student_id, student_id_card, department, hall, created_at)
           VALUES (
-            ${String(u.email).toLowerCase()}, ${String(u.name)}, ${String(u.pw)}, ${u.avatar || null},
+            ${String(u.email).toLowerCase()}, ${String(u.name)}, ${String(u.phone || '')}, ${String(u.pw)}, ${u.avatar || null},
             ${Boolean(u.verified !== false)}, ${Boolean(u.studentVerified)},
             ${String(u.studentId || '')}, ${u.studentIdCard || null}, ${String(u.department || '')}, ${String(u.hall || '')},
             ${Number(u.createdAt || Date.now())}
