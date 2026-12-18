@@ -553,6 +553,15 @@ img.mini { width: 46px; height: 46px; border-radius: var(--r); object-fit: cover
   gap: 14px;
 }
 .settings-section:first-of-type { border-top: 0; padding-top: 4px; }
+.settings-subsection {
+  margin-top: 6px;
+  padding: 16px 0 4px 14px;
+  border-top: 1px solid var(--hairline);
+  border-left: 2px solid var(--primary);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 .settings-banner {
   display: flex; align-items: flex-start; gap: 10px;
   padding: 12px 14px;

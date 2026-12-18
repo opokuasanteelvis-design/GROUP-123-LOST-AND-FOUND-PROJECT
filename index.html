@@ -38,59 +38,22 @@
           </form>
         </div>
 
-        <!-- Horizontal Peeking Highlight Carousel + Pagination Dots -->
-        <section class="m-carousel-section" aria-roledescription="carousel" aria-label="Campus highlights">
-          <div class="m-carousel-track" id="m-carousel-track" tabindex="0" role="group" aria-label="Campus highlight slides">
-
-            <a class="m-slide m-slide--lost" href="report.html?type=lost" role="group" aria-roledescription="slide" aria-label="1 of 5" data-marker-name="Report Lost Item">
+        <!-- Horizontal Peeking Posted Items Carousel + Pagination Dots -->
+        <section class="m-carousel-section" aria-roledescription="carousel" aria-label="Featured posted items">
+          <div class="m-carousel-track" id="m-carousel-track" tabindex="0" role="group" aria-label="Posted item slides">
+            <a class="m-slide m-slide--empty" href="report.html" role="group" aria-roledescription="slide" aria-label="1 of 1" data-marker-name="No posted items yet">
               <div class="m-slide-art" aria-hidden="true">
-                <span class="material-symbols-outlined">manage_search</span>
+                <span class="material-symbols-outlined">inventory_2</span>
               </div>
+              <div class="m-slide-badge" id="m-hero-count">0 posted items</div>
               <div class="m-slide-scrim">
-                <span class="m-slide-title">Report Lost Item</span>
+                <span class="m-slide-title">No posted items yet</span>
+                <span class="m-slide-sub">Lost &amp; found items posted by students will appear here</span>
               </div>
             </a>
-
-            <a class="m-slide m-slide--found" href="report.html?type=found" role="group" aria-roledescription="slide" aria-label="2 of 5" data-marker-name="Report Found Item">
-              <div class="m-slide-art" aria-hidden="true">
-                <span class="material-symbols-outlined">volunteer_activism</span>
-              </div>
-              <div class="m-slide-scrim">
-                <span class="m-slide-title">Report Found Item</span>
-              </div>
-            </a>
-
-            <a class="m-slide m-slide--feed" href="browse.html" role="group" aria-roledescription="slide" aria-label="3 of 5" data-marker-name="Campus Lost and Found">
-              <div class="m-slide-art" aria-hidden="true">
-                <span class="material-symbols-outlined">travel_explore</span>
-              </div>
-              <div class="m-slide-badge" id="m-hero-count">0 active posts</div>
-              <div class="m-slide-scrim">
-                <span class="m-slide-title">Campus Lost &amp; Found</span>
-              </div>
-            </a>
-
-            <button type="button" class="m-slide m-slide--verify" data-action="open-settings" role="group" aria-roledescription="slide" aria-label="4 of 5" data-marker-name="USTED ID Verification">
-              <div class="m-slide-art" aria-hidden="true">
-                <span class="material-symbols-outlined">badge</span>
-              </div>
-              <div class="m-slide-scrim">
-                <span class="m-slide-title">USTED ID Verification</span>
-              </div>
-            </button>
-
-            <a class="m-slide m-slide--desks" href="#m-desks-section" role="group" aria-roledescription="slide" aria-label="5 of 5" data-marker-name="Campus Pickup Desks">
-              <div class="m-slide-art" aria-hidden="true">
-                <span class="material-symbols-outlined">location_on</span>
-              </div>
-              <div class="m-slide-scrim">
-                <span class="m-slide-title">4 Official Pickup Desks</span>
-              </div>
-            </a>
-
           </div>
           <p class="sr-only" id="m-carousel-status" role="status" aria-live="polite"></p>
-          <nav class="m-carousel-dots" id="m-carousel-dots" aria-label="Choose a highlight slide"></nav>
+          <nav class="m-carousel-dots" id="m-carousel-dots" aria-label="Choose a posted item slide"></nav>
         </section>
 
         <!-- Mobile Section 1: Posted Items Preview Row -->

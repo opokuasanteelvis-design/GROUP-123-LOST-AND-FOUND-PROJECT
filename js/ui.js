@@ -607,8 +607,6 @@
 
               /* Sign Up Step 1: Name + Personal Email only (no image during account creation) */
               '<form data-mode="signup" id="drawer-signup-form" class="auth-panel" novalidate>' +
-                '<p class="body-sm muted">Create your account first. You can verify your Student ID and optionally add a photo later in <strong>Settings</strong>.</p>' +
-
                 '<label class="field"><span class="label">Full name</span>' +
                   '<input class="input" name="name" type="text" required placeholder="Enter your full name" autocomplete="name"></label>' +
 
@@ -618,7 +616,7 @@
                   '<span class="hint">We will verify your email with a 6-digit OTP first</span></label>' +
 
                 '<div class="form-error" id="signup-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
-                '<button class="btn btn-primary btn-lg btn-block" type="submit">Send 6-digit OTP code</button>' +
+                '<button class="btn btn-primary btn-lg btn-block" type="submit">Submit</button>' +
               '</form>' +
 
               /* Log In Form */
@@ -1030,6 +1028,11 @@
     root.querySelector('#prof-name-input').value = user.name || '';
     root.querySelector('#prof-email-display').textContent = user.email || '';
     root.querySelector('#prof-error').hidden = true;
+    var badgeEl = root.querySelector('#settings-profile-status');
+    if (badgeEl) {
+      badgeEl.className = 'badge ' + (isVer ? 'badge-verified' : 'badge-warn');
+      badgeEl.textContent = isVer ? 'Verified' : 'Unverified';
+    }
   }
 
   function initProfileDrawer() {
@@ -1044,58 +1047,19 @@
             '<button type="button" class="btn-icon" data-action="close-profile" aria-label="Close settings"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>' +
           '</div>' +
 
-          /* Section 1: USTED Student Verification */
-          '<section class="settings-section" aria-labelledby="settings-verify-title">' +
-            '<div>' +
-              '<h3 id="settings-verify-title" class="title-lg">USTED Student verification</h3>' +
-              '<p class="body-sm muted" style="margin-top:2px">Upload your USTED Student ID card (required) before posting or claiming items.</p>' +
-            '</div>' +
-            '<div class="settings-banner" id="settings-verify-banner" role="status">' +
-              '<span class="material-symbols-outlined icon-18 fill" id="settings-verify-icon" aria-hidden="true">gpp_maybe</span>' +
-              '<span id="settings-verify-banner-text"></span>' +
-            '</div>' +
-            '<form id="settings-verify-form" class="stack gap-md" novalidate>' +
-              '<div class="field">' +
-                '<span class="label">USTED Student ID card <strong style="color:var(--error)">*</strong></span>' +
-                '<label for="verify-id-card-input" class="upload id-upload-box">' +
-                  '<img id="verify-id-preview" class="preview id-card-preview" alt="Uploaded USTED Student ID preview" hidden>' +
-                  '<span class="material-symbols-outlined icon-28 text-primary" aria-hidden="true">badge</span>' +
-                  '<span class="label-lg" id="verify-id-label">Upload photo of your USTED Student ID card</span>' +
-                  '<span class="body-sm muted">Required · PNG or JPG up to 5 MB</span>' +
-                  '<input id="verify-id-card-input" type="file" accept="image/*" class="sr-only">' +
-                '</label>' +
-                '<div class="row between gap-xs">' +
-                  '<span class="hint">Verification will fail without a USTED ID card image.</span>' +
-                  '<button type="button" id="verify-id-clear" class="btn-link small" hidden>Remove ID</button>' +
+          /* My Profile (contains Profile & Photo + USTED Student Verification nested under My Profile) */
+          '<section class="settings-section settings-profile-group" aria-labelledby="settings-profile-title">' +
+            '<div class="row between gap-sm">' +
+              '<div class="row gap-sm">' +
+                '<span class="material-symbols-outlined icon-20 text-primary" aria-hidden="true">account_circle</span>' +
+                '<div>' +
+                  '<h3 id="settings-profile-title" class="title-lg">My Profile</h3>' +
+                  '<p class="mono-sm muted" id="prof-email-display" style="margin-top:1px"></p>' +
                 '</div>' +
               '</div>' +
-              '<label class="field">' +
-                '<span class="label">USTED Student ID number</span>' +
-                '<input class="input" id="verify-student-id" type="text" required maxlength="32" placeholder="e.g., 5240210132" autocomplete="off">' +
-              '</label>' +
-              '<label class="field">' +
-                '<span class="label">Department / Programme</span>' +
-                '<input class="input" id="verify-department" type="text" required maxlength="80" placeholder="e.g., BSc Computer Science">' +
-              '</label>' +
-              '<label class="field">' +
-                '<span class="label">Hall / Campus affiliation</span>' +
-                '<input class="input" id="verify-hall" type="text" required maxlength="80" placeholder="e.g., Opoku Ware Hall or Non-Resident">' +
-              '</label>' +
-              '<label class="check-row">' +
-                '<input type="checkbox" id="verify-pledge">' +
-                '<span class="body-sm">I confirm this is my valid USTED Student ID and I will submit honest lost &amp; found reports.</span>' +
-              '</label>' +
-              '<div class="form-error" id="verify-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
-              '<button type="submit" id="verify-submit-btn" class="btn btn-primary btn-lg btn-block">Verify with USTED ID</button>' +
-            '</form>' +
-          '</section>' +
-
-          /* Section 2: Profile & Optional Photo */
-          '<section class="settings-section" aria-labelledby="settings-profile-title">' +
-            '<div>' +
-              '<h3 id="settings-profile-title" class="title-lg">Profile &amp; photo</h3>' +
-              '<p class="mono-sm muted" id="prof-email-display" style="margin-top:2px"></p>' +
+              '<span class="badge badge-warn" id="settings-profile-status">Unverified</span>' +
             '</div>' +
+
             '<div class="settings-avatar-row">' +
               '<div id="prof-avatar-slot"></div>' +
               '<div class="row wrap gap-xs">' +
@@ -1109,6 +1073,7 @@
                 '<button type="button" class="btn-link small" id="prof-remove-photo" hidden>Remove</button>' +
               '</div>' +
             '</div>' +
+
             '<form id="prof-save-form" class="stack gap-md" novalidate>' +
               '<label class="field">' +
                 '<span class="label">Display name</span>' +
@@ -1117,6 +1082,52 @@
               '<div class="form-error" id="prof-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
               '<button type="submit" class="btn btn-secondary btn-block">Save profile changes</button>' +
             '</form>' +
+
+            /* Nested under My Profile: USTED Student Verification */
+            '<div class="settings-subsection" id="settings-verify-subsection" aria-labelledby="settings-verify-title">' +
+              '<div>' +
+                '<h4 id="settings-verify-title" class="title-lg">USTED Student Verification</h4>' +
+                '<p class="body-sm muted" style="margin-top:2px">Upload your USTED Student ID card (required) before posting or claiming items.</p>' +
+              '</div>' +
+              '<div class="settings-banner" id="settings-verify-banner" role="status">' +
+                '<span class="material-symbols-outlined icon-18 fill" id="settings-verify-icon" aria-hidden="true">gpp_maybe</span>' +
+                '<span id="settings-verify-banner-text"></span>' +
+              '</div>' +
+              '<form id="settings-verify-form" class="stack gap-md" novalidate>' +
+                '<div class="field">' +
+                  '<span class="label">USTED Student ID card <strong style="color:var(--error)">*</strong></span>' +
+                  '<label for="verify-id-card-input" class="upload id-upload-box">' +
+                    '<img id="verify-id-preview" class="preview id-card-preview" alt="Uploaded USTED Student ID preview" hidden>' +
+                    '<span class="material-symbols-outlined icon-28 text-primary" aria-hidden="true">badge</span>' +
+                    '<span class="label-lg" id="verify-id-label">Upload photo of your USTED Student ID card</span>' +
+                    '<span class="body-sm muted">Required · PNG or JPG up to 5 MB</span>' +
+                    '<input id="verify-id-card-input" type="file" accept="image/*" class="sr-only">' +
+                  '</label>' +
+                  '<div class="row between gap-xs">' +
+                    '<span class="hint">Verification will fail without a USTED ID card image.</span>' +
+                    '<button type="button" id="verify-id-clear" class="btn-link small" hidden>Remove ID</button>' +
+                  '</div>' +
+                '</div>' +
+                '<label class="field">' +
+                  '<span class="label">USTED Student ID number</span>' +
+                  '<input class="input" id="verify-student-id" type="text" required maxlength="32" placeholder="e.g., 5240210132" autocomplete="off">' +
+                '</label>' +
+                '<label class="field">' +
+                  '<span class="label">Department / Programme</span>' +
+                  '<input class="input" id="verify-department" type="text" required maxlength="80" placeholder="e.g., BSc Computer Science">' +
+                '</label>' +
+                '<label class="field">' +
+                  '<span class="label">Hall / Campus affiliation</span>' +
+                  '<input class="input" id="verify-hall" type="text" required maxlength="80" placeholder="e.g., Opoku Ware Hall or Non-Resident">' +
+                '</label>' +
+                '<label class="check-row">' +
+                  '<input type="checkbox" id="verify-pledge">' +
+                  '<span class="body-sm">I confirm this is my valid USTED Student ID and I will submit honest lost &amp; found reports.</span>' +
+                '</label>' +
+                '<div class="form-error" id="verify-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+                '<button type="submit" id="verify-submit-btn" class="btn btn-primary btn-lg btn-block">Verify with USTED ID</button>' +
+              '</form>' +
+            '</div>' +
           '</section>' +
         '</div>' +
 
@@ -1362,7 +1373,7 @@
         linksHtml +
         '<button type="button" class="mnav-link" data-action="mnav-settings">' +
           '<span class="material-symbols-outlined icon-20" aria-hidden="true">settings</span>' +
-          '<span>Settings &amp; USTED ID</span>' +
+          '<span>Settings</span>' +
         '</button>' +
       '</nav>' +
       (user

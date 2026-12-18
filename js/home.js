@@ -32,75 +32,51 @@ QF.onReady(function () {
     if (!track || !dotsNav) return;
 
     var active = items.filter(function (i) { return i.status !== 'Returned'; }).length;
-    var activeLabel = active + (active === 1 ? ' active post' : ' active posts');
-    var sorted = items.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 5);
-    var sig = active + '|' + sorted.map(function (i) { return i.id + ':' + i.status + ':' + (i.photo ? '1' : '0') + ':' + i.title; }).join(',');
+    var sorted = items.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 6);
+    var sig = active + '|' + sorted.map(function (i) { return i.id + ':' + i.status + ':' + (i.photo ? '1' : '0') + ':' + i.title + ':' + (i.details ? '1' : '0'); }).join(',');
     if (sig === lastCarouselSig) return;
     lastCarouselSig = sig;
 
-    var slideHtmlList = [];
-
     if (sorted.length) {
-      sorted.forEach(function (it, idx) {
-        var total = Math.max(sorted.length, 3);
+      var totalCount = sorted.length;
+      track.classList.toggle('is-single', totalCount === 1);
+      track.innerHTML = sorted.map(function (it, idx) {
         var bgClass = it.status === 'Lost' ? 'm-slide--lost' : (it.status === 'Returned' ? 'm-slide--verify' : 'm-slide--feed');
         var icon = D.CATEGORY_ICONS[it.category] || 'inventory_2';
-        var visual = it.photo
-          ? '<img class="m-slide-bg-img" src="' + ui.esc(it.photo) + '" alt="' + ui.esc(it.title) + '">'
-          : '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">' + icon + '</span></div>';
-        slideHtmlList.push(
-          '<a class="m-slide ' + bgClass + '" href="browse.html?item=' + encodeURIComponent(it.id) + '" role="group" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + total + '" data-marker-name="' + ui.esc(it.title) + '">' +
-            visual +
-            '<div class="m-slide-badge">' + ui.esc(it.status) + ' · ' + ui.esc(ui.relTime(it.createdAt)) + '</div>' +
-            '<div class="m-slide-scrim">' +
-              '<span class="m-slide-title">' + ui.esc(it.title) + '</span>' +
-              '<span class="m-slide-sub">' + ui.esc(it.location) + '</span>' +
-            '</div>' +
-          '</a>'
-        );
-      });
-      /* If fewer than 3 posted items exist, pad with campus action slides so left/right peeking works nicely */
-      var padSlides = [
-        '<a class="m-slide m-slide--lost" href="report.html?type=lost" role="group" aria-roledescription="slide" data-marker-name="Report Lost Item">' +
-          '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">manage_search</span></div>' +
-          '<div class="m-slide-scrim"><span class="m-slide-title">Report Lost Item</span></div></a>',
-        '<a class="m-slide m-slide--found" href="report.html?type=found" role="group" aria-roledescription="slide" data-marker-name="Report Found Item">' +
-          '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">volunteer_activism</span></div>' +
-          '<div class="m-slide-scrim"><span class="m-slide-title">Report Found Item</span></div></a>'
-      ];
-      while (slideHtmlList.length < 3 && padSlides.length) {
-        slideHtmlList.push(padSlides.shift());
-      }
-      /* Normalize slide aria-labels */
-      var totalCount = slideHtmlList.length;
-      track.innerHTML = slideHtmlList.join('');
-      Array.prototype.forEach.call(track.children, function (el, i) {
-        el.setAttribute('aria-label', (i + 1) + ' of ' + totalCount);
-      });
-      if (mobileCarouselState) mobileCarouselState.rebuild(sorted.length >= 3 ? 0 : Math.min(1, totalCount - 1));
+        var visual;
+        if (it.photo) {
+          visual = '<img class="m-slide-bg-img" src="' + ui.esc(it.photo) + '" alt="' + ui.esc(it.title) + '">';
+        } else if (it.details) {
+          visual = '<div class="m-slide-note" aria-hidden="true"><p>' + ui.esc(it.details) + '</p></div>';
+        } else {
+          visual = '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">' + icon + '</span></div>';
+        }
+        return '<a class="m-slide ' + bgClass + '" href="browse.html?item=' + encodeURIComponent(it.id) + '" role="group" aria-roledescription="slide" aria-label="' + (idx + 1) + ' of ' + totalCount + '" data-marker-name="' + ui.esc(it.title) + '">' +
+          visual +
+          '<div class="m-slide-badge">' + ui.esc(it.status) + ' · ' + ui.esc(ui.relTime(it.createdAt)) + '</div>' +
+          '<div class="m-slide-scrim">' +
+            '<span class="m-slide-title">' + ui.esc(it.title) + '</span>' +
+            '<span class="m-slide-sub">' + ui.esc(it.location) + '</span>' +
+          '</div>' +
+        '</a>';
+      }).join('');
+      if (mobileCarouselState) mobileCarouselState.rebuild(totalCount >= 3 ? 1 : 0);
       return;
     }
 
-    /* Zero posted items: keep the 5 clean campus highlight slides */
+    /* Zero posted items: show clean posted-items empty banner (no app feature promo cards) */
+    track.classList.add('is-single');
     track.innerHTML =
-      '<a class="m-slide m-slide--lost" href="report.html?type=lost" role="group" aria-roledescription="slide" aria-label="1 of 5" data-marker-name="Report Lost Item">' +
-        '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">manage_search</span></div>' +
-        '<div class="m-slide-scrim"><span class="m-slide-title">Report Lost Item</span></div></a>' +
-      '<a class="m-slide m-slide--found" href="report.html?type=found" role="group" aria-roledescription="slide" aria-label="2 of 5" data-marker-name="Report Found Item">' +
-        '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">volunteer_activism</span></div>' +
-        '<div class="m-slide-scrim"><span class="m-slide-title">Report Found Item</span></div></a>' +
-      '<a class="m-slide m-slide--feed" href="browse.html" role="group" aria-roledescription="slide" aria-label="3 of 5" data-marker-name="Campus Lost and Found">' +
-        '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">travel_explore</span></div>' +
-        '<div class="m-slide-badge" id="m-hero-count">' + ui.esc(activeLabel) + '</div>' +
-        '<div class="m-slide-scrim"><span class="m-slide-title">Campus Lost &amp; Found</span></div></a>' +
-      '<button type="button" class="m-slide m-slide--verify" data-action="open-settings" role="group" aria-roledescription="slide" aria-label="4 of 5" data-marker-name="USTED ID Verification">' +
-        '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">badge</span></div>' +
-        '<div class="m-slide-scrim"><span class="m-slide-title">USTED ID Verification</span></div></button>' +
-      '<a class="m-slide m-slide--desks" href="#m-desks-section" role="group" aria-roledescription="slide" aria-label="5 of 5" data-marker-name="Campus Pickup Desks">' +
-        '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">location_on</span></div>' +
-        '<div class="m-slide-scrim"><span class="m-slide-title">4 Official Pickup Desks</span></div></a>';
+      '<a class="m-slide m-slide--empty" href="report.html" role="group" aria-roledescription="slide" aria-label="1 of 1" data-marker-name="No posted items yet">' +
+        '<div class="m-slide-art" aria-hidden="true"><span class="material-symbols-outlined">inventory_2</span></div>' +
+        '<div class="m-slide-badge" id="m-hero-count">0 posted items</div>' +
+        '<div class="m-slide-scrim">' +
+          '<span class="m-slide-title">No posted items yet</span>' +
+          '<span class="m-slide-sub">Lost &amp; found items posted by students will appear here</span>' +
+        '</div>' +
+      '</a>';
 
-    if (mobileCarouselState) mobileCarouselState.rebuild(2);
+    if (mobileCarouselState) mobileCarouselState.rebuild(0);
   }
 
   function initMobileCarousel() {
@@ -159,17 +135,24 @@ QF.onReady(function () {
 
     function rebuild(defaultIdx) {
       slides = Array.prototype.slice.call(track.children);
-      if (!slides.length) { dotsNav.innerHTML = ''; dotBtns = []; return; }
+      if (!slides.length) { dotsNav.innerHTML = ''; dotsNav.hidden = true; dotBtns = []; return; }
       activeIdx = Math.max(0, Math.min(defaultIdx != null ? defaultIdx : 0, slides.length - 1));
       lastSettledIdx = activeIdx;
       pendingIdx = null;
 
-      dotsNav.innerHTML = slides.map(function (slide, idx) {
-        var label = slide.getAttribute('data-marker-name') || ('Slide ' + (idx + 1));
-        return '<button type="button" class="m-dot" data-slide-index="' + idx + '" aria-label="Go to ' + ui.esc(label) + '"' +
-          (idx === activeIdx ? ' aria-current="true"' : '') + '></button>';
-      }).join('');
-      dotBtns = Array.prototype.slice.call(dotsNav.querySelectorAll('.m-dot'));
+      if (slides.length <= 1) {
+        dotsNav.innerHTML = '';
+        dotsNav.hidden = true;
+        dotBtns = [];
+      } else {
+        dotsNav.hidden = false;
+        dotsNav.innerHTML = slides.map(function (slide, idx) {
+          var label = slide.getAttribute('data-marker-name') || ('Slide ' + (idx + 1));
+          return '<button type="button" class="m-dot" data-slide-index="' + idx + '" aria-label="Go to ' + ui.esc(label) + '"' +
+            (idx === activeIdx ? ' aria-current="true"' : '') + '></button>';
+        }).join('');
+        dotBtns = Array.prototype.slice.call(dotsNav.querySelectorAll('.m-dot'));
+      }
 
       requestAnimationFrame(function () {
         if (track.clientWidth) {
@@ -309,7 +292,7 @@ QF.onReady(function () {
     var heroCount = document.getElementById('hero-feed-count');
     if (heroCount) heroCount.textContent = countText;
     var mCount = document.getElementById('m-hero-count');
-    if (mCount) mCount.textContent = active + (active === 1 ? ' active post' : ' active posts');
+    if (mCount) mCount.textContent = items.length + (items.length === 1 ? ' posted item' : ' posted items');
 
     /* Desktop Right Wing adapts cleanly to signed-in & USTED verification state */
     var user = ui.auth.current();
