@@ -322,14 +322,13 @@ QF.onReady(function () {
     updateDesktopSpotlight(recent);
   }
 
-  /* ---------- Modern Animated Desktop Newly Posted Spotlight (NO yellow loading line) ---------- */
+  /* ---------- Standalone Transparent Desktop Preview Card (auto-cycles smoothly) ---------- */
   var spotItems = [];
   var spotIdx = 0;
   var spotSig = '';
-  var spotPaused = false;
   var spotHoverPaused = false;
   var spotTimer = null;
-  var SPOT_INTERVAL_MS = 5500;
+  var SPOT_INTERVAL_MS = 5000;
 
   function prefersReducedMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -337,23 +336,18 @@ QF.onReady(function () {
 
   function scheduleSpotTimer() {
     clearTimeout(spotTimer);
-    if (spotPaused || spotHoverPaused || prefersReducedMotion() || spotItems.length <= 1) return;
+    if (spotHoverPaused || prefersReducedMotion() || spotItems.length <= 1) return;
     spotTimer = setTimeout(function () {
-      showSpotSlide((spotIdx + 1) % spotItems.length, false);
+      showSpotSlide((spotIdx + 1) % spotItems.length);
     }, SPOT_INTERVAL_MS);
   }
 
-  function showSpotSlide(index, announce) {
+  function showSpotSlide(index) {
     var stage = document.getElementById('d-spot-stage');
-    var counter = document.getElementById('d-spot-counter');
-    var statusEl = document.getElementById('d-spot-status');
     if (!stage || !spotItems.length) return;
 
     spotIdx = ((index % spotItems.length) + spotItems.length) % spotItems.length;
     var it = spotItems[spotIdx];
-    if (counter) {
-      counter.textContent = String(spotIdx + 1).padStart(2, '0') + ' / ' + String(spotItems.length).padStart(2, '0');
-    }
 
     var mediaHtml;
     if (it.photo) {
@@ -406,24 +400,18 @@ QF.onReady(function () {
         '</div>' +
       '</article>';
 
-    if (announce && statusEl) {
-      statusEl.textContent = 'Showing newly posted item ' + (spotIdx + 1) + ' of ' + spotItems.length + ': ' + it.title;
-    }
-
     scheduleSpotTimer();
   }
 
   function updateDesktopSpotlight(list) {
     var box = document.getElementById('desktop-spotlight');
     var stage = document.getElementById('d-spot-stage');
-    var counter = document.getElementById('d-spot-counter');
     if (!box || !stage) return;
 
     if (!list.length) {
       clearTimeout(spotTimer);
       spotItems = [];
       spotSig = 'empty';
-      if (counter) counter.textContent = '00 / 00';
       stage.innerHTML =
         '<div class="d-spot-empty">' +
           '<span class="material-symbols-outlined icon-40 text-gold" aria-hidden="true">inventory_2</span>' +
@@ -440,27 +428,12 @@ QF.onReady(function () {
     spotItems = list;
     spotIdx = 0;
 
-    showSpotSlide(0, false);
+    showSpotSlide(0);
   }
 
   function wireDesktopSpotlight() {
     var box = document.getElementById('desktop-spotlight');
     if (!box) return;
-    var prevBtn = document.getElementById('d-spot-prev');
-    var nextBtn = document.getElementById('d-spot-next');
-    var toggleBtn = document.getElementById('d-spot-toggle');
-
-    if (prevBtn) prevBtn.addEventListener('click', function () { showSpotSlide(spotIdx - 1, true); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { showSpotSlide(spotIdx + 1, true); });
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', function () {
-        spotPaused = !spotPaused;
-        toggleBtn.setAttribute('aria-pressed', spotPaused ? 'true' : 'false');
-        toggleBtn.setAttribute('aria-label', spotPaused ? 'Resume auto preview' : 'Pause auto preview');
-        toggleBtn.querySelector('.material-symbols-outlined').textContent = spotPaused ? 'play_arrow' : 'pause';
-        scheduleSpotTimer();
-      });
-    }
     box.addEventListener('mouseenter', function () { spotHoverPaused = true; scheduleSpotTimer(); });
     box.addEventListener('mouseleave', function () { spotHoverPaused = false; scheduleSpotTimer(); });
     box.addEventListener('focusin', function () { spotHoverPaused = true; scheduleSpotTimer(); });

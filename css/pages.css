@@ -512,65 +512,6 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.d-spot-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 2px;
-}
-.spot-live-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px;
-  border-radius: var(--r-full);
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(125, 211, 252, 0.36);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
-  color: #BAE6FD;
-}
-.spot-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #38BDF8;
-  animation: spotPulseRing 2s ease-out infinite;
-}
-
-.d-spot-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.d-spot-ctrl-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-full);
-  border: 1px solid rgba(186, 230, 253, 0.24);
-  background: transparent;
-  color: #E2EEF9;
-  transition: border-color var(--t-state) var(--ease-state), background-color var(--t-state) var(--ease-state), transform var(--t-state) var(--ease-spring), color var(--t-state) var(--ease-state);
-}
-.d-spot-ctrl-btn:hover {
-  border-color: var(--primary);
-  background: rgba(56, 189, 248, 0.14);
-  color: #FFFFFF;
-  transform: translateY(-1px);
-}
-.d-spot-ctrl-btn[aria-pressed="true"] {
-  border-color: var(--primary);
-  color: var(--primary);
 }
 
 .d-spot-card-slot {
