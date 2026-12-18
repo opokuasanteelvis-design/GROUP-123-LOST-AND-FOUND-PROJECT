@@ -362,11 +362,11 @@
   flex: 1;
   display: flex;
   align-items: center;
-  padding: 44px var(--g-lg);
+  padding: 32px var(--g-lg);
   background: transparent;
 }
 @media (min-width: 1024px) {
-  .mockup-hero { padding: 64px var(--page-margin); min-height: 460px; }
+  .mockup-hero { padding: 40px var(--page-margin) 36px; min-height: 360px; }
 }
 
 .dual-wing-grid {

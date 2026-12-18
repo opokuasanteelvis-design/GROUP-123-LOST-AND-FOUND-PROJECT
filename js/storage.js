@@ -21,6 +21,7 @@
   };
 
   var API_DATA = '/api/data';
+  var REMOTE_API_DATA = 'https://quadfind.vercel.app/api/data';
   var cloudConnected = false;
 
   var CATEGORIES = ['Electronics', 'Drinkware', 'Bags & Gear', 'IDs & Keys', 'Clothing', 'Other'];
@@ -70,26 +71,39 @@
   }
 
   /* ---------- Vercel Function (/api/data -> Neon Postgres) sync ---------- */
+  function apiFetch(url, opts) {
+    return fetch(url, opts).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
   function apiPost(payload) {
-    if (window.QF_TEST_MODE || typeof fetch !== 'function' || window.location.protocol === 'file:') {
+    if (window.QF_TEST_MODE || typeof fetch !== 'function') {
       return Promise.resolve(null);
     }
-    return fetch(API_DATA, {
+    var opts = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
-    }).then(function (r) {
-      if (!r.ok) return null;
-      return r.json().catch(function () { return null; });
-    }).catch(function () { return null; });
+    };
+    if (window.location.protocol === 'file:') {
+      return apiFetch(REMOTE_API_DATA, opts).catch(function () { return null; });
+    }
+    return apiFetch(API_DATA, opts).catch(function () {
+      return apiFetch(REMOTE_API_DATA, opts).catch(function () { return null; });
+    });
   }
 
   function syncFromCloud() {
-    if (window.QF_TEST_MODE || typeof fetch !== 'function' || window.location.protocol === 'file:') {
+    if (window.QF_TEST_MODE || typeof fetch !== 'function') {
       return Promise.resolve(false);
     }
-    return fetch(API_DATA, { method: 'GET', cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    var req = window.location.protocol === 'file:'
+      ? apiFetch(REMOTE_API_DATA, { method: 'GET', cache: 'no-store' })
+      : apiFetch(API_DATA, { method: 'GET', cache: 'no-store' }).catch(function () {
+          return apiFetch(REMOTE_API_DATA, { method: 'GET', cache: 'no-store' });
+        });
+    return req
       .then(function (data) {
         if (!data || !data.ok || !data.connected) return false;
         cloudConnected = true;

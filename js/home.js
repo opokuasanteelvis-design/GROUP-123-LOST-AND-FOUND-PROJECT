@@ -337,7 +337,7 @@ QF.onReady(function () {
       return;
     }
     strip.hidden = false;
-    var recent = items.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 3);
+    var recent = items.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 10);
     grid.innerHTML = recent.map(function (it, idx) {
       var action = it.status === 'Returned'
         ? '<span class="label-sm text-primary">Returned</span>'

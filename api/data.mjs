@@ -119,6 +119,16 @@ function mapClaim(c) {
   };
 }
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type'
+};
+
+export async function OPTIONS() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
+
 export async function GET() {
   const startedAt = performance.now();
   let outcome = 'success';
@@ -142,7 +152,7 @@ export async function GET() {
         users: users.map(mapUser),
         claims: claims.map(mapClaim)
       },
-      { headers: { 'Cache-Control': 'no-store' } }
+      { headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' } }
     );
   } catch (error) {
     outcome = 'error';
@@ -195,7 +205,7 @@ export async function POST(request) {
           department = CASE WHEN EXCLUDED.department <> '' THEN EXCLUDED.department ELSE qf_users.department END,
           hall = CASE WHEN EXCLUDED.hall <> '' THEN EXCLUDED.hall ELSE qf_users.hall END
       `;
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: CORS_HEADERS });
     }
 
     if (op === 'update_user') {
@@ -223,7 +233,7 @@ export async function POST(request) {
           WHERE email = ${email}
         `;
       }
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: CORS_HEADERS });
     }
 
     if (op === 'upsert_item') {
@@ -260,7 +270,7 @@ export async function POST(request) {
           details = EXCLUDED.details,
           photo = COALESCE(EXCLUDED.photo, qf_items.photo)
       `;
-      return Response.json({ ok: true, id: itemId });
+      return Response.json({ ok: true, id: itemId }, { headers: CORS_HEADERS });
     }
 
     if (op === 'update_item') {
@@ -273,14 +283,14 @@ export async function POST(request) {
       if (patch.status) {
         await sql`UPDATE qf_items SET status = ${String(patch.status)} WHERE id = ${id}`;
       }
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: CORS_HEADERS });
     }
 
     if (op === 'delete_item') {
       const id = String(body.id || '');
       await sql`DELETE FROM qf_claims WHERE item_id = ${id}`;
       await sql`DELETE FROM qf_items WHERE id = ${id}`;
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: CORS_HEADERS });
     }
 
     if (op === 'upsert_claim') {
@@ -298,7 +308,7 @@ export async function POST(request) {
         )
         ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status
       `;
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: CORS_HEADERS });
     }
 
     if (op === 'update_claim') {
@@ -307,13 +317,13 @@ export async function POST(request) {
       if (id && patch.status) {
         await sql`UPDATE qf_claims SET status = ${String(patch.status)} WHERE id = ${id}`;
       }
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: CORS_HEADERS });
     }
 
     if (op === 'delete_claim') {
       const id = String(body.id || '');
       await sql`DELETE FROM qf_claims WHERE id = ${id}`;
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: CORS_HEADERS });
     }
 
     if (op === 'sync_local') {
@@ -373,7 +383,7 @@ export async function POST(request) {
           ON CONFLICT (id) DO NOTHING
         `;
       }
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: CORS_HEADERS });
     }
 
     outcome = 'bad_request';
