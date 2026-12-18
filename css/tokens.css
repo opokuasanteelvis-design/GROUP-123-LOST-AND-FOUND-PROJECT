@@ -1,76 +1,76 @@
 /* ==========================================================
    QuadFind Design Tokens
-   Desktop (>= 640px): Original Dark Purple Wave + Gold Accents
+   Desktop (>= 640px): Midnight Studio Blue & Ice-Cyan Glass
    Mobile  (<= 639px): Light App Theme + Cobalt Blue Accents
    Typography: Space Grotesk + DM Sans + JetBrains Mono
    ========================================================== */
 :root {
   color-scheme: dark;
 
-  /* Desktop Dark Purple Wave: Warm gold primary CTA & ghost secondary */
-  --primary: #F5C451;
-  --primary-hover: #FDE08D;
-  --on-primary: #131122;
-  --primary-soft: rgba(245, 196, 81, 0.14);
-  --primary-border: rgba(245, 196, 81, 0.35);
-  --primary-container: #E5AF30;
-  --primary-gradient: linear-gradient(135deg, #F8D06B 0%, #EEB636 100%);
-  --primary-gradient-hover: linear-gradient(135deg, #FDE08D 0%, #F5C451 100%);
+  /* Desktop Studio Blue: Luminous cyan-blue primary & icy glass secondary */
+  --primary: #38BDF8;
+  --primary-hover: #7DD3FC;
+  --on-primary: #041222;
+  --primary-soft: rgba(56, 189, 248, 0.14);
+  --primary-border: rgba(56, 189, 248, 0.36);
+  --primary-container: #0284C7;
+  --primary-gradient: linear-gradient(135deg, #7DD3FC 0%, #38BDF8 52%, #0EA5E9 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #BAE6FD 0%, #7DD3FC 55%, #38BDF8 100%);
 
   /* Semantic & status tones */
-  --gold: #F5C451;
-  --gold-soft: rgba(245, 196, 81, 0.16);
-  --accent: #F5C451;
-  --accent-container: rgba(245, 196, 81, 0.15);
-  --on-accent-container: #FDE68A;
-  --secondary: #94A3B8;
-  --secondary-container: rgba(148, 163, 184, 0.14);
-  --on-secondary-container: #E2E8F0;
+  --gold: #38BDF8;
+  --gold-soft: rgba(56, 189, 248, 0.16);
+  --accent: #38BDF8;
+  --accent-container: rgba(56, 189, 248, 0.16);
+  --on-accent-container: #BAE6FD;
+  --secondary: #94B4D4;
+  --secondary-container: rgba(148, 180, 212, 0.14);
+  --on-secondary-container: #E2EEF9;
   --success: #34D399;
-  --success-container: rgba(34, 197, 94, 0.16);
-  --on-success-container: #86EFAC;
-  --warning-container: rgba(245, 196, 81, 0.12);
-  --on-warning-container: #FDE68A;
+  --success-container: rgba(16, 185, 129, 0.16);
+  --on-success-container: #6EE7B7;
+  --warning-container: rgba(56, 189, 248, 0.14);
+  --on-warning-container: #BAE6FD;
   --error: #FB7185;
   --error-container: rgba(244, 63, 94, 0.16);
   --on-error-container: #FDA4AF;
 
-  /* Transparent architectural dark-glass surfaces over purple wave */
-  --canvas-bg: #140B36;
+  /* Translucent midnight-blue studio glass surfaces */
+  --canvas-bg: #050D1A;
   --frame-bg: transparent;
-  --frame-band-bg: rgba(12, 8, 32, 0.42);
-  --surface: rgba(18, 13, 44, 0.58);
-  --surface-lowest: #140E33;
-  --surface-low: rgba(16, 11, 40, 0.55);
-  --surface-container: rgba(24, 18, 56, 0.62);
-  --surface-high: rgba(34, 26, 74, 0.72);
+  --frame-band-bg: rgba(5, 15, 32, 0.56);
+  --surface: rgba(8, 22, 46, 0.62);
+  --surface-lowest: #061224;
+  --surface-low: rgba(7, 19, 40, 0.58);
+  --surface-container: rgba(11, 29, 58, 0.66);
+  --surface-high: rgba(17, 42, 82, 0.74);
 
-  /* Text & hairlines */
+  /* Text & icy hairlines */
   --on-canvas: #F8FAFC;
-  --on-canvas-muted: #94A3B8;
-  --on-canvas-accent: #F5C451;
+  --on-canvas-muted: #A9C2DD;
+  --on-canvas-accent: #38BDF8;
   --on-surface: #F8FAFC;
-  --on-surface-variant: #94A3B8;
-  --text-muted: #94A3B8;
-  --outline: #64748B;
-  --outline-variant: rgba(255, 255, 255, 0.12);
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.22);
-  --hairline: rgba(255, 255, 255, 0.08);
+  --on-surface-variant: #A9C2DD;
+  --text-muted: #A9C2DD;
+  --outline: #6E8CAE;
+  --outline-variant: rgba(148, 206, 255, 0.16);
+  --border: rgba(148, 206, 255, 0.16);
+  --border-strong: rgba(148, 206, 255, 0.28);
+  --hairline: rgba(148, 206, 255, 0.11);
   --inverse-surface: #F8FAFC;
-  --inverse-on-surface: #0F172A;
+  --inverse-on-surface: #041222;
 
-  /* Glass & shadows */
-  --glass: rgba(18, 13, 44, 0.58);
-  --glass-strong: rgba(16, 12, 40, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --header-bg: rgba(12, 8, 32, 0.34);
-  --shadow-frame: 0 36px 90px -18px rgba(3, 2, 14, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.09);
-  --shadow-glass: 0 18px 36px -10px rgba(4, 4, 18, 0.55);
-  --shadow-primary: 0 8px 22px -4px rgba(245, 196, 81, 0.36);
-  --shadow-primary-hover: 0 12px 28px -4px rgba(245, 196, 81, 0.52);
+  /* Studio glass & shadows */
+  --glass: rgba(7, 20, 42, 0.58);
+  --glass-strong: rgba(6, 18, 38, 0.88);
+  --glass-border: rgba(125, 211, 252, 0.18);
+  --header-bg: rgba(5, 14, 30, 0.42);
+  --shadow-frame: 0 36px 90px -18px rgba(2, 8, 20, 0.85), 0 0 0 1px rgba(125, 211, 252, 0.1);
+  --shadow-glass: 0 20px 44px -12px rgba(2, 8, 22, 0.62);
+  --shadow-primary: 0 8px 24px -4px rgba(56, 189, 248, 0.36);
+  --shadow-primary-hover: 0 12px 30px -4px rgba(56, 189, 248, 0.52);
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
-  --shadow-xl: 0 28px 50px -10px rgba(2, 2, 12, 0.78);
+  --shadow-xl: 0 28px 56px -10px rgba(2, 8, 20, 0.8);
 
   /* Shapes */
   --r-sm: 6px;

@@ -294,67 +294,35 @@ QF.onReady(function () {
     var mCount = document.getElementById('m-hero-count');
     if (mCount) mCount.textContent = items.length + (items.length === 1 ? ' posted item' : ' posted items');
 
-    /* Desktop Right Wing adapts cleanly to signed-in & USTED verification state */
+    /* Desktop hero action link adapts cleanly to signed-in & USTED verification state */
     var user = ui.auth.current();
     var verified = ui.auth.isStudentVerified();
-    var rTitle = document.getElementById('right-wing-title');
-    var rDesc = document.getElementById('right-wing-desc');
-    var rCta = document.getElementById('right-wing-cta');
-    if (rTitle && rDesc && rCta) {
+    var accLink = document.getElementById('desktop-account-link');
+    if (accLink) {
       if (user && verified) {
-        rTitle.textContent = 'Found something on campus?';
-        rDesc.textContent = 'Verified student (' + user.studentId + '). Log a found item with an ownership check question or manage your profile in Settings.';
-        rCta.innerHTML =
-          '<div class="row wrap gap-sm">' +
-            '<a class="btn btn-primary btn-lg" href="report.html?type=found">Report found item</a>' +
-            '<button type="button" class="btn btn-secondary btn-lg" data-action="open-settings">Settings</button>' +
-          '</div>';
+        accLink.setAttribute('data-action', 'open-settings');
+        accLink.removeAttribute('data-mode');
+        accLink.innerHTML = 'My Profile &amp; Settings <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span>';
       } else if (user) {
-        rTitle.textContent = 'Verify your USTED Student ID';
-        rDesc.textContent = 'Signed in as ' + user.email + '. Upload your USTED Student ID card in Settings to unlock posting and claiming items.';
-        rCta.innerHTML =
-          '<div class="row wrap gap-sm">' +
-            '<button type="button" class="btn btn-primary btn-lg" data-action="open-settings">Verify in Settings</button>' +
-            '<a class="btn btn-secondary btn-lg" href="browse.html">Browse items</a>' +
-          '</div>';
+        accLink.setAttribute('data-action', 'open-settings');
+        accLink.removeAttribute('data-mode');
+        accLink.innerHTML = 'Verify USTED ID in Settings <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span>';
       } else {
-        rTitle.textContent = 'Open your student account';
-        rDesc.innerHTML = 'Verify your <span class="mono-sm text-gold">personal email</span> with a 6-digit OTP, then upload your USTED Student ID in Settings to post and claim items.';
-        rCta.innerHTML = '<button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="signup">Open account</button>';
+        accLink.setAttribute('data-action', 'open-auth');
+        accLink.setAttribute('data-mode', 'signup');
+        accLink.innerHTML = 'Open student account <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span>';
       }
     }
 
     renderMobileCarousel(items);
     renderMobilePrimary(items);
 
-    /* Desktop recent real items strip (hidden when 0 items exist — zero fake/trial items) */
-    var strip = document.getElementById('recent-strip');
-    var grid = document.getElementById('recent-grid');
-    if (!strip || !grid) return;
-    if (!items.length) {
-      strip.hidden = true;
-      grid.innerHTML = '';
-      return;
-    }
-    strip.hidden = false;
-    var recent = items.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 10);
-    updateDesktopSpotlight(recent.slice(0, 6));
-    grid.innerHTML = recent.map(function (it, idx) {
-      var action = it.status === 'Returned'
-        ? '<span class="label-sm text-primary">Returned</span>'
-        : '<button type="button" class="btn-link" data-claim="' + ui.esc(it.id) + '">' + (it.status === 'Lost' ? 'I found this' : 'Claim item') + '</button>';
-      var newChip = idx < 3 ? '<span class="item-new-chip">NEW</span>' : '';
-      return '<article class="item-card anim-card-rise" style="animation-delay:' + (idx * 55) + 'ms">' +
-        ui.media(it, 'short') +
-        '<div class="item-body"><div class="item-meta"><div class="row gap-xs">' + ui.statusBadge(it.status) + newChip + '</div>' +
-        '<span class="mono-sm muted">' + ui.esc(ui.relTime(it.createdAt)) + '</span></div>' +
-        '<h3 class="item-title">' + ui.esc(it.title) + '</h3>' +
-        '<p class="item-desc">' + ui.esc(it.location) + '</p></div>' +
-        '<footer class="item-foot"><span class="label-sm muted">' + ui.esc(it.building) + '</span>' + action + '</footer></article>';
-    }).join('');
+    /* Desktop Newly Posted Spotlight ONLY (no posted-items grid on desktop landing page) */
+    var recent = items.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 6);
+    updateDesktopSpotlight(recent);
   }
 
-  /* ---------- Modern Animated Desktop Newly Posted Spotlight ---------- */
+  /* ---------- Modern Animated Desktop Newly Posted Spotlight (NO yellow loading line) ---------- */
   var spotItems = [];
   var spotIdx = 0;
   var spotSig = '';
@@ -367,23 +335,8 @@ QF.onReady(function () {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  function resetSpotProgress() {
-    var bar = document.getElementById('d-spot-progress-bar');
-    if (!bar) return;
-    bar.style.transition = 'none';
-    bar.style.width = '0%';
-    if (spotPaused || spotHoverPaused || prefersReducedMotion() || spotItems.length <= 1) return;
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        bar.style.transition = 'width ' + SPOT_INTERVAL_MS + 'ms linear';
-        bar.style.width = '100%';
-      });
-    });
-  }
-
   function scheduleSpotTimer() {
     clearTimeout(spotTimer);
-    resetSpotProgress();
     if (spotPaused || spotHoverPaused || prefersReducedMotion() || spotItems.length <= 1) return;
     spotTimer = setTimeout(function () {
       showSpotSlide((spotIdx + 1) % spotItems.length, false);
@@ -420,15 +373,15 @@ QF.onReady(function () {
     }
 
     var primaryCta = it.status === 'Returned'
-      ? '<a class="btn btn-primary btn-lg" href="browse.html?item=' + encodeURIComponent(it.id) + '">View returned item</a>'
-      : '<button type="button" class="btn btn-primary btn-lg" data-claim="' + ui.esc(it.id) + '">' +
-          '<span class="material-symbols-outlined icon-18" aria-hidden="true">' + (it.status === 'Lost' ? 'volunteer_activism' : 'verified') + '</span>' +
-          (it.status === 'Lost' ? 'I found this item' : 'Claim this item') +
+      ? '<a class="btn btn-primary btn-sm" href="browse.html?item=' + encodeURIComponent(it.id) + '">View item</a>'
+      : '<button type="button" class="btn btn-primary btn-sm" data-claim="' + ui.esc(it.id) + '">' +
+          '<span class="material-symbols-outlined icon-16" aria-hidden="true">' + (it.status === 'Lost' ? 'volunteer_activism' : 'verified') + '</span>' +
+          (it.status === 'Lost' ? 'I found this' : 'Claim item') +
         '</button>';
 
     var reporterLine = it.reporterName
-      ? '<span class="d-spot-reporter"><span class="material-symbols-outlined icon-16 text-gold" aria-hidden="true">person</span>Posted by ' + ui.esc(it.reporterName) + '</span>'
-      : '';
+      ? '<span class="d-spot-reporter"><span class="material-symbols-outlined icon-16 text-gold" aria-hidden="true">person</span>' + ui.esc(it.reporterName) + '</span>'
+      : '<span></span>';
 
     stage.innerHTML =
       '<div class="d-spot-media-wrap">' +
@@ -442,10 +395,12 @@ QF.onReady(function () {
         '<span class="d-spot-kicker">' + ui.esc(it.category) + ' · ' + ui.esc(it.status) + '</span>' +
         '<h3 class="d-spot-title">' + ui.esc(it.title) + '</h3>' +
         '<p class="d-spot-loc"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span>' + ui.esc(it.location) + '</span></p>' +
-        reporterLine +
-        '<div class="d-spot-actions">' +
-          primaryCta +
-          '<a class="btn btn-secondary btn-lg" href="browse.html?item=' + encodeURIComponent(it.id) + '">Inspect details</a>' +
+        '<div class="d-spot-foot-row">' +
+          reporterLine +
+          '<div class="d-spot-actions">' +
+            primaryCta +
+            '<a class="btn btn-secondary btn-sm" href="browse.html?item=' + encodeURIComponent(it.id) + '">Details</a>' +
+          '</div>' +
         '</div>' +
       '</div>';
 
@@ -464,16 +419,29 @@ QF.onReady(function () {
 
   function updateDesktopSpotlight(list) {
     var box = document.getElementById('desktop-spotlight');
+    var stage = document.getElementById('d-spot-stage');
     var stripEl = document.getElementById('d-spot-strip');
-    if (!box || !stripEl) return;
+    var counter = document.getElementById('d-spot-counter');
+    if (!box || !stage || !stripEl) return;
 
     if (!list.length) {
-      box.hidden = true;
       clearTimeout(spotTimer);
+      spotItems = [];
+      spotSig = 'empty';
+      if (counter) counter.textContent = '00 / 00';
+      stripEl.innerHTML = '';
+      stripEl.hidden = true;
+      stage.innerHTML =
+        '<div class="d-spot-empty">' +
+          '<span class="material-symbols-outlined icon-40 text-gold" aria-hidden="true">inventory_2</span>' +
+          '<h3 class="headline-md">No newly posted items yet</h3>' +
+          '<p class="body-sm muted">Lost and found items posted by students will animate here.</p>' +
+          '<a class="btn btn-primary btn-sm" href="report.html">Report an item</a>' +
+        '</div>';
       return;
     }
-    box.hidden = false;
 
+    stripEl.hidden = false;
     var nextSig = list.map(function (i) { return i.id + ':' + i.status + ':' + (i.photo ? '1' : '0') + ':' + i.title; }).join('|');
     if (nextSig === spotSig) return;
     spotSig = nextSig;
@@ -483,13 +451,9 @@ QF.onReady(function () {
     stripEl.innerHTML = list.map(function (it, i) {
       var thumbVisual = it.photo
         ? '<img class="d-spot-thumb-img" src="' + ui.esc(it.photo) + '" alt="">'
-        : '<span class="d-spot-thumb-ico" aria-hidden="true"><span class="material-symbols-outlined icon-18">' + (D.CATEGORY_ICONS[it.category] || 'inventory_2') + '</span></span>';
-      return '<button type="button" role="tab" class="d-spot-thumb" data-spot-idx="' + i + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' +
+        : '<span class="material-symbols-outlined icon-18" aria-hidden="true">' + (D.CATEGORY_ICONS[it.category] || 'inventory_2') + '</span>';
+      return '<button type="button" role="tab" class="d-spot-thumb" data-spot-idx="' + i + '" aria-label="Preview ' + ui.esc(it.title) + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' +
         thumbVisual +
-        '<span class="d-spot-thumb-meta">' +
-          '<span class="d-spot-thumb-title">' + ui.esc(it.title) + '</span>' +
-          '<span class="d-spot-thumb-sub">' + ui.esc(it.status) + ' · ' + ui.esc(ui.relTime(it.createdAt)) + '</span>' +
-        '</span>' +
       '</button>';
     }).join('');
 

@@ -134,92 +134,66 @@
       </div>
 
       <!-- ====================================================
-           DESKTOP / TABLET HOMEPAGE (>= 640px): Original Dark
-           Purple Wave Dual-Wing Hero + 4-Column Pickup Desks
+           DESKTOP / TABLET HOMEPAGE (>= 640px): Redesigned
+           Midnight Studio Blue Hero + Animated Newly Posted
+           Spotlight (no middle logo, no yellow bar, no item grid)
            ==================================================== -->
       <div class="desktop-home">
-        <section class="mockup-hero">
-          <div class="dual-wing-grid">
+        <section class="studio-hero" aria-label="Campus lost and found overview">
+          <div class="studio-hero-grid">
 
-            <div class="hero-wing anim-enter-1">
+            <!-- Left Column: Crisp Editorial Hero + Search (NO middle logo) -->
+            <div class="studio-hero-copy anim-enter-1">
               <div class="pill">
                 <span class="dot" aria-hidden="true"></span>
                 <span class="mono-sm" id="hero-feed-count">0 active campus posts</span>
               </div>
-              <h1>Lost an item on campus?</h1>
-              <p>
-                Search live building turn-ins or publish a lost-item alert with room details and reference photos so campus finders can reconnect it fast.
+              <h1 class="studio-headline">Find what you lost. Return what you found.</h1>
+              <p class="studio-lead">
+                Search live campus reports, verify your USTED Student ID in Settings, and reclaim belongings safely across all 4 official pickup desks.
               </p>
-              <div class="row wrap gap-sm">
-                <a class="btn btn-secondary btn-lg" href="browse.html">Browse campus feed</a>
-                <a class="btn btn-link" href="report.html?type=lost">Post lost alert <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span></a>
+
+              <form class="studio-search" id="hero-search-form" role="search" action="browse.html" method="get">
+                <label class="sr-only" for="hero-search-input">Search lost or found items on campus</label>
+                <span class="material-symbols-outlined studio-search-ico" aria-hidden="true">search</span>
+                <input class="studio-search-input" id="hero-search-input" name="q" type="search" placeholder="Search calculators, bottles, keys, chargers, or halls...">
+                <button class="btn btn-primary studio-search-btn" type="submit">Search</button>
+              </form>
+
+              <div class="studio-actions" id="desktop-hero-actions">
+                <a class="btn btn-primary btn-lg" href="browse.html"><span class="material-symbols-outlined icon-18" aria-hidden="true">travel_explore</span>Browse all items</a>
+                <a class="btn btn-secondary btn-lg" href="report.html?type=lost"><span class="material-symbols-outlined icon-18" aria-hidden="true">search</span>Report lost</a>
+                <button type="button" class="btn-link" data-action="open-auth" data-mode="signup" id="desktop-account-link">Open student account <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span></button>
               </div>
             </div>
 
-            <div class="hero-centerpiece anim-enter-1" aria-hidden="true">
-              <span class="orbit-ring r1"></span>
-              <span class="orbit-ring r2"></span>
-              <span class="orbit-ring r3"></span>
-              <div class="center-emblem">
-                <img src="assets/logo-mark.png" alt="" width="84" height="84">
-                <span class="center-status"><span class="gold-dot sm"></span>Email OTP Protected</span>
-              </div>
-            </div>
-
-            <div class="hero-wing anim-enter-2">
-              <span class="badge badge-verified"><span class="material-symbols-outlined icon-14 fill" aria-hidden="true">verified</span>OTP &amp; USTED ID Security</span>
-              <h2 id="right-wing-title">Open your student account</h2>
-              <p id="right-wing-desc">
-                Verify your <span class="mono-sm text-gold">personal email</span> with a 6-digit OTP, then upload your USTED Student ID in Settings to post and claim items.
-              </p>
-              <div id="right-wing-cta">
-                <button type="button" class="btn btn-primary btn-lg" data-action="open-auth" data-mode="signup">Open account</button>
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        <!-- Live Newly Posted Spotlight + Posted Items Grid (Desktop >= 640px) -->
-        <section class="live-feed-strip" id="recent-strip" hidden>
-          <!-- Modern Animated Newly Posted Spotlight -->
-          <div class="d-spotlight" id="desktop-spotlight" role="region" aria-roledescription="carousel" aria-label="Newly posted items preview">
-            <div class="d-spot-head">
-              <div class="row gap-sm">
+            <!-- Right Column: Modern Animated Newly Posted Preview Card (NO yellow loading line) -->
+            <div class="d-spotlight anim-enter-2" id="desktop-spotlight" role="region" aria-roledescription="carousel" aria-label="Newly posted items preview">
+              <div class="d-spot-head">
                 <span class="spot-live-pill"><span class="spot-live-dot" aria-hidden="true"></span>Newly posted</span>
-                <span class="body-sm muted">Live preview of the latest items on campus</span>
+                <div class="d-spot-controls">
+                  <span class="mono-sm muted" id="d-spot-counter">01 / 01</span>
+                  <button type="button" class="d-spot-ctrl-btn" id="d-spot-prev" aria-label="Previous newly posted item">
+                    <span class="material-symbols-outlined icon-18" aria-hidden="true">chevron_left</span>
+                  </button>
+                  <button type="button" class="d-spot-ctrl-btn" id="d-spot-toggle" aria-label="Pause auto preview" aria-pressed="false">
+                    <span class="material-symbols-outlined icon-18" aria-hidden="true">pause</span>
+                  </button>
+                  <button type="button" class="d-spot-ctrl-btn" id="d-spot-next" aria-label="Next newly posted item">
+                    <span class="material-symbols-outlined icon-18" aria-hidden="true">chevron_right</span>
+                  </button>
+                </div>
               </div>
-              <div class="d-spot-controls">
-                <span class="mono-sm muted" id="d-spot-counter">01 / 01</span>
-                <button type="button" class="d-spot-ctrl-btn" id="d-spot-prev" aria-label="Previous newly posted item">
-                  <span class="material-symbols-outlined icon-18" aria-hidden="true">chevron_left</span>
-                </button>
-                <button type="button" class="d-spot-ctrl-btn" id="d-spot-toggle" aria-label="Pause auto preview" aria-pressed="false">
-                  <span class="material-symbols-outlined icon-18" aria-hidden="true">pause</span>
-                </button>
-                <button type="button" class="d-spot-ctrl-btn" id="d-spot-next" aria-label="Next newly posted item">
-                  <span class="material-symbols-outlined icon-18" aria-hidden="true">chevron_right</span>
-                </button>
-              </div>
+
+              <div class="d-spot-stage" id="d-spot-stage"></div>
+              <div class="d-spot-strip" id="d-spot-strip" role="tablist" aria-label="Select a newly posted item"></div>
+              <p class="sr-only" id="d-spot-status" role="status" aria-live="polite"></p>
             </div>
 
-            <div class="d-spot-stage" id="d-spot-stage"></div>
-            <div class="d-spot-progress" aria-hidden="true"><div class="d-spot-progress-bar" id="d-spot-progress-bar"></div></div>
-            <div class="d-spot-strip" id="d-spot-strip" role="tablist" aria-label="Select a newly posted item"></div>
-            <p class="sr-only" id="d-spot-status" role="status" aria-live="polite"></p>
           </div>
-
-          <div class="row wrap between gap-md" style="margin-bottom:16px">
-            <div>
-              <h2 class="headline-md">Posted items</h2>
-              <p class="body-sm muted">Live lost &amp; found items posted by students across campus.</p>
-            </div>
-            <a class="btn-link" href="browse.html">View all in browse <span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span></a>
-          </div>
-          <div class="items-grid" id="recent-grid"></div>
         </section>
 
-        <!-- Official Campus Pickup Desks (4-column dark-glass hairline band) -->
+        <!-- Official Campus Pickup Desks (4-column translucent studio band) -->
         <section class="hairline-band" aria-label="Campus pickup desks">
           <div class="hairline-cols">
 
