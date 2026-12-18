@@ -283,14 +283,7 @@ QF.onReady(function () {
 
   function renderHome() {
     var items = D.getItems();
-    var lost = items.filter(function (i) { return i.status === 'Lost'; }).length;
-    var found = items.filter(function (i) { return i.status === 'Found'; }).length;
-    var returned = items.filter(function (i) { return i.status === 'Returned'; }).length;
-    var active = lost + found;
 
-    var countText = active + (active === 1 ? ' active campus post' : ' active campus posts');
-    var heroCount = document.getElementById('hero-feed-count');
-    if (heroCount) heroCount.textContent = countText;
     var mCount = document.getElementById('m-hero-count');
     if (mCount) mCount.textContent = items.length + (items.length === 1 ? ' posted item' : ' posted items');
 
