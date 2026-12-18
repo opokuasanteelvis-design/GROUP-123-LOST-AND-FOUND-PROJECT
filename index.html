@@ -180,8 +180,35 @@
           </div>
         </section>
 
-        <!-- Live Posted Items (dark-glass grid, matches mobile Posted items) -->
+        <!-- Live Newly Posted Spotlight + Posted Items Grid (Desktop >= 640px) -->
         <section class="live-feed-strip" id="recent-strip" hidden>
+          <!-- Modern Animated Newly Posted Spotlight -->
+          <div class="d-spotlight" id="desktop-spotlight" role="region" aria-roledescription="carousel" aria-label="Newly posted items preview">
+            <div class="d-spot-head">
+              <div class="row gap-sm">
+                <span class="spot-live-pill"><span class="spot-live-dot" aria-hidden="true"></span>Newly posted</span>
+                <span class="body-sm muted">Live preview of the latest items on campus</span>
+              </div>
+              <div class="d-spot-controls">
+                <span class="mono-sm muted" id="d-spot-counter">01 / 01</span>
+                <button type="button" class="d-spot-ctrl-btn" id="d-spot-prev" aria-label="Previous newly posted item">
+                  <span class="material-symbols-outlined icon-18" aria-hidden="true">chevron_left</span>
+                </button>
+                <button type="button" class="d-spot-ctrl-btn" id="d-spot-toggle" aria-label="Pause auto preview" aria-pressed="false">
+                  <span class="material-symbols-outlined icon-18" aria-hidden="true">pause</span>
+                </button>
+                <button type="button" class="d-spot-ctrl-btn" id="d-spot-next" aria-label="Next newly posted item">
+                  <span class="material-symbols-outlined icon-18" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="d-spot-stage" id="d-spot-stage"></div>
+            <div class="d-spot-progress" aria-hidden="true"><div class="d-spot-progress-bar" id="d-spot-progress-bar"></div></div>
+            <div class="d-spot-strip" id="d-spot-strip" role="tablist" aria-label="Select a newly posted item"></div>
+            <p class="sr-only" id="d-spot-status" role="status" aria-live="polite"></p>
+          </div>
+
           <div class="row wrap between gap-md" style="margin-bottom:16px">
             <div>
               <h2 class="headline-md">Posted items</h2>
