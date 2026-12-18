@@ -510,9 +510,11 @@
     ui.openAuth(mode || 'login');
   };
   ui.requireVerifiedStudent = function (fn, promptMsg) {
-    var reason = promptMsg || 'Verify as a student in Settings before posting or claiming items.';
+    var reason = promptMsg || 'Verify your USTED Student ID in Settings → My Profile before posting or claiming items.';
     if (!auth.current()) {
-      ui.pending = function () { ui.requireVerifiedStudent(fn, reason); };
+      ui.pending = function () {
+        if (auth.isStudentVerified()) fn();
+      };
       ui.openAuth('login');
       return;
     }
@@ -520,9 +522,7 @@
       fn();
       return;
     }
-    ui.pending = fn;
-    ui.openSettings({ focusVerify: true, prompt: reason });
-    ui.toast('Verify your student status in Settings to continue.', 'verified_user');
+    ui.toast(reason, 'verified_user');
   };
 
   function generateOtpCode() {
@@ -627,9 +627,9 @@
     }, durationMs);
   }
 
-  function finishAuthSuccess(feedbackEl, msg, openSettingsAfter) {
+  function finishAuthSuccess(feedbackEl, msg, isSignup) {
     if (feedbackEl) feedbackEl.hidden = true;
-    var loaderTitle = openSettingsAfter ? 'Creating your account...' : 'Signing you in...';
+    var loaderTitle = isSignup ? 'Creating your account...' : 'Signing you in...';
     var loaderSub = msg || 'Preparing your QuadFind campus workspace...';
 
     showAuthLoader(loaderTitle, loaderSub, 5000, function () {
@@ -638,12 +638,9 @@
       document.dispatchEvent(new CustomEvent('qf:authchange'));
       var fn = ui.pending; ui.pending = null;
       authDrawer.close();
+      ui.toast(isSignup ? 'Account created! Welcome to QuadFind.' : 'Signed in to QuadFind.', 'check_circle');
       if (fn) {
         setTimeout(fn, 360);
-      } else if (openSettingsAfter && !auth.isStudentVerified()) {
-        setTimeout(function () {
-          ui.openSettings({ focusVerify: true, prompt: 'Account created! Verify your Student ID under My Profile to unlock posting and claiming.' });
-        }, 360);
       }
     });
   }
@@ -1398,7 +1395,7 @@
 
   ui.openSettings = function (opts) {
     if (!auth.current()) {
-      ui.pending = function () { ui.openSettings(opts); };
+      ui.pending = null;
       ui.openAuth('login');
       return;
     }
