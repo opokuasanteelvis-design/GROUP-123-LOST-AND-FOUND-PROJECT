@@ -486,37 +486,33 @@
 .h-col-title { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: #F8FAFC; }
 .h-col-desc { margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: var(--on-surface-variant); }
 
-/* ---------- Modern Animated Desktop Newly Posted Spotlight (Studio Blue, NO yellow line) ---------- */
+/* ---------- Standalone Transparent Newly Posted Preview Card (only previewing item) ---------- */
+@keyframes spotCardEnter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
 @keyframes spotFadeIn {
   from { opacity: 0; transform: scale(1.03); }
   to { opacity: 1; transform: scale(1); }
 }
 @keyframes spotSlideUp {
-  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes spotKenBurns {
   0% { transform: scale(1); }
-  100% { transform: scale(1.07); }
+  100% { transform: scale(1.065); }
 }
 @keyframes spotPulseRing {
   0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.75); }
   65% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
 }
 
-.d-spotlight {
-  position: relative;
+.d-spotlight-wrap {
   width: 100%;
-  padding: 18px 20px 16px;
-  border-radius: 22px;
-  background:
-    radial-gradient(circle at 85% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 48%),
-    rgba(6, 18, 38, 0.72);
-  border: 1px solid rgba(125, 211, 252, 0.22);
-  -webkit-backdrop-filter: blur(22px);
-  backdrop-filter: blur(22px);
-  box-shadow: 0 28px 64px -18px rgba(2, 8, 22, 0.78), inset 0 1px 0 rgba(186, 230, 253, 0.14);
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .d-spot-head {
@@ -524,7 +520,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  padding: 0 2px;
 }
 .spot-live-pill {
   display: inline-flex;
@@ -532,14 +528,14 @@
   gap: 8px;
   padding: 4px 12px;
   border-radius: var(--r-full);
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(125, 211, 252, 0.36);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.7px;
-  color: #7DD3FC;
+  color: #BAE6FD;
 }
 .spot-live-dot {
   width: 7px;
@@ -561,14 +557,14 @@
   width: 32px;
   height: 32px;
   border-radius: var(--r-full);
-  border: 1px solid rgba(148, 206, 255, 0.2);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(186, 230, 253, 0.24);
+  background: transparent;
   color: #E2EEF9;
   transition: border-color var(--t-state) var(--ease-state), background-color var(--t-state) var(--ease-state), transform var(--t-state) var(--ease-spring), color var(--t-state) var(--ease-state);
 }
 .d-spot-ctrl-btn:hover {
   border-color: var(--primary);
-  background: rgba(56, 189, 248, 0.16);
+  background: rgba(56, 189, 248, 0.14);
   color: #FFFFFF;
   transform: translateY(-1px);
 }
@@ -577,22 +573,35 @@
   color: var(--primary);
 }
 
-.d-spot-stage {
+.d-spot-card-slot {
+  width: 100%;
+}
+
+/* Dedicated Transparent Floating Preview Card */
+.d-spot-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(186, 230, 253, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 22px 48px -20px rgba(2, 8, 22, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  animation: spotCardEnter 440ms var(--ease-enter) both;
 }
 
 .d-spot-media-wrap {
   position: relative;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid rgba(148, 206, 255, 0.18);
-  background: #041022;
-  aspect-ratio: 16 / 9;
-  max-height: 230px;
+  border: 1px solid rgba(186, 230, 253, 0.22);
+  background: rgba(4, 16, 34, 0.35);
+  aspect-ratio: 16 / 10;
+  max-height: 264px;
   width: 100%;
-  animation: spotFadeIn 440ms var(--ease-enter) both;
+  animation: spotFadeIn 460ms var(--ease-enter) both;
 }
 .d-spot-photo-btn {
   display: block;
@@ -619,14 +628,14 @@
   flex-direction: column;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, rgba(10, 29, 60, 0.94) 0%, rgba(5, 16, 36, 0.98) 100%);
+  background: rgba(6, 20, 44, 0.32);
 }
 .d-spot-desc-stage p {
   font-size: 14.5px;
   line-height: 1.58;
-  color: #E2EEF9;
+  color: #F1F5F9;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -642,17 +651,17 @@
   pointer-events: none;
 }
 .d-spot-float-badges .badge {
-  background: rgba(5, 14, 30, 0.86);
+  background: rgba(5, 14, 30, 0.78);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 .d-spot-time-pill {
   padding: 4px 10px;
   border-radius: var(--r-full);
-  background: rgba(5, 14, 30, 0.82);
+  background: rgba(5, 14, 30, 0.76);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(148, 206, 255, 0.2);
+  border: 1px solid rgba(186, 230, 253, 0.22);
   font-family: var(--font-mono);
   font-size: 11px;
   color: #E2EEF9;
@@ -675,7 +684,7 @@
 }
 .d-spot-title {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 700;
   line-height: 1.18;
   letter-spacing: -0.4px;
@@ -685,9 +694,9 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.48;
-  color: #C4D9EE;
+  color: #D6E7F7;
 }
 .d-spot-loc .material-symbols-outlined {
   color: #38BDF8;
@@ -702,13 +711,15 @@
   justify-content: space-between;
   gap: 10px;
   margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(186, 230, 253, 0.16);
 }
 .d-spot-reporter {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  color: #A9C2DD;
+  font-size: 12.5px;
+  color: #C4D9EE;
 }
 .d-spot-actions {
   display: flex;
@@ -717,52 +728,18 @@
   gap: 8px;
 }
 
-/* Compact Thumbnail Selector Strip inside Spotlight Card */
-.d-spot-strip {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(148, 206, 255, 0.14);
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-}
-.d-spot-thumb {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  height: 44px;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1.5px solid rgba(148, 206, 255, 0.16);
-  background: rgba(10, 29, 60, 0.65);
-  color: #7DD3FC;
-  transition: border-color var(--t-state) var(--ease-state), transform var(--t-state) var(--ease-spring), opacity var(--t-state) ease;
-  opacity: 0.68;
-}
-.d-spot-thumb:hover {
-  opacity: 1;
-  border-color: rgba(125, 211, 252, 0.6);
-  transform: translateY(-2px);
-}
-.d-spot-thumb[aria-selected="true"] {
-  opacity: 1;
-  border-color: #38BDF8;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
-}
-.d-spot-thumb-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .d-spot-empty {
-  padding: 36px 20px;
+  padding: 40px 20px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(186, 230, 253, 0.24);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .auth-panel { padding-top: 16px; display: flex; flex-direction: column; gap: 14px; animation: panelSwitch 220ms var(--ease-spring); }

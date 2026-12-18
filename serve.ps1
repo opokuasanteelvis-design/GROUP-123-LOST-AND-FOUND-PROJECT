@@ -48,10 +48,12 @@ try {
         $ctx.Response.ContentType = 'application/json; charset=utf-8'
         $bytes = [Text.Encoding]::UTF8.GetBytes('{"ok":false,"connected":false}')
       }
-      $ctx.Response.Headers.Add('Cache-Control', 'no-store')
-      $ctx.Response.ContentLength64 = $bytes.Length
-      $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
-      $ctx.Response.OutputStream.Close()
+      try {
+        $ctx.Response.Headers.Add('Cache-Control', 'no-store')
+        $ctx.Response.ContentLength64 = $bytes.Length
+        $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+        $ctx.Response.OutputStream.Close()
+      } catch { }
       continue
     }
 
@@ -69,10 +71,12 @@ try {
       $ctx.Response.ContentType = $(if ($mime.ContainsKey($ext)) { $mime[$ext] } else { 'application/octet-stream' })
       $bytes = [IO.File]::ReadAllBytes($full)
     }
-    $ctx.Response.Headers.Add('Cache-Control', 'no-store')
-    $ctx.Response.ContentLength64 = $bytes.Length
-    $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
-    $ctx.Response.OutputStream.Close()
+    try {
+      $ctx.Response.Headers.Add('Cache-Control', 'no-store')
+      $ctx.Response.ContentLength64 = $bytes.Length
+      $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+      $ctx.Response.OutputStream.Close()
+    } catch { }
   }
 } finally {
   $listener.Stop()

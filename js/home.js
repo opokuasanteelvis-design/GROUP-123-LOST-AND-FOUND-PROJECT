@@ -346,7 +346,6 @@ QF.onReady(function () {
   function showSpotSlide(index, announce) {
     var stage = document.getElementById('d-spot-stage');
     var counter = document.getElementById('d-spot-counter');
-    var stripEl = document.getElementById('d-spot-strip');
     var statusEl = document.getElementById('d-spot-status');
     if (!stage || !spotItems.length) return;
 
@@ -383,32 +382,29 @@ QF.onReady(function () {
       ? '<span class="d-spot-reporter"><span class="material-symbols-outlined icon-16 text-gold" aria-hidden="true">person</span>' + ui.esc(it.reporterName) + '</span>'
       : '<span></span>';
 
+    /* Render ONLY the single currently previewing item inside its own dedicated transparent card */
     stage.innerHTML =
-      '<div class="d-spot-media-wrap">' +
-        mediaHtml +
-        '<div class="d-spot-float-badges">' +
-          ui.statusBadge(it.status) +
-          '<span class="d-spot-time-pill">' + ui.esc(ui.relTime(it.createdAt)) + '</span>' +
-        '</div>' +
-      '</div>' +
-      '<div class="d-spot-info">' +
-        '<span class="d-spot-kicker">' + ui.esc(it.category) + ' · ' + ui.esc(it.status) + '</span>' +
-        '<h3 class="d-spot-title">' + ui.esc(it.title) + '</h3>' +
-        '<p class="d-spot-loc"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span>' + ui.esc(it.location) + '</span></p>' +
-        '<div class="d-spot-foot-row">' +
-          reporterLine +
-          '<div class="d-spot-actions">' +
-            primaryCta +
-            '<a class="btn btn-secondary btn-sm" href="browse.html?item=' + encodeURIComponent(it.id) + '">Details</a>' +
+      '<article class="d-spot-card">' +
+        '<div class="d-spot-media-wrap">' +
+          mediaHtml +
+          '<div class="d-spot-float-badges">' +
+            ui.statusBadge(it.status) +
+            '<span class="d-spot-time-pill">' + ui.esc(ui.relTime(it.createdAt)) + '</span>' +
           '</div>' +
         '</div>' +
-      '</div>';
-
-    if (stripEl) {
-      Array.prototype.forEach.call(stripEl.querySelectorAll('.d-spot-thumb'), function (btn, i) {
-        btn.setAttribute('aria-selected', i === spotIdx ? 'true' : 'false');
-      });
-    }
+        '<div class="d-spot-info">' +
+          '<span class="d-spot-kicker">' + ui.esc(it.category) + ' · ' + ui.esc(it.status) + '</span>' +
+          '<h3 class="d-spot-title">' + ui.esc(it.title) + '</h3>' +
+          '<p class="d-spot-loc"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span>' + ui.esc(it.location) + '</span></p>' +
+          '<div class="d-spot-foot-row">' +
+            reporterLine +
+            '<div class="d-spot-actions">' +
+              primaryCta +
+              '<a class="btn btn-secondary btn-sm" href="browse.html?item=' + encodeURIComponent(it.id) + '">Details</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
 
     if (announce && statusEl) {
       statusEl.textContent = 'Showing newly posted item ' + (spotIdx + 1) + ' of ' + spotItems.length + ': ' + it.title;
@@ -420,17 +416,14 @@ QF.onReady(function () {
   function updateDesktopSpotlight(list) {
     var box = document.getElementById('desktop-spotlight');
     var stage = document.getElementById('d-spot-stage');
-    var stripEl = document.getElementById('d-spot-strip');
     var counter = document.getElementById('d-spot-counter');
-    if (!box || !stage || !stripEl) return;
+    if (!box || !stage) return;
 
     if (!list.length) {
       clearTimeout(spotTimer);
       spotItems = [];
       spotSig = 'empty';
       if (counter) counter.textContent = '00 / 00';
-      stripEl.innerHTML = '';
-      stripEl.hidden = true;
       stage.innerHTML =
         '<div class="d-spot-empty">' +
           '<span class="material-symbols-outlined icon-40 text-gold" aria-hidden="true">inventory_2</span>' +
@@ -441,21 +434,11 @@ QF.onReady(function () {
       return;
     }
 
-    stripEl.hidden = false;
     var nextSig = list.map(function (i) { return i.id + ':' + i.status + ':' + (i.photo ? '1' : '0') + ':' + i.title; }).join('|');
     if (nextSig === spotSig) return;
     spotSig = nextSig;
     spotItems = list;
     spotIdx = 0;
-
-    stripEl.innerHTML = list.map(function (it, i) {
-      var thumbVisual = it.photo
-        ? '<img class="d-spot-thumb-img" src="' + ui.esc(it.photo) + '" alt="">'
-        : '<span class="material-symbols-outlined icon-18" aria-hidden="true">' + (D.CATEGORY_ICONS[it.category] || 'inventory_2') + '</span>';
-      return '<button type="button" role="tab" class="d-spot-thumb" data-spot-idx="' + i + '" aria-label="Preview ' + ui.esc(it.title) + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' +
-        thumbVisual +
-      '</button>';
-    }).join('');
 
     showSpotSlide(0, false);
   }
@@ -466,7 +449,6 @@ QF.onReady(function () {
     var prevBtn = document.getElementById('d-spot-prev');
     var nextBtn = document.getElementById('d-spot-next');
     var toggleBtn = document.getElementById('d-spot-toggle');
-    var stripEl = document.getElementById('d-spot-strip');
 
     if (prevBtn) prevBtn.addEventListener('click', function () { showSpotSlide(spotIdx - 1, true); });
     if (nextBtn) nextBtn.addEventListener('click', function () { showSpotSlide(spotIdx + 1, true); });
@@ -477,14 +459,6 @@ QF.onReady(function () {
         toggleBtn.setAttribute('aria-label', spotPaused ? 'Resume auto preview' : 'Pause auto preview');
         toggleBtn.querySelector('.material-symbols-outlined').textContent = spotPaused ? 'play_arrow' : 'pause';
         scheduleSpotTimer();
-      });
-    }
-    if (stripEl) {
-      stripEl.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-spot-idx]');
-        if (!btn) return;
-        var idx = parseInt(btn.getAttribute('data-spot-idx'), 10);
-        if (!isNaN(idx)) showSpotSlide(idx, true);
       });
     }
     box.addEventListener('mouseenter', function () { spotHoverPaused = true; scheduleSpotTimer(); });
