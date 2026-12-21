@@ -17,6 +17,6 @@ window.QF_CONFIG = {
   SUPABASE_ANON_KEY: '',
 
   EMAILJS_PUBLIC_KEY: 'qxdALR9M0Yd3JtvT4',
-  EMAILJS_SERVICE_ID: 'service_xryilgw',
+  EMAILJS_SERVICE_ID: 'service_mlhctl3',
   EMAILJS_TEMPLATE_ID: 'template_ziqk07s'
 };
