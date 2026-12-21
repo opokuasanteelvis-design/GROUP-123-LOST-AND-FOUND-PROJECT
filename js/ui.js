@@ -713,8 +713,8 @@
                 '<p class="body-md" style="margin-top:4px">Your verification code is <strong class="mono-lg text-gold" id="otp-demo-code">------</strong></p>' +
               '</div>' +
               '<div class="otp-inbox-card" id="otp-live-card" role="status" aria-live="polite" hidden>' +
-                '<div class="row gap-xs"><span class="material-symbols-outlined icon-18 text-gold" aria-hidden="true">forward_to_inbox</span><span class="label-sm">Email Sent</span></div>' +
-                '<p class="body-md" style="margin-top:4px">Check your inbox (and Spam folder) for your 6-digit verification code.</p>' +
+                '<div class="row gap-xs"><span class="material-symbols-outlined icon-18 text-gold" aria-hidden="true">forward_to_inbox</span><span class="label-sm" id="otp-live-title">Email Sent</span></div>' +
+                '<p class="body-md" id="otp-live-desc" style="margin-top:4px">Check your inbox (and Spam folder) for your 6-digit verification code.</p>' +
               '</div>' +
 
               '<form id="otp-verify-form" class="stack gap-md" novalidate>' +
@@ -847,8 +847,14 @@
       var liveEmail = !!(QF.email && QF.email.isConfigured && QF.email.isConfigured());
       var sandboxCard = wrap.querySelector('#otp-sandbox-card');
       var liveCard = wrap.querySelector('#otp-live-card');
+      var liveTitle = wrap.querySelector('#otp-live-title');
+      var liveDesc = wrap.querySelector('#otp-live-desc');
       sandboxCard.hidden = liveEmail;
       liveCard.hidden = !liveEmail;
+      if (liveEmail && liveTitle && liveDesc) {
+        liveTitle.textContent = 'Sending Email…';
+        liveDesc.textContent = 'Dispatching your 6-digit verification code to your inbox…';
+      }
       wrap.querySelector('#otp-demo-code').textContent = liveEmail ? '••••••' : pendingOtp.code;
       clearOtpBoxes();
       startOtpCountdown();
@@ -859,9 +865,17 @@
           liveCard.hidden = !isLive;
           wrap.querySelector('#otp-demo-code').textContent = isLive ? '••••••' : (pendingOtp ? pendingOtp.code : '------');
           if (isLive && !r.ok) {
-            otpErr.querySelector('span:last-child').textContent = r.error || 'Could not send OTP email. Verify Gmail settings on Vercel.';
+            if (liveTitle && liveDesc) {
+              liveTitle.textContent = 'Delivery Error';
+              liveDesc.textContent = 'We could not send the verification email. Check the error below and click Resend code.';
+            }
+            otpErr.querySelector('span:last-child').textContent = r.error || 'Could not send verification email. Check your EmailJS settings in js/config.js.';
             otpErr.hidden = false;
             return;
+          }
+          if (isLive && liveTitle && liveDesc) {
+            liveTitle.textContent = 'Email Sent';
+            liveDesc.textContent = 'Check your inbox (and Spam folder) for your 6-digit verification code.';
           }
           var via = (isLive && r.ok) ? 'to your inbox' : '(Sandbox Preview)';
           ui.toast('OTP code sent to ' + (pendingOtp ? pendingOtp.email : '') + ' ' + via, 'mark_email_read');

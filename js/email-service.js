@@ -18,7 +18,11 @@
 
   function hasEmailJs() {
     var c = cfg();
-    return !!(c.EMAILJS_PUBLIC_KEY && c.EMAILJS_SERVICE_ID && c.EMAILJS_TEMPLATE_ID);
+    return !!(
+      String(c.EMAILJS_PUBLIC_KEY || '').trim() &&
+      String(c.EMAILJS_SERVICE_ID || '').trim() &&
+      String(c.EMAILJS_TEMPLATE_ID || '').trim()
+    );
   }
 
   function probeServer() {
@@ -70,13 +74,22 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        service_id: c.EMAILJS_SERVICE_ID,
-        template_id: c.EMAILJS_TEMPLATE_ID,
-        user_id: c.EMAILJS_PUBLIC_KEY,
+        service_id: String(c.EMAILJS_SERVICE_ID || '').trim(),
+        template_id: String(c.EMAILJS_TEMPLATE_ID || '').trim(),
+        user_id: String(c.EMAILJS_PUBLIC_KEY || '').trim(),
         template_params: params
       })
     }).then(function (res) {
-      if (!res.ok) return { ok: false, mode: 'live', error: 'EmailJS HTTP ' + res.status };
+      if (!res.ok) {
+        return res.text().catch(function () { return ''; }).then(function (txt) {
+          var detail = String(txt || '').trim();
+          return {
+            ok: false,
+            mode: 'live',
+            error: detail ? ('EmailJS error (' + res.status + '): ' + detail) : ('EmailJS HTTP ' + res.status)
+          };
+        });
+      }
       return { ok: true, mode: 'live', detail: 'Sent via EmailJS.' };
     }).catch(function (err) {
       return { ok: false, mode: 'live', error: String(err && err.message || err) };
@@ -91,25 +104,53 @@
     });
   }
 
+  function formatExpiryTime(minutesFromNow) {
+    var d = new Date(Date.now() + (minutesFromNow || 5) * 60 * 1000);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
   function sendOtpEmail(email, name, otpCode) {
+    var cleanEmail = String(email || '').trim();
+    var cleanName = String(name || 'Student').trim() || 'Student';
+    var expiryClock = formatExpiryTime(5);
     return sendEmail({
       kind: 'otp',
-      to_email: email,
-      to_name: name || 'Student',
+      to_email: cleanEmail,
+      email: cleanEmail,
+      user_email: cleanEmail,
+      recipient: cleanEmail,
+      to_name: cleanName,
+      name: cleanName,
+      user_name: cleanName,
+      from_name: 'QuadFind Campus Lost & Found',
       otp_code: otpCode,
+      passcode: otpCode,
+      code: otpCode,
+      otp: otpCode,
+      time: expiryClock + ' (5 minutes)',
       subject: 'Your QuadFind Verification Code: ' + otpCode,
       message: 'Your 6-digit QuadFind email verification code is ' + otpCode + '. It expires in 5 minutes.'
     });
   }
 
   function sendClaimNotification(toEmail, itemTitle, itemId, claimantName, answer) {
+    var cleanEmail = String(toEmail || '').trim();
+    var msg = (claimantName || 'A verified member') + ' submitted an ownership check for ' + itemTitle + ': "' + answer + '".';
     return sendEmail({
       kind: 'claim',
-      to_email: toEmail,
+      to_email: cleanEmail,
+      email: cleanEmail,
+      user_email: cleanEmail,
+      recipient: cleanEmail,
       to_name: 'QuadFind Member',
+      name: 'QuadFind Member',
+      from_name: 'QuadFind Campus Lost & Found',
       otp_code: itemId,
+      passcode: itemId,
+      code: itemId,
+      time: formatExpiryTime(60),
       subject: 'New claim on ' + itemTitle,
-      message: (claimantName || 'A verified member') + ' submitted an ownership check for ' + itemTitle + ': "' + answer + '".'
+      message: msg
     });
   }
 
