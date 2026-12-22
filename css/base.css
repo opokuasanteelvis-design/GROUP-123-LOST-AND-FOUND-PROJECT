@@ -199,6 +199,23 @@ button { cursor: pointer; }
   transform: translate3d(0, 0, 0);
 }
 
+/* ---------- GSAP motion layer (js/motion.js) ----------
+   When GSAP is active, it owns entrance choreography, so the
+   legacy CSS entrance keyframes are switched off to avoid
+   double-animating (and replaying on every data poll). */
+.qf-gsap .anim-enter-1,
+.qf-gsap .anim-enter-2,
+.qf-gsap .anim-card-rise { animation: none; }
+.qf-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.qf-word { display: inline-block; will-change: transform; }
+.qf-gsap #desktop-spotlight { will-change: transform; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
