@@ -333,7 +333,7 @@
   }
 
   /* ---------- Tactile press feedback (touch + mouse) ---------- */
-  var PRESS_SEL = '.btn, .btn-pill, .m-tile-btn, .mobile-bar-btn, .m-search-btn, .tab, .chip, .nav-btn, .profile-trigger, .btn-icon';
+  var PRESS_SEL = '.btn, .btn-pill, .m-tile-btn, .mobile-bar-btn, .m-search-btn, .tab, .chip, .nav-btn, .profile-trigger, .btn-icon, .header-icon-btn, .site-nav a';
   function wirePress() {
     var active = null;
     function release() {

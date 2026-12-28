@@ -1529,30 +1529,35 @@
       ['index.html', 'Home', 'index', 'home'],
       ['browse.html', 'Browse', 'browse', 'travel_explore'],
       ['report.html', 'Report', 'report', 'add_location_alt'],
-      ['my-claims.html', 'Account', 'my-claims', 'badge']
+      ['my-claims.html', 'Account', 'my-claims', 'badge'],
+      ['help.html', 'Guide', 'help', 'menu_book']
     ];
     var nav = links.map(function (l) {
       return '<a href="' + l[0] + '"' + (l[2] === page ? ' aria-current="page"' : '') + '>' +
         '<span class="material-symbols-outlined nav-ico" aria-hidden="true">' + l[3] + '</span>' +
         '<span>' + l[1] + '</span></a>';
-    }).join('') +
-      '<button type="button" class="nav-btn" data-action="open-settings">' +
-        '<span class="material-symbols-outlined nav-ico" aria-hidden="true">settings</span>' +
-        '<span>Settings</span></button>';
+    }).join('');
 
     var actions;
     var mobileAccountBtn;
     if (user) {
-      var dotCls = auth.isStudentVerified() ? 'verified-dot' : 'unverified-dot';
-      var dotTitle = auth.isStudentVerified() ? 'Verified student — open Settings' : 'Student verification needed — open Settings';
+      var isVer = auth.isStudentVerified();
+      var dotCls = isVer ? 'verified-dot' : 'unverified-dot';
+      var roleLbl = isVer ? 'Verified' : 'Verify ID';
+      var roleCls = isVer ? 'is-verified' : 'is-unverified';
+      var dotTitle = isVer ? 'Verified student — open Settings' : 'Student verification needed — open Settings';
       actions =
-        '<a class="btn btn-primary btn-pill" href="report.html"><span class="material-symbols-outlined icon-16" aria-hidden="true">add</span>Report item</a>' +
+        '<a class="btn btn-primary btn-pill header-cta-btn" href="report.html"><span class="material-symbols-outlined icon-16" aria-hidden="true">add</span><span>Report item</span></a>' +
         '<button type="button" class="profile-trigger" data-action="open-settings" title="' + dotTitle + '">' +
           ui.avatarHtml(user, 'sm') +
-          '<span class="profile-name">' + ui.esc(user.name.split(' ')[0]) + '</span>' +
-          '<span class="' + dotCls + '" aria-hidden="true"></span>' +
+          '<span class="profile-meta">' +
+            '<span class="profile-name">' + ui.esc(user.name.split(' ')[0]) + '</span>' +
+            '<span class="profile-status ' + roleCls + '"><span class="' + dotCls + '" aria-hidden="true"></span>' + roleLbl + '</span>' +
+          '</span>' +
         '</button>' +
-        '<button type="button" class="btn-nav-ghost" data-action="logout">Log out</button>';
+        '<button type="button" class="header-icon-btn" data-action="logout" aria-label="Log out" title="Log out">' +
+          '<span class="material-symbols-outlined" aria-hidden="true">logout</span>' +
+        '</button>';
       mobileAccountBtn =
         '<button type="button" class="mobile-bar-btn mobile-bar-avatar" data-action="open-settings" aria-label="' + dotTitle + '">' +
           ui.avatarHtml(user, 'sm') +
@@ -1560,8 +1565,12 @@
         '</button>';
     } else {
       actions =
+        '<button type="button" class="header-icon-btn" data-action="open-settings" aria-label="Open Settings" title="Settings">' +
+          '<span class="material-symbols-outlined" aria-hidden="true">settings</span>' +
+        '</button>' +
+        '<span class="header-v-divider" aria-hidden="true"></span>' +
         '<button type="button" class="btn-nav-ghost" data-action="open-auth" data-mode="login">Log in</button>' +
-        '<button type="button" class="btn btn-primary btn-pill" data-action="open-auth" data-mode="signup">Create account</button>';
+        '<button type="button" class="btn btn-primary btn-pill header-cta-btn" data-action="open-auth" data-mode="signup"><span>Create account</span><span class="material-symbols-outlined icon-16" aria-hidden="true">arrow_forward</span></button>';
       mobileAccountBtn =
         '<button type="button" class="mobile-bar-btn" data-action="open-auth" data-mode="login" aria-label="Account sign in">' +
           '<span class="material-symbols-outlined" aria-hidden="true">account_circle</span>' +
@@ -1582,9 +1591,13 @@
         '</div>' +
         '<div class="bar desktop-bar">' +
           '<a class="brand" href="index.html">' +
-            '<span class="gold-dot" aria-hidden="true"></span>' +
-            '<img class="brand-logo" src="assets/logo-mark.png?v=2" alt="QuadFind logo" width="32" height="32">' +
-            '<span class="brand-name">QUADFIND</span>' +
+            '<span class="brand-logo-frame">' +
+              '<img class="brand-logo" src="assets/logo-mark.png?v=2" alt="QuadFind logo" width="34" height="34">' +
+            '</span>' +
+            '<span class="brand-text">' +
+              '<span class="brand-name">QUADFIND</span>' +
+              '<span class="brand-sub">CAMPUS LOST <em>&amp; FOUND</em></span>' +
+            '</span>' +
           '</a>' +
           '<nav class="site-nav app" aria-label="Primary navigation">' + nav + '</nav>' +
           '<div class="header-actions">' + actions + '</div>' +
