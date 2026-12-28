@@ -589,7 +589,7 @@
         '<div class="auth-loader-box">' +
           '<div class="auth-loader-ring" aria-hidden="true">' +
             '<span class="auth-loader-spin"></span>' +
-            '<img src="assets/logo-mark.png" alt="" width="48" height="48">' +
+            '<img src="assets/logo-mark.png?v=2" alt="" width="48" height="48">' +
           '</div>' +
           '<h3 class="headline-md auth-loader-title" id="qf-loader-title"></h3>' +
           '<p class="body-md muted auth-loader-sub" id="qf-loader-sub"></p>' +
@@ -653,7 +653,7 @@
       '<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-heading">' +
         '<div>' +
           '<div class="row between" style="margin-bottom:20px">' +
-            '<div class="row gap-sm"><span class="gold-dot" aria-hidden="true"></span><img class="brand-logo sm" src="assets/logo-mark.png" alt="" width="28" height="28"><h2 id="drawer-heading" class="headline-md">Student account</h2></div>' +
+            '<div class="row gap-sm"><span class="gold-dot" aria-hidden="true"></span><img class="brand-logo sm" src="assets/logo-mark.png?v=2" alt="" width="28" height="28"><h2 id="drawer-heading" class="headline-md">Student account</h2></div>' +
             '<button type="button" class="btn-icon" data-action="close-auth" aria-label="Close dialog"><span class="material-symbols-outlined icon-18" aria-hidden="true">close</span></button>' +
           '</div>' +
 
@@ -1495,7 +1495,7 @@
         '<div>' +
           '<div class="row between mnav-head">' +
             '<div class="row gap-sm">' +
-              '<img class="brand-logo sm" src="assets/logo-mark.png" alt="" width="24" height="24">' +
+              '<img class="brand-logo sm" src="assets/logo-mark.png?v=2" alt="" width="24" height="24">' +
               '<h2 id="mnav-heading" class="headline-md">QuadFind</h2>' +
             '</div>' +
             '<button type="button" class="btn-icon" data-action="close-mobile-nav" aria-label="Close navigation menu">' +
@@ -1574,14 +1574,17 @@
           '<button type="button" class="mobile-bar-btn" data-action="open-mobile-nav" aria-label="Open navigation menu">' +
             '<span class="material-symbols-outlined" aria-hidden="true">menu</span>' +
           '</button>' +
-          '<a class="mobile-bar-brand" href="index.html">QuadFind</a>' +
+          '<a class="mobile-bar-brand" href="index.html">' +
+            '<img class="brand-logo sm" src="assets/logo-mark.png?v=2" alt="QuadFind logo" width="24" height="24">' +
+            '<span>QuadFind</span>' +
+          '</a>' +
           mobileAccountBtn +
         '</div>' +
         '<div class="bar desktop-bar">' +
           '<a class="brand" href="index.html">' +
             '<span class="gold-dot" aria-hidden="true"></span>' +
-            '<img class="brand-logo" src="assets/logo-mark.png" alt="QuadFind logo" width="32" height="32">' +
-            '<span class="brand-name">QUAD FIND</span>' +
+            '<img class="brand-logo" src="assets/logo-mark.png?v=2" alt="QuadFind logo" width="32" height="32">' +
+            '<span class="brand-name">QUADFIND</span>' +
           '</a>' +
           '<nav class="site-nav app" aria-label="Primary navigation">' + nav + '</nav>' +
           '<div class="header-actions">' + actions + '</div>' +
@@ -1606,7 +1609,7 @@
         '<a class="footer-dot-link" href="help.html"><span class="gold-dot sm" aria-hidden="true"></span>Help</a>';
     host.innerHTML =
       '<footer class="site-footer"><div class="footer-bar">' +
-        '<div class="row gap-sm"><img class="brand-logo xs" src="assets/logo-mark.png" alt="" width="20" height="20"><span class="brand-name sm">QUAD FIND</span><span class="body-sm muted">Campus Lost &amp; Found</span></div>' +
+        '<div class="row gap-sm"><img class="brand-logo xs" src="assets/logo-mark.png?v=2" alt="" width="20" height="20"><span class="brand-name sm">QUADFIND</span><span class="body-sm muted">Campus Lost &amp; Found</span></div>' +
         '<div class="row wrap gap-lg">' + right + '</div>' +
       '</div></footer>';
   };

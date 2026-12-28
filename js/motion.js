@@ -67,7 +67,7 @@
       });
     };
     if (!ST) { reveal(targets); return []; }
-    return ST.batch(targets, { start: 'top 92%', once: true, onEnter: reveal });
+    return ST.batch(targets, { start: 'clamp(top 92%)', once: true, onEnter: reveal });
   }
 
   /* ---------- Header (desktop bar / mobile app bar) ---------- */

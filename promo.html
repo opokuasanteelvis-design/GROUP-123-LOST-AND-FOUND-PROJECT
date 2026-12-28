@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QuadFind — 30s Launch Promo</title>
-  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <link rel="icon" type="image/png" href="assets/logo-mark.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -127,8 +127,8 @@
     .ring.r2 { inset: -34px; border-style: solid; border-color: rgba(192, 132, 252, 0.25); animation-direction: reverse; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .reveal-emblem img {
-      width: 100%; height: 100%; border-radius: 26px;
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.16);
+      width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.65));
     }
 
     /* Scene 3: OTP & Profile Card */
@@ -269,7 +269,7 @@
       <div class="reveal-emblem">
         <span class="ring"></span>
         <span class="ring r2"></span>
-        <img src="assets/logo-mark.png" alt="QuadFind logo">
+        <img src="assets/logo-mark.png?v=2" alt="QuadFind logo">
       </div>
       <span class="kicker">Introducing QuadFind</span>
       <h2 class="headline">One verified hub for your <span class="gold">entire campus.</span></h2>
@@ -335,8 +335,8 @@
     <!-- Scene 5: 24.5s - 30s (End Card) -->
     <section class="scene" data-start="24.5" data-end="30.5">
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
-        <img src="assets/logo-mark.png" alt="QuadFind" width="56" height="56" style="border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,0.5)">
-        <span style="font-family:var(--font-display);font-size:clamp(24px,2.6vw,36px);font-weight:700;letter-spacing:2px">QUAD FIND</span>
+        <img src="assets/logo-mark.png?v=2" alt="QuadFind" width="56" height="56" style="object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,0.5))">
+        <span style="font-family:var(--font-display);font-size:clamp(24px,2.6vw,36px);font-weight:700;letter-spacing:2px">QUADFIND</span>
       </div>
       <h2 class="headline">Find it before your <span class="gold">next class.</span></h2>
       <a class="cta-pill" href="index.html">Open your account <span class="material-symbols-outlined">arrow_forward</span></a>
