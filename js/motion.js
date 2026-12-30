@@ -298,7 +298,7 @@
   }
 
   function watchLists() {
-    if (page === 'browse') watchList('#items-grid', { y: 30, scale: 0.97 });
+    if (page === 'browse') watchList('#items-grid', { y: 24, scale: 0.98, immediate: true });
     if (page === 'my-claims') {
       watchList('#claims-list', { y: 22 });
       watchList('#reports-list', { y: 22 });
