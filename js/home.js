@@ -386,6 +386,7 @@ QF.onReady(function () {
           '<div class="d-spot-foot-row">' +
             reporterLine +
             '<div class="d-spot-actions">' +
+              ui.shareBarHtml(it, { compact: true }) +
               primaryCta +
               '<a class="btn btn-secondary btn-sm" href="browse.html?item=' + encodeURIComponent(it.id) + '">Details</a>' +
             '</div>' +

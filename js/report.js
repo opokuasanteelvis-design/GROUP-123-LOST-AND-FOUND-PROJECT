@@ -18,8 +18,60 @@ QF.onReady(function () {
     photoWrap: $('photo-upload-wrap'), detailsField: $('details-field'),
     details: $('details'), question: $('question'), questionField: $('question-field'),
     photo: $('photo'), preview: $('photo-preview'), uploadLabel: $('upload-label'),
-    alerts: $('alerts'), alertEmail: $('alert-email'), error: $('form-error'), notice: $('login-notice')
+    alerts: $('alerts'), alertEmail: $('alert-email'), error: $('form-error'), notice: $('login-notice'),
+    liveMatches: $('live-matches'), liveMatchesTitle: $('live-matches-title'),
+    liveMatchesSub: $('live-matches-sub'), liveMatchesList: $('live-matches-list'),
+    successShare: $('success-share'), successShareActions: $('success-share-actions'),
+    successMatches: $('success-matches'), successMatchesTitle: $('success-matches-title'),
+    successMatchesSub: $('success-matches-sub'), successMatchesList: $('success-matches-list')
   };
+
+  /* ---------- live smart Lost <-> Found match suggestions ---------- */
+  var liveMatchTimer = null;
+
+  function updateLiveMatches() {
+    if (!el.liveMatches || !el.liveMatchesList || !D.findMatches) return;
+    var title = (el.title.value || '').trim();
+    var bldg = (el.building.value || '').trim();
+    var details = (el.details.value || '').trim();
+    if (title.length < 3 && bldg.length < 3 && details.length < 5) {
+      el.liveMatches.hidden = true;
+      el.liveMatchesList.innerHTML = '';
+      return;
+    }
+    var draft = {
+      status: mode === 'found' ? 'Found' : 'Lost',
+      title: title,
+      category: category,
+      building: bldg,
+      location: el.spot.value ? (el.spot.value.trim() + ', ' + bldg) : bldg,
+      details: details
+    };
+    var matches = D.findMatches(draft, { limit: 3 });
+    if (!matches.length) {
+      el.liveMatches.hidden = true;
+      el.liveMatchesList.innerHTML = '';
+      return;
+    }
+    var opposite = mode === 'found' ? 'lost alerts' : 'found items';
+    el.liveMatchesTitle.textContent = matches.length === 1
+      ? ('1 possible matching ' + (mode === 'found' ? 'lost alert' : 'found item') + ' already posted')
+      : (matches.length + ' possible matching ' + opposite + ' already posted');
+    el.liveMatchesSub.textContent = mode === 'found'
+      ? 'Check if one of these students already reported losing this item.'
+      : 'Someone may have already found your item — check these posts before submitting.';
+    el.liveMatchesList.innerHTML = ui.renderMatchesHtml(matches);
+    el.liveMatches.hidden = false;
+  }
+
+  function scheduleLiveMatches() {
+    clearTimeout(liveMatchTimer);
+    liveMatchTimer = setTimeout(updateLiveMatches, 220);
+  }
+
+  [el.title, el.building, el.spot, el.details].forEach(function (inp) {
+    if (inp) inp.addEventListener('input', scheduleLiveMatches);
+  });
 
   /* ---------- populate location suggestions & pickup desks ---------- */
   D.DESKS.forEach(function (d) {
@@ -54,6 +106,7 @@ QF.onReady(function () {
     Array.prototype.forEach.call($('cat-chips').querySelectorAll('.chip'), function (x) {
       x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
     });
+    updateLiveMatches();
   });
 
   /* ---------- photo vs written description toggle ---------- */
@@ -126,6 +179,7 @@ QF.onReady(function () {
     }
     requestAnimationFrame(function () { ui.syncTabGlider(el.mediaTabs, true); });
     modeReady = true;
+    updateLiveMatches();
   }
   ['mode-lost', 'mode-found'].forEach(function (id) {
     $(id).addEventListener('click', function () { setMode($(id).getAttribute('data-mode')); });
@@ -287,6 +341,29 @@ QF.onReady(function () {
       : (el.alerts.checked
           ? 'Your alert for \u201C' + s.title + '\u201D near ' + s.building + ' is live. We\u2019ll email ' + user.email + ' when someone responds.'
           : '\u201C' + s.title + '\u201D (lost near ' + s.building + ') is now live on the campus feed.');
+
+    if (el.successShare && el.successShareActions && res.item) {
+      el.successShareActions.innerHTML = ui.shareBarHtml(res.item);
+      el.successShare.hidden = false;
+    }
+
+    if (el.successMatches && el.successMatchesList && res.item && D.findMatches) {
+      var postMatches = D.findMatches(res.item, { limit: 3 });
+      if (postMatches.length) {
+        el.successMatchesTitle.textContent = found
+          ? 'Possible matching lost alerts (' + postMatches.length + ')'
+          : 'Possible matching found items (' + postMatches.length + ')';
+        el.successMatchesSub.textContent = found
+          ? 'A student may have already reported losing this — view to notify them.'
+          : 'Someone may have already turned this in — inspect to claim it.';
+        el.successMatchesList.innerHTML = ui.renderMatchesHtml(postMatches);
+        el.successMatches.hidden = false;
+      } else {
+        el.successMatches.hidden = true;
+        el.successMatchesList.innerHTML = '';
+      }
+    }
+
     el.card.hidden = true;
     el.success.hidden = false;
     el.success.classList.remove('anim-pop');
@@ -304,6 +381,9 @@ QF.onReady(function () {
     setMediaMode('photo', false);
     el.success.hidden = true;
     el.card.hidden = false;
+    if (el.liveMatches) { el.liveMatches.hidden = true; el.liveMatchesList.innerHTML = ''; }
+    if (el.successMatches) { el.successMatches.hidden = true; el.successMatchesList.innerHTML = ''; }
+    if (el.successShare) { el.successShare.hidden = true; el.successShareActions.innerHTML = ''; }
     el.title.focus();
   });
 

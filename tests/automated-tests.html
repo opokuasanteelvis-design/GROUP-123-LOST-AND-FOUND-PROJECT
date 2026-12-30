@@ -75,14 +75,30 @@
       var added = D.addItem({ title: 'Scientific Calculator', status: 'Found', category: 'Electronics', building: 'Science Library', location: 'Room 201', details: 'Black cover', question: 'What initials are on the back?', reporter: 'kofi@campus.edu', reporterName: 'Kofi A. Mensah' });
       assert('AT-10', 'Creates found item with #QF-1001 ID', added.ok && added.item.id === '#QF-1001', 'id=' + added.item.id);
 
-      /* 7. Claim submission & reporter approval */
+      /* 7. Claim submission, incoming pending count badge & reporter approval */
       var cl = D.addClaim({ itemId: '#QF-1001', email: 'ama@campus.edu', claimantName: 'Ama', type: 'claim', answer: 'Initials KM' });
       assert('AT-11', 'Creates pending ownership claim', cl && cl.status === 'Pending' && D.findClaim('#QF-1001', 'ama@campus.edu') !== null, 'claimId=' + cl.id);
+      assert('AT-15', 'Pending incoming claim counter reflects unread claims for reporter', D.getPendingIncomingCount('kofi@campus.edu') === 1 && D.getPendingIncomingCount('ama@campus.edu') === 0, 'reporterPending=1, claimantPending=0');
       D.updateClaim(cl.id, { status: 'Approved' });
       D.updateItem('#QF-1001', { status: 'Returned' });
       assert('AT-12', 'Approving claim marks item as Returned', D.getItem('#QF-1001').status === 'Returned', 'status=Returned');
+      assert('AT-16', 'Pending incoming claim counter drops to 0 once claim is resolved', D.getPendingIncomingCount('kofi@campus.edu') === 0, 'reporterPending=0');
 
-      /* 8. External EmailJS adapter sandbox mode */
+      /* 8. Smart Lost <-> Found auto-matching engine */
+      var foundPods = D.addItem({ title: 'Black AirPods Pro Case', status: 'Found', category: 'Electronics', building: 'Opoku Ware Hall', location: 'Opoku Ware Hall', details: 'Matte black silicone cover', reporter: 'kofi@campus.edu', reporterName: 'Kofi' });
+      var foundKeys = D.addItem({ title: 'Silver Hostel Keys', status: 'Found', category: 'IDs & Keys', building: 'First Gate Security Checkpoint', location: 'First Gate Security Checkpoint', details: 'Blue lanyard', reporter: 'kofi@campus.edu', reporterName: 'Kofi' });
+      var lostQuery = { status: 'Lost', title: 'AirPods Pro Earbuds', category: 'Electronics', building: 'Opoku Ware Hall', location: 'Opoku Ware Hall', details: 'Black silicone case' };
+      var matches = D.findMatches(lostQuery, { limit: 3 });
+      assert('AT-17', 'Smart matcher finds opposite-status matches and ignores Returned/unrelated items', matches.length === 1 && matches[0].item.id === foundPods.item.id && matches[0].score >= 65, 'topMatch=' + (matches[0] ? matches[0].item.id + ' (' + matches[0].score + ')' : 'none'));
+
+      /* 9. One-click share URL & WhatsApp share helpers */
+      var itemUrl = ui.getItemUrl(foundPods.item.id);
+      var waUrl = ui.getWhatsAppShareUrl(foundPods.item);
+      assert('AT-18', 'Share helpers build encoded item deep link and WhatsApp URL', itemUrl.indexOf('browse.html?item=' + encodeURIComponent(foundPods.item.id)) !== -1 && waUrl.indexOf('https://wa.me/?text=') === 0 && waUrl.indexOf(encodeURIComponent(foundPods.item.title)) !== -1, 'waUrl ready');
+      D.deleteItem(foundPods.item.id);
+      D.deleteItem(foundKeys.item.id);
+
+      /* 10. External EmailJS adapter sandbox mode */
       QF.email.sendOtpEmail('kofi@campus.edu', 'Kofi', '482917').then(function (emailRes) {
         assert('AT-13', 'EmailJS adapter sends OTP cleanly (live or sandbox)', emailRes && emailRes.ok === true, 'mode=' + (emailRes && emailRes.mode));
 

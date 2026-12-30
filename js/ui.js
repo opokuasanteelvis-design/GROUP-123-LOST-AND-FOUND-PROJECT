@@ -59,6 +59,130 @@
     return '<span class="thumb mini" data-cat="' + ui.esc(item.category) + '" aria-hidden="true"><span class="material-symbols-outlined">' + icon + '</span></span>';
   };
 
+  /* ---------- One-click Share (Copy Link / WhatsApp / Web Share API) ---------- */
+  ui.getItemUrl = function (itemId) {
+    var encoded = encodeURIComponent(String(itemId || ''));
+    if (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+      var basePath = window.location.pathname.replace(/[^/]*$/, '');
+      return window.location.origin + basePath + 'browse.html?item=' + encoded;
+    }
+    return 'https://quadfind.vercel.app/browse.html?item=' + encoded;
+  };
+
+  ui.buildShareText = function (item) {
+    if (!item) return '';
+    var tag = item.status === 'Lost' ? 'Lost Item' : (item.status === 'Found' ? 'Found Item' : 'Returned Item');
+    var loc = item.location || item.building || 'Campus';
+    return 'QuadFind Campus Alert [' + tag + ']: ' + item.title + ' — ' + loc + '. View or respond here: ' + ui.getItemUrl(item.id);
+  };
+
+  ui.getWhatsAppShareUrl = function (item) {
+    return 'https://wa.me/?text=' + encodeURIComponent(ui.buildShareText(item));
+  };
+
+  function copyTextFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  ui.copyItemLink = function (itemId) {
+    var url = ui.getItemUrl(itemId);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(url).then(function () {
+        ui.toast('Item link copied to clipboard.', 'link');
+      }).catch(function () {
+        var ok = copyTextFallback(url);
+        ui.toast(ok ? 'Item link copied to clipboard.' : 'Copy this link: ' + url, ok ? 'link' : 'info');
+      });
+    } else {
+      var ok = copyTextFallback(url);
+      ui.toast(ok ? 'Item link copied to clipboard.' : 'Copy this link: ' + url, ok ? 'link' : 'info');
+    }
+  };
+
+  ui.shareItemNative = function (itemId) {
+    var item = D.getItem(itemId);
+    if (!item) { ui.copyItemLink(itemId); return; }
+    var url = ui.getItemUrl(item.id);
+    if (navigator.share && typeof navigator.share === 'function') {
+      navigator.share({
+        title: 'QuadFind: ' + item.title,
+        text: 'QuadFind Campus Alert [' + item.status + ']: ' + item.title + ' — ' + (item.location || item.building),
+        url: url
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        ui.copyItemLink(item.id);
+      });
+    } else {
+      ui.copyItemLink(item.id);
+    }
+  };
+
+  ui.shareBarHtml = function (item, opts) {
+    if (!item || !item.id) return '';
+    opts = opts || {};
+    var waUrl = ui.getWhatsAppShareUrl(item);
+    var compact = !!opts.compact;
+    if (compact) {
+      return '<div class="card-share-group">' +
+        '<button type="button" class="share-icon-btn" data-action="copy-item-link" data-item-id="' + ui.esc(item.id) + '" title="Copy item link" aria-label="Copy link for ' + ui.esc(item.title) + '">' +
+          '<span class="material-symbols-outlined icon-16" aria-hidden="true">link</span>' +
+        '</button>' +
+        '<a class="share-icon-btn share-icon-btn--wa" href="' + ui.esc(waUrl) + '" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp" aria-label="Share ' + ui.esc(item.title) + ' on WhatsApp">' +
+          '<span class="material-symbols-outlined icon-16" aria-hidden="true">share</span>' +
+        '</a>' +
+      '</div>';
+    }
+    var nativeBtn = (typeof navigator !== 'undefined' && typeof navigator.share === 'function')
+      ? '<button type="button" class="btn btn-secondary btn-sm" data-action="native-share-item" data-item-id="' + ui.esc(item.id) + '"><span class="material-symbols-outlined icon-16" aria-hidden="true">ios_share</span><span>More</span></button>'
+      : '';
+    return '<div class="share-actions">' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-action="copy-item-link" data-item-id="' + ui.esc(item.id) + '"><span class="material-symbols-outlined icon-16" aria-hidden="true">link</span><span>Copy link</span></button>' +
+      '<a class="btn btn-whatsapp btn-sm" href="' + ui.esc(waUrl) + '" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined icon-16" aria-hidden="true">chat</span><span>Share on WhatsApp</span></a>' +
+      nativeBtn +
+    '</div>';
+  };
+
+  /* ---------- Smart Lost <-> Found Match List Renderer ---------- */
+  ui.renderMatchesHtml = function (matches, opts) {
+    if (!matches || !matches.length) return '';
+    opts = opts || {};
+    var interactive = !!opts.drawerSwitch;
+    return matches.map(function (m) {
+      var it = m.item;
+      var tierCls = m.score >= 65 ? 'is-strong' : (m.score >= 42 ? 'is-good' : 'is-possible');
+      var reasonText = m.reasons && m.reasons.length ? m.reasons.slice(0, 2).join(' \u00B7 ') : it.category;
+      var actionHtml = interactive
+        ? '<button type="button" class="btn btn-secondary btn-sm" data-open-match="' + ui.esc(it.id) + '">Inspect</button>'
+        : '<a class="btn btn-secondary btn-sm" href="browse.html?item=' + encodeURIComponent(it.id) + '">View</a>';
+      return '<article class="match-row">' +
+        '<div class="match-row-left">' +
+          ui.miniMedia(it) +
+          '<div class="match-row-meta">' +
+            '<div class="match-row-head">' +
+              '<span class="match-score-pill ' + tierCls + '">' + ui.esc(m.label) + '</span>' +
+              ui.statusBadge(it.status) +
+            '</div>' +
+            '<h4 class="match-row-title">' + ui.esc(it.title) + '</h4>' +
+            '<p class="match-row-sub">' + ui.esc(it.building || it.location) + ' \u00B7 ' + ui.esc(ui.relTime(it.createdAt)) + '</p>' +
+            '<p class="match-row-reason">' + ui.esc(reasonText) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="match-row-action">' + actionHtml + '</div>' +
+      '</article>';
+    }).join('');
+  };
+
   /* ---------- full-screen zoomable lightbox for item images ---------- */
   var lightboxEl = null, lightboxZoomed = false;
 
@@ -1466,10 +1590,17 @@
       ['help.html', 'Help & campus guide', 'help', page === 'help']
     ];
 
+    var pendingCount = user && D.getPendingIncomingCount ? D.getPendingIncomingCount(user.email) : 0;
+    var badgeLabel = pendingCount > 99 ? '99+' : String(pendingCount);
+    var mnavBadge = pendingCount > 0
+      ? '<span class="nav-notif-badge mnav-notif-badge" aria-label="' + pendingCount + ' pending incoming ' + (pendingCount === 1 ? 'claim' : 'claims') + '">' + badgeLabel + '</span>'
+      : '';
+
     var linksHtml = navItems.map(function (item) {
+      var extraBadge = item[0] === 'my-claims.html' ? mnavBadge : '';
       return '<a class="mnav-link' + (item[3] ? ' is-active' : '') + '" href="' + item[0] + '"' + (item[3] ? ' aria-current="page"' : '') + '>' +
         '<span class="material-symbols-outlined icon-20" aria-hidden="true">' + item[2] + '</span>' +
-        '<span>' + item[1] + '</span></a>';
+        '<span>' + item[1] + '</span>' + extraBadge + '</a>';
     }).join('');
 
     host.innerHTML =
@@ -1524,6 +1655,8 @@
     if (!host) return;
     var page = document.body.dataset.page;
     var user = auth.current();
+    var pendingCount = user && D.getPendingIncomingCount ? D.getPendingIncomingCount(user.email) : 0;
+    var badgeLabel = pendingCount > 99 ? '99+' : String(pendingCount);
 
     var links = [
       ['index.html', 'Home', 'index', 'home'],
@@ -1533,9 +1666,12 @@
       ['help.html', 'Guide', 'help', 'menu_book']
     ];
     var nav = links.map(function (l) {
+      var badgeHtml = (l[2] === 'my-claims' && pendingCount > 0)
+        ? '<span class="nav-notif-badge" title="' + pendingCount + ' pending incoming ' + (pendingCount === 1 ? 'claim' : 'claims') + '" aria-label="' + pendingCount + ' pending incoming ' + (pendingCount === 1 ? 'claim' : 'claims') + '">' + badgeLabel + '</span>'
+        : '';
       return '<a href="' + l[0] + '"' + (l[2] === page ? ' aria-current="page"' : '') + '>' +
         '<span class="material-symbols-outlined nav-ico" aria-hidden="true">' + l[3] + '</span>' +
-        '<span>' + l[1] + '</span></a>';
+        '<span>' + l[1] + '</span>' + badgeHtml + '</a>';
     }).join('');
 
     var actions;
@@ -1577,11 +1713,16 @@
         '</button>';
     }
 
+    var mobileMenuBadge = pendingCount > 0
+      ? '<span class="mobile-menu-notif-badge" aria-label="' + pendingCount + ' pending incoming ' + (pendingCount === 1 ? 'claim' : 'claims') + '">' + badgeLabel + '</span>'
+      : '';
+
     host.innerHTML =
       '<header class="site-header">' +
         '<div class="mobile-bar">' +
           '<button type="button" class="mobile-bar-btn" data-action="open-mobile-nav" aria-label="Open navigation menu">' +
             '<span class="material-symbols-outlined" aria-hidden="true">menu</span>' +
+            mobileMenuBadge +
           '</button>' +
           '<a class="mobile-bar-brand" href="index.html">' +
             '<img class="brand-logo sm" src="assets/logo-mark.png?v=2" alt="QuadFind logo" width="24" height="24">' +
@@ -1657,8 +1798,18 @@
         ui.openImage(item.photo, item.title, item.status + ' \u00B7 ' + item.building);
       }
     }
+    else if (a === 'copy-item-link') {
+      ui.copyItemLink(t.getAttribute('data-item-id'));
+    }
+    else if (a === 'native-share-item') {
+      ui.shareItemNative(t.getAttribute('data-item-id'));
+    }
     else if (a === 'logout') auth.logOut();
     else if (a === 'forgot') ui.toast('Password reset will connect to campus SSO in Phase 2.', 'lock_reset');
+  });
+
+  document.addEventListener('qf:datasync', function () {
+    if (ui.isReady) ui.renderHeader();
   });
 
   /* ---------- init ---------- */
