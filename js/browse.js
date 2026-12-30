@@ -140,7 +140,8 @@ QF.onReady(function () {
         '<span class="mono-sm muted">' + ui.esc(ui.relTime(it.createdAt)) + '</span></div>' +
         '<h2 class="item-title">' + ui.esc(it.title) + '</h2>' +
         '<p class="item-desc">' + ui.esc(it.location) + '</p></div>' +
-        '<footer class="item-foot"><span class="label-sm muted">' + ui.esc(it.building) + '</span>' + action + '</footer></article>';
+        '<footer class="item-foot"><span class="label-sm muted">' + ui.esc(it.building) + '</span>' +
+        '<div class="item-foot-actions">' + ui.shareBarHtml(it, { compact: true }) + action + '</div></footer></article>';
     }).join('');
   }
 
@@ -158,6 +159,7 @@ QF.onReady(function () {
     title: document.getElementById('claim-title'),
     meta: document.getElementById('claim-meta'),
     details: document.getElementById('claim-details'),
+    share: document.getElementById('claim-share'),
     form: document.getElementById('claim-form'),
     label: document.getElementById('claim-label'),
     question: document.getElementById('claim-question'),
@@ -165,11 +167,24 @@ QF.onReady(function () {
     error: document.getElementById('claim-error'),
     submit: document.getElementById('claim-submit'),
     feedback: document.getElementById('claim-feedback'),
+    matchesBox: document.getElementById('claim-matches'),
+    matchesTitle: document.getElementById('claim-matches-title'),
+    matchesSub: document.getElementById('claim-matches-sub'),
+    matchesList: document.getElementById('claim-matches-list'),
     foot: document.getElementById('claim-foot')
   };
   var current = null;
 
   document.getElementById('claim-close').addEventListener('click', function () { drawer.close(); });
+
+  if (c.matchesList) {
+    c.matchesList.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-open-match]');
+      if (!btn) return;
+      var matchId = btn.getAttribute('data-open-match');
+      if (matchId) openClaim(matchId);
+    });
+  }
 
   function showFeedback(text) {
     c.feedback.querySelector('span:last-child').textContent = text;
@@ -194,6 +209,26 @@ QF.onReady(function () {
     c.meta.textContent = item.location + ' \u00B7 ' + ui.relTime(item.createdAt);
     c.details.textContent = item.details || '';
     c.details.hidden = !item.details || !item.photo;
+    if (c.share) {
+      c.share.innerHTML = ui.shareBarHtml(item);
+      c.share.hidden = false;
+    }
+    if (c.matchesBox && c.matchesList && D.findMatches) {
+      var matches = D.findMatches(item, { limit: 3 });
+      if (matches.length) {
+        c.matchesTitle.textContent = isLead
+          ? ('Possible matching found items (' + matches.length + ')')
+          : ('Possible matching lost alerts (' + matches.length + ')');
+        c.matchesSub.textContent = isLead
+          ? 'Found reports on campus that resemble this lost item.'
+          : 'Lost alerts from students looking for a similar item.';
+        c.matchesList.innerHTML = ui.renderMatchesHtml(matches, { drawerSwitch: true });
+        c.matchesBox.hidden = false;
+      } else {
+        c.matchesBox.hidden = true;
+        c.matchesList.innerHTML = '';
+      }
+    }
     c.answer.value = '';
     c.error.hidden = true;
     c.feedback.hidden = true;
@@ -217,6 +252,8 @@ QF.onReady(function () {
     if (user && D.findClaim(item.id, user.email)) {
       showFeedback(isLead ? 'You already sent a location update for this item.' : 'You already submitted a claim on this item.');
     }
+    var panel = drawer.el && drawer.el.querySelector('.drawer');
+    if (panel) panel.scrollTop = 0;
     drawer.open();
   }
 
@@ -253,4 +290,5 @@ QF.onReady(function () {
   if (wanted) ui.requireVerifiedStudent(function () { openClaim(wanted); }, 'Verify as a student in Settings to claim this item.');
 
   document.addEventListener('qf:authchange', apply);
+  document.addEventListener('qf:datasync', apply);
 });

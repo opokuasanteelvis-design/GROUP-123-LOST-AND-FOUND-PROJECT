@@ -46,5 +46,11 @@ Assert-Test 'CLI-05' 'OTP verification, profile avatar cropper, and EmailJS call
 $hasAssets = (Test-Path (Join-Path $root 'assets\logo-mark.png')) -and (Test-Path (Join-Path $root 'assets\site-bg.jpg'))
 Assert-Test 'CLI-06' 'Brand logo mark and background assets exist' $hasAssets 'assets/logo-mark.png, assets/site-bg.jpg'
 
+$hasSmartMatches = ($storage -match 'findMatches') -and ($storage -match 'getPendingIncomingCount')
+Assert-Test 'CLI-07' 'Smart Lost/Found matcher and pending claim counter exist in storage.js' $hasSmartMatches 'js/storage.js'
+
+$hasShareAndBadge = ($ui -match 'getWhatsAppShareUrl') -and ($ui -match 'copyItemLink') -and ($ui -match 'nav-notif-badge')
+Assert-Test 'CLI-08' 'One-click share helpers and incoming claim notification badge exist in ui.js' $hasShareAndBadge 'js/ui.js'
+
 Write-Output ("`nSummary: {0} passed, {1} failed" -f $passed, $failed)
 if ($failed -gt 0) { exit 1 }

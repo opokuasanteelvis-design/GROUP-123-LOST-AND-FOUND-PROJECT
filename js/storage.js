@@ -63,6 +63,12 @@
       return false;
     }
   }
+  function emitDataChange() {
+    if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('qf:datasync'));
+    }
+  }
+
   function markSynced(kind, id) {
     var m = read(KEYS.synced, { users: {}, items: {}, claims: {} });
     if (!m[kind]) m[kind] = {};
@@ -313,6 +319,7 @@
         date_seen: item.dateSeen, time_of_day: item.timeOfDay
       }
     });
+    emitDataChange();
     return { ok: true, item: item, photoDropped: photoDropped };
   }
   function updateItem(id, patch) {
@@ -323,6 +330,7 @@
         write(KEYS.items, items);
         apiPost({ op: 'update_item', id: id, patch: patch });
         sbFetch('qf_items?id=eq.' + encodeURIComponent(id), { method: 'PATCH', prefer: 'return=minimal', body: patch });
+        emitDataChange();
         return items[i];
       }
     }
@@ -333,6 +341,7 @@
     write(KEYS.claims, getAllClaims().filter(function (c) { return c.itemId !== id; }));
     apiPost({ op: 'delete_item', id: id });
     sbFetch('qf_items?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+    emitDataChange();
   }
 
   /* ---------- users & profile photos ---------- */
@@ -479,6 +488,7 @@
         answer: claim.answer, status: claim.status, created_at: claim.createdAt
       }
     });
+    emitDataChange();
     return claim;
   }
   function updateClaim(id, patch) {
@@ -489,6 +499,7 @@
         write(KEYS.claims, all);
         apiPost({ op: 'update_claim', id: id, patch: patch });
         sbFetch('qf_claims?id=eq.' + encodeURIComponent(id), { method: 'PATCH', prefer: 'return=minimal', body: patch });
+        emitDataChange();
         return all[i];
       }
     }
@@ -498,6 +509,147 @@
     write(KEYS.claims, getAllClaims().filter(function (c) { return c.id !== id; }));
     apiPost({ op: 'delete_claim', id: id });
     sbFetch('qf_claims?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+    emitDataChange();
+  }
+
+  /* ---------- pending incoming claims counter (for live nav badge) ---------- */
+  function getPendingIncomingCount(email) {
+    var cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return 0;
+    var activeOwnedIds = {};
+    getItems().forEach(function (it) {
+      if (String(it.reporter || '').trim().toLowerCase() === cleanEmail && it.status !== 'Returned') {
+        activeOwnedIds[it.id] = true;
+      }
+    });
+    var count = 0;
+    getAllClaims().forEach(function (c) {
+      if (activeOwnedIds[c.itemId] && c.status === 'Pending' && String(c.email || '').trim().toLowerCase() !== cleanEmail) {
+        count++;
+      }
+    });
+    return count;
+  }
+
+  /* ---------- smart Lost <-> Found auto-matching engine ---------- */
+  var MATCH_STOP_WORDS = {
+    a: 1, an: 1, and: 1, are: 1, at: 1, by: 1, for: 1, from: 1, has: 1, have: 1,
+    i: 1, in: 1, is: 1, it: 1, item: 1, lost: 1, found: 1, my: 1, near: 1, of: 1,
+    on: 1, or: 1, that: 1, the: 1, this: 1, to: 1, was: 1, were: 1, with: 1,
+    hall: 1, room: 1, campus: 1, building: 1, pickup: 1, desk: 1
+  };
+
+  function tokenizeMatchText(text) {
+    var raw = String(text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var w = raw[i];
+      if (w.length < 2 || MATCH_STOP_WORDS[w] || seen[w]) continue;
+      seen[w] = true;
+      out.push(w);
+    }
+    return out;
+  }
+
+  function tokenOverlap(tokensA, tokensB) {
+    if (!tokensA.length || !tokensB.length) return [];
+    var matched = [];
+    for (var i = 0; i < tokensA.length; i++) {
+      var a = tokensA[i];
+      for (var j = 0; j < tokensB.length; j++) {
+        var b = tokensB[j];
+        if (a === b || (a.length >= 4 && b.length >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0))) {
+          matched.push(a);
+          break;
+        }
+      }
+    }
+    return matched;
+  }
+
+  function findMatches(source, opts) {
+    if (!source) return [];
+    var status = String(source.status || '');
+    var targetStatus = status === 'Lost' ? 'Found' : (status === 'Found' ? 'Lost' : '');
+    if (!targetStatus) return [];
+
+    opts = opts || {};
+    var limit = opts.limit != null ? opts.limit : 3;
+    var minScore = opts.minScore != null ? opts.minScore : 25;
+
+    var srcTitleTokens = tokenizeMatchText(source.title);
+    var srcDetailTokens = tokenizeMatchText((source.title || '') + ' ' + (source.details || ''));
+    var srcLocTokens = tokenizeMatchText((source.building || '') + ' ' + (source.location || ''));
+    var srcBuilding = String(source.building || '').trim().toLowerCase();
+    var srcCategory = String(source.category || '').trim();
+
+    if (!srcTitleTokens.length && !srcDetailTokens.length && !srcBuilding) return [];
+
+    var matches = [];
+    getItems().forEach(function (cand) {
+      if (cand.status !== targetStatus) return;
+      if (source.id && cand.id === source.id) return;
+
+      var score = 0;
+      var reasons = [];
+
+      var candTitleTokens = tokenizeMatchText(cand.title);
+      var candDetailTokens = tokenizeMatchText((cand.title || '') + ' ' + (cand.details || ''));
+      var candLocTokens = tokenizeMatchText((cand.building || '') + ' ' + (cand.location || ''));
+      var candBuilding = String(cand.building || '').trim().toLowerCase();
+
+      var titleHits = tokenOverlap(srcTitleTokens, candTitleTokens);
+      if (titleHits.length) {
+        var denom = Math.max(1, Math.min(srcTitleTokens.length, candTitleTokens.length));
+        score += Math.min(45, Math.round((titleHits.length / denom) * 45));
+        reasons.push('Keyword match: ' + titleHits.slice(0, 3).join(', '));
+      }
+
+      var detailHits = tokenOverlap(srcDetailTokens, candDetailTokens);
+      if (detailHits.length > titleHits.length) {
+        score += Math.min(15, (detailHits.length - titleHits.length) * 6);
+        if (!titleHits.length) reasons.push('Description match: ' + detailHits.slice(0, 2).join(', '));
+      }
+
+      var hasTextMatch = detailHits.length > 0;
+
+      if (srcCategory && cand.category === srcCategory) {
+        score += hasTextMatch ? 25 : 20;
+        reasons.push('Same category (' + cand.category + ')');
+      }
+
+      var locHits = tokenOverlap(srcLocTokens, candLocTokens);
+      var sameBuilding = srcBuilding && candBuilding && (
+        srcBuilding === candBuilding ||
+        candBuilding.indexOf(srcBuilding) !== -1 ||
+        srcBuilding.indexOf(candBuilding) !== -1
+      );
+      if (sameBuilding || locHits.length) {
+        score += sameBuilding ? 20 : Math.min(15, locHits.length * 8);
+        reasons.push('Near ' + (cand.building || cand.location));
+      }
+
+      /* Avoid noisy category-only matches unless location or keywords also align */
+      if (!hasTextMatch && !sameBuilding && !locHits.length) return;
+
+      score = Math.min(99, score);
+      if (score >= minScore) {
+        var label = score >= 65 ? 'Strong match' : (score >= 42 ? 'Good match' : 'Possible match');
+        matches.push({
+          item: cand,
+          score: score,
+          label: label,
+          reasons: reasons
+        });
+      }
+    });
+
+    matches.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return (b.item.createdAt || 0) - (a.item.createdAt || 0);
+    });
+    return matches.slice(0, limit);
   }
 
   window.QF = window.QF || {};
@@ -514,6 +666,8 @@
     getUsers: getUsers, findUser: findUser, addUser: addUser, updateUser: updateUser, checkPassword: checkPassword,
     getSession: getSession, setSession: setSession, clearSession: clearSession,
     getAllClaims: getAllClaims, getClaimsFor: getClaimsFor, findClaim: findClaim,
-    addClaim: addClaim, updateClaim: updateClaim, deleteClaim: deleteClaim
+    addClaim: addClaim, updateClaim: updateClaim, deleteClaim: deleteClaim,
+    getPendingIncomingCount: getPendingIncomingCount,
+    findMatches: findMatches
   };
 })();
