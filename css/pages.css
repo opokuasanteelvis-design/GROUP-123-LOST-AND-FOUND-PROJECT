@@ -131,9 +131,9 @@
 .m-tile {
   flex: 0 0 47.5%; min-width: 164px; max-width: 196px; scroll-snap-align: start;
   display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid #CBD5E1; border-radius: 12px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #CBD5E1; border-radius: 16px;
 }
 .m-tile-top { display: flex; flex-direction: column; gap: 4px; }
 .m-tile-art {
@@ -518,26 +518,26 @@
   width: 100%;
 }
 
-/* Dedicated Transparent Floating Preview Card */
+/* Dedicated Transparent Floating Preview Card (Concentric: 24px outer - 12px inner) */
 .d-spot-card {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 18px;
-  border-radius: 22px;
+  padding: 16px;
+  border-radius: 24px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(186, 230, 253, 0.28);
+  border: 1px solid rgba(186, 230, 253, 0.25);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  box-shadow: 0 22px 48px -20px rgba(2, 8, 22, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: 0 22px 48px -20px rgba(2, 8, 22, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   animation: spotCardEnter 440ms var(--ease-enter) both;
 }
 
 .d-spot-media-wrap {
   position: relative;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(186, 230, 253, 0.22);
+  border: 1px solid rgba(186, 230, 253, 0.2);
   background: rgba(4, 16, 34, 0.35);
   aspect-ratio: 16 / 10;
   max-height: 264px;
@@ -683,7 +683,7 @@
   backdrop-filter: blur(8px);
 }
 
-.auth-panel { padding-top: 16px; display: flex; flex-direction: column; gap: 14px; animation: panelSwitch 220ms var(--ease-spring); }
+.auth-panel { padding-top: 18px; display: flex; flex-direction: column; gap: 20px; animation: panelSwitch 220ms var(--ease-spring); }
 
 /* ==========================================================
    SUBPAGES (Browse, Report, Account) — Dark Desktop + Light Mobile
@@ -716,7 +716,7 @@
   backdrop-filter: blur(18px);
   box-shadow: var(--shadow-glass);
 }
-.controls-top { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.controls-top { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 640px) and (max-width: 1023px) {
   .controls-top { grid-template-columns: 1fr 1fr; }
   .controls-top > :first-child { grid-column: 1 / -1; }
@@ -727,13 +727,13 @@
   padding-top: 12px; border-top: 1px solid var(--hairline);
 }
 
-/* Items Grid */
+/* Items Grid (Uniform 20px row & column gap) */
 .items-grid {
   width: 100%;
   max-width: var(--max-w);
   margin: 0 auto;
   padding: 0 var(--g-lg);
-  display: grid; grid-template-columns: 1fr; gap: var(--g-md); align-items: stretch;
+  display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch;
 }
 @media (min-width: 768px) { .items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .items-grid { padding: 0 var(--page-margin); grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -855,7 +855,7 @@
 .help-desks-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 14px;
+  gap: 18px;
 }
 @media (min-width: 640px) {
   .help-steps-grid,

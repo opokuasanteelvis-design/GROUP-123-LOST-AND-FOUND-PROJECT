@@ -40,9 +40,18 @@
     }
     var icon = D.CATEGORY_ICONS[item.category] || 'category';
     if (item.details) {
-      return '<div class="media thumb desc-thumb ' + cls + '" data-cat="' + ui.esc(item.category) + '" role="img" aria-label="' + ui.esc(item.title) + '">' +
+      var fullDesc = String(item.details || '').trim();
+      var isLong = cls.indexOf('tall') === -1 && fullDesc.length > 135;
+      var shortDesc = isLong ? (fullDesc.slice(0, 132).trim() + '\u2026') : fullDesc;
+      var moreBtn = isLong
+        ? '<button type="button" class="read-more-btn" data-toggle-more="thumb" aria-expanded="false">Read more</button>'
+        : '';
+      return '<div class="media thumb desc-thumb ' + cls + '" data-cat="' + ui.esc(item.category) + '"' +
+        (isLong ? (' data-full-text="' + ui.esc(fullDesc) + '" data-short-text="' + ui.esc(shortDesc) + '"') : '') +
+        ' role="region" aria-label="' + ui.esc(item.title) + ' description">' +
         '<div class="desc-thumb-head"><span class="material-symbols-outlined icon-18" aria-hidden="true">' + icon + '</span><span>Written description</span></div>' +
-        '<p class="desc-thumb-body">' + ui.esc(item.details) + '</p>' +
+        '<p class="desc-thumb-body">' + ui.esc(shortDesc) + '</p>' +
+        moreBtn +
       '</div>';
     }
     return '<div class="media thumb ' + cls + '" data-cat="' + ui.esc(item.category) + '" role="img" aria-label="' + ui.esc(item.title) + '">' +
@@ -57,6 +66,109 @@
     }
     var icon = D.CATEGORY_ICONS[item.category] || 'category';
     return '<span class="thumb mini" data-cat="' + ui.esc(item.category) + '" aria-hidden="true"><span class="material-symbols-outlined">' + icon + '</span></span>';
+  };
+
+  /* ---------- Expandable "Read More" text + Skeleton Shimmer + Phone Mask helpers ---------- */
+  ui.expandableTextHtml = function (text, maxChars, cls) {
+    var full = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!full) return '';
+    var limit = maxChars || 115;
+    var pCls = cls || 'item-details-note';
+    if (full.length <= limit) {
+      return '<div class="expandable-wrap"><p class="' + pCls + '">' + ui.esc(full) + '</p></div>';
+    }
+    var shortTxt = full.slice(0, limit - 1).trim() + '\u2026';
+    return '<div class="expandable-wrap" data-full-text="' + ui.esc(full) + '" data-short-text="' + ui.esc(shortTxt) + '">' +
+      '<p class="' + pCls + ' expandable-body">' + ui.esc(shortTxt) + '</p>' +
+      '<button type="button" class="read-more-btn" data-toggle-more="inline" aria-expanded="false">Read more</button>' +
+    '</div>';
+  };
+
+  ui.formatPhoneMask = function (raw) {
+    var s = String(raw || '');
+    var hasPlus = /^\s*(\(\+|\+)/.test(s);
+    var digits = s.replace(/\D/g, '');
+    if (!digits) return hasPlus ? '(+' : '';
+    if (hasPlus || digits.slice(0, 3) === '233') {
+      var cc = digits.slice(0, 3);
+      var rest = digits.slice(3, 12);
+      if (digits.length <= 3) return '(+' + cc;
+      var out = '(+' + cc + ') ' + rest.slice(0, 2);
+      if (rest.length > 2) out += ' ' + rest.slice(2, 5);
+      if (rest.length > 5) out += ' ' + rest.slice(5, 9);
+      return out;
+    }
+    var loc = digits.slice(0, 10);
+    var res = loc.slice(0, 3);
+    if (loc.length > 3) res += ' ' + loc.slice(3, 6);
+    if (loc.length > 6) res += ' ' + loc.slice(6, 10);
+    return res;
+  };
+
+  ui.wirePhoneMask = function (inputEl) {
+    if (!inputEl || inputEl.dataset.qfMasked) return;
+    inputEl.dataset.qfMasked = '1';
+    inputEl.addEventListener('input', function (e) {
+      var it = e && e.inputType ? String(e.inputType) : '';
+      if (it.indexOf('deleteContent') === 0) return;
+      var formatted = ui.formatPhoneMask(inputEl.value);
+      if (formatted && formatted !== inputEl.value) {
+        inputEl.value = formatted;
+      }
+    });
+    inputEl.addEventListener('blur', function () {
+      var digits = String(inputEl.value || '').replace(/\D/g, '');
+      if (digits.length >= 9) inputEl.value = ui.formatPhoneMask(inputEl.value);
+    });
+  };
+
+  ui.skeletonCardsHtml = function (count) {
+    var n = count || 6;
+    var cards = [];
+    for (var i = 0; i < n; i++) {
+      cards.push(
+        '<article class="item-card skeleton-card" aria-hidden="true">' +
+          '<div class="skel-media skel-shimmer"></div>' +
+          '<div class="item-body stack gap-sm">' +
+            '<div class="row between"><span class="skel-pill skel-shimmer"></span><span class="skel-line xs skel-shimmer"></span></div>' +
+            '<div class="skel-line lg skel-shimmer"></div>' +
+            '<div class="skel-line md skel-shimmer"></div>' +
+          '</div>' +
+          '<footer class="item-foot"><span class="skel-line xs skel-shimmer"></span><span class="skel-pill skel-shimmer"></span></footer>' +
+        '</article>'
+      );
+    }
+    return cards.join('');
+  };
+
+  ui.skeletonSpotlightHtml = function () {
+    return '<article class="d-spot-card skeleton-card" aria-hidden="true">' +
+      '<div class="skel-media spot skel-shimmer"></div>' +
+      '<div class="stack gap-sm">' +
+        '<div class="skel-line xs skel-shimmer"></div>' +
+        '<div class="skel-line lg skel-shimmer"></div>' +
+        '<div class="skel-line md skel-shimmer"></div>' +
+        '<div class="row between" style="margin-top:6px"><span class="skel-line xs skel-shimmer"></span><span class="skel-pill skel-shimmer"></span></div>' +
+      '</div>' +
+    '</article>';
+  };
+
+  ui.skeletonMobileTilesHtml = function (count) {
+    var n = count || 3;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      out.push(
+        '<article class="m-tile skeleton-card" aria-hidden="true">' +
+          '<div class="m-tile-top">' +
+            '<div class="skel-media mtile skel-shimmer" style="margin-bottom:8px"></div>' +
+            '<div class="skel-line lg skel-shimmer"></div>' +
+            '<div class="skel-line sm skel-shimmer" style="margin-top:4px"></div>' +
+          '</div>' +
+          '<div class="skel-line skel-shimmer" style="height:30px;border-radius:8px"></div>' +
+        '</article>'
+      );
+    }
+    return out.join('');
   };
 
   /* ---------- One-click Share (Copy Link / WhatsApp / Web Share API) ---------- */
@@ -571,7 +683,7 @@
   auth.isValidEmail = function (email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(String(email).trim()); };
   auth.isValidPhone = function (phone) {
     var raw = String(phone || '').trim();
-    if (!raw || !/^[+\d][\d\s().-]{7,20}$/.test(raw)) return false;
+    if (!raw || !/^[+(\d][\d\s().+-]{7,22}$/.test(raw)) return false;
     var digits = raw.replace(/\D/g, '');
     return digits.length >= 9 && digits.length <= 15;
   };
@@ -701,7 +813,7 @@
   var authLoaderTimer = null;
 
   function showAuthLoader(title, subtitle, durationMs, onDone) {
-    durationMs = durationMs || 5000;
+    durationMs = durationMs || 1150;
     if (!authLoaderEl) {
       authLoaderEl = document.createElement('div');
       authLoaderEl.id = 'qf-auth-loader';
@@ -711,12 +823,20 @@
       authLoaderEl.hidden = true;
       authLoaderEl.innerHTML =
         '<div class="auth-loader-box">' +
-          '<div class="auth-loader-ring" aria-hidden="true">' +
-            '<span class="auth-loader-spin"></span>' +
-            '<img src="assets/logo-mark.png?v=2" alt="" width="48" height="48">' +
-          '</div>' +
+          '<img src="assets/logo-mark.png?v=2" alt="" width="44" height="44" style="object-fit:contain">' +
           '<h3 class="headline-md auth-loader-title" id="qf-loader-title"></h3>' +
           '<p class="body-md muted auth-loader-sub" id="qf-loader-sub"></p>' +
+          '<div class="auth-skel-card" aria-hidden="true">' +
+            '<div class="auth-skel-head">' +
+              '<span class="skel-avatar skel-shimmer"></span>' +
+              '<div class="auth-skel-head-lines">' +
+                '<span class="skel-line lg skel-shimmer"></span>' +
+                '<span class="skel-line sm skel-shimmer"></span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="auth-skel-block skel-shimmer"></div>' +
+            '<span class="skel-line md skel-shimmer"></span>' +
+          '</div>' +
           '<div class="auth-loader-track" aria-hidden="true"><div class="auth-loader-bar" id="qf-loader-bar"></div></div>' +
         '</div>';
       document.body.appendChild(authLoaderEl);
@@ -756,7 +876,7 @@
     var loaderTitle = isSignup ? 'Creating your account...' : 'Signing you in...';
     var loaderSub = msg || 'Preparing your QuadFind campus workspace...';
 
-    showAuthLoader(loaderTitle, loaderSub, 5000, function () {
+    showAuthLoader(loaderTitle, loaderSub, 1150, function () {
       ui.renderHeader();
       ui.renderFooter();
       document.dispatchEvent(new CustomEvent('qf:authchange'));
@@ -800,7 +920,7 @@
 
                 '<label class="field"><span class="label">Phone number</span>' +
                   '<span class="input-icon"><span class="material-symbols-outlined" aria-hidden="true">call</span>' +
-                  '<input class="input" name="phone" type="tel" required placeholder="e.g., 024 123 4567" inputmode="tel" autocomplete="tel" maxlength="22"></span></label>' +
+                  '<input class="input" name="phone" type="tel" required placeholder="024 ___ ____ or (+233) __ ___ ____" inputmode="tel" autocomplete="tel" maxlength="22"></span></label>' +
 
                 '<div class="form-error" id="signup-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
                 '<button class="btn btn-primary btn-lg btn-block" type="submit">Submit</button>' +
@@ -857,7 +977,10 @@
                 '</div>' +
 
                 '<div class="form-error" id="otp-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
-                '<button type="submit" class="btn btn-primary btn-lg btn-block">Verify OTP &amp; continue</button>' +
+                '<div class="otp-actions">' +
+                  '<button type="button" class="btn btn-secondary btn-lg btn-block" id="otp-cancel-btn">Cancel</button>' +
+                  '<button type="submit" class="btn btn-primary btn-lg btn-block">Verify</button>' +
+                '</div>' +
               '</form>' +
             '</div>' +
 
@@ -1335,7 +1458,7 @@
               '</label>' +
               '<label class="field">' +
                 '<span class="label">Phone number</span>' +
-                '<input class="input" id="prof-phone-input" type="tel" maxlength="22" placeholder="e.g., 024 123 4567" inputmode="tel" autocomplete="tel">' +
+                '<input class="input" id="prof-phone-input" type="tel" maxlength="22" placeholder="024 ___ ____ or (+233) __ ___ ____" inputmode="tel" autocomplete="tel">' +
               '</label>' +
               '<div class="form-error" id="prof-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
               '<button type="submit" class="btn btn-secondary btn-block">Save profile changes</button>' +
@@ -1882,6 +2005,24 @@
 
   /* ---------- global click delegation ---------- */
   document.addEventListener('click', function (e) {
+    var moreBtn = e.target.closest('[data-toggle-more]');
+    if (moreBtn) {
+      var mode = moreBtn.getAttribute('data-toggle-more');
+      var host = mode === 'thumb' ? moreBtn.closest('.desc-thumb') : moreBtn.closest('.expandable-wrap');
+      if (host) {
+        var expanded = moreBtn.getAttribute('aria-expanded') === 'true';
+        var bodyEl = host.querySelector(mode === 'thumb' ? '.desc-thumb-body' : '.expandable-body');
+        if (bodyEl) {
+          bodyEl.textContent = expanded
+            ? (host.getAttribute('data-short-text') || '')
+            : (host.getAttribute('data-full-text') || '');
+        }
+        if (mode === 'thumb') host.classList.toggle('is-expanded', !expanded);
+        moreBtn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        moreBtn.textContent = expanded ? 'Read more' : 'Show less';
+      }
+      return;
+    }
     var t = e.target.closest('[data-action]');
     if (!t) return;
     var a = t.getAttribute('data-action');
@@ -1929,6 +2070,13 @@
     initAuthDrawer();
     initProfileDrawer();
     initMobileNavDrawer();
+    ui.wirePhoneMask(document.querySelector('#drawer-signup-form input[name="phone"]'));
+    ui.wirePhoneMask(document.getElementById('prof-phone-input'));
+    var otpCancel = document.getElementById('otp-cancel-btn');
+    var otpBack = document.getElementById('otp-back-btn');
+    if (otpCancel && otpBack) {
+      otpCancel.addEventListener('click', function () { otpBack.click(); });
+    }
     ui.renderHeader();
     ui.renderFooter();
     ui.isReady = true;

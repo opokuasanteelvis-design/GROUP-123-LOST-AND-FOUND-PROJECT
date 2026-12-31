@@ -251,7 +251,18 @@
   }
 
   /* Initial sync + refresh when tab regains focus + background poll every 20s */
-  syncFromSupabase();
+  var initialSyncPending = (typeof fetch === 'function' && typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:' && !window.QF_TEST_MODE);
+  Promise.resolve(syncFromSupabase()).then(function () {
+    if (initialSyncPending) {
+      initialSyncPending = false;
+      if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('qf:datasync'));
+    }
+  }, function () {
+    if (initialSyncPending) {
+      initialSyncPending = false;
+      if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('qf:datasync'));
+    }
+  });
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') syncFromSupabase();
@@ -665,6 +676,7 @@
     DESKS: DESKS,
     isCloudConnected: function () { return cloudConnected || !!sbConfig(); },
     isSupabaseConnected: function () { return cloudConnected || !!sbConfig(); },
+    isInitialSyncPending: function () { return initialSyncPending; },
     syncFromCloud: syncFromCloud,
     syncFromSupabase: syncFromSupabase,
     getItems: getItems, getItem: getItem, addItem: addItem, updateItem: updateItem, deleteItem: deleteItem,

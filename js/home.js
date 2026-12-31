@@ -268,6 +268,12 @@ QF.onReady(function () {
       return;
     }
 
+    /* While initial cloud sync is fetching items, render mobile skeleton tiles instead of flashing empty state */
+    if (D.isInitialSyncPending && D.isInitialSyncPending() && ui.skeletonMobileTilesHtml) {
+      trackEl.innerHTML = ui.skeletonMobileTilesHtml(3);
+      return;
+    }
+
     /* Zero posted items yet — clean empty preview state (zero fake/trial items) */
     trackEl.innerHTML =
       '<div class="m-empty-tile">' +
@@ -405,6 +411,11 @@ QF.onReady(function () {
     if (!list.length) {
       clearTimeout(spotTimer);
       spotItems = [];
+      if (D.isInitialSyncPending && D.isInitialSyncPending() && ui.skeletonSpotlightHtml) {
+        spotSig = 'loading';
+        stage.innerHTML = ui.skeletonSpotlightHtml();
+        return;
+      }
       spotSig = 'empty';
       stage.innerHTML =
         '<div class="d-spot-empty">' +

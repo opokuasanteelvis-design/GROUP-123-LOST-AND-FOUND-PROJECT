@@ -7,33 +7,33 @@
 :root {
   color-scheme: dark;
 
-  /* Desktop Studio Blue: Luminous cyan-blue primary & icy glass secondary */
-  --primary: #38BDF8;
-  --primary-hover: #7DD3FC;
+  /* Desktop Studio Blue: Calibrated desaturated sky-blue primary for low dark-mode eye strain */
+  --primary: #5BC0EB;
+  --primary-hover: #8ED4F4;
   --on-primary: #041222;
-  --primary-soft: rgba(56, 189, 248, 0.14);
-  --primary-border: rgba(56, 189, 248, 0.36);
-  --primary-container: #0284C7;
-  --primary-gradient: linear-gradient(135deg, #7DD3FC 0%, #38BDF8 52%, #0EA5E9 100%);
-  --primary-gradient-hover: linear-gradient(135deg, #BAE6FD 0%, #7DD3FC 55%, #38BDF8 100%);
+  --primary-soft: rgba(91, 192, 235, 0.13);
+  --primary-border: rgba(91, 192, 235, 0.32);
+  --primary-container: #0369A1;
+  --primary-gradient: linear-gradient(135deg, #93D5F6 0%, #5BC0EB 54%, #3B9ED4 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #BAE6FD 0%, #7CCBF0 55%, #5BC0EB 100%);
 
-  /* Semantic & status tones */
-  --gold: #38BDF8;
-  --gold-soft: rgba(56, 189, 248, 0.16);
-  --accent: #38BDF8;
-  --accent-container: rgba(56, 189, 248, 0.16);
-  --on-accent-container: #BAE6FD;
+  /* Semantic & status tones (desaturated for dark-mode legibility) */
+  --gold: #67C6EE;
+  --gold-soft: rgba(103, 198, 238, 0.14);
+  --accent: #67C6EE;
+  --accent-container: rgba(103, 198, 238, 0.14);
+  --on-accent-container: #C7E8F9;
   --secondary: #94B4D4;
-  --secondary-container: rgba(148, 180, 212, 0.14);
+  --secondary-container: rgba(148, 180, 212, 0.13);
   --on-secondary-container: #E2EEF9;
-  --success: #34D399;
-  --success-container: rgba(16, 185, 129, 0.16);
-  --on-success-container: #6EE7B7;
-  --warning-container: rgba(56, 189, 248, 0.14);
-  --on-warning-container: #BAE6FD;
-  --error: #FB7185;
-  --error-container: rgba(244, 63, 94, 0.16);
-  --on-error-container: #FDA4AF;
+  --success: #4ADE80;
+  --success-container: rgba(52, 211, 153, 0.13);
+  --on-success-container: #86EFAC;
+  --warning-container: rgba(103, 198, 238, 0.13);
+  --on-warning-container: #C7E8F9;
+  --error: #F48FB1;
+  --error-container: rgba(244, 114, 150, 0.13);
+  --on-error-container: #FBCFE8;
 
   /* Translucent midnight-blue studio glass surfaces */
   --canvas-bg: #050D1A;
@@ -67,8 +67,8 @@
   --header-bg: rgba(5, 14, 30, 0.42);
   --shadow-frame: 0 36px 90px -18px rgba(2, 8, 20, 0.85), 0 0 0 1px rgba(125, 211, 252, 0.1);
   --shadow-glass: 0 20px 44px -12px rgba(2, 8, 22, 0.62);
-  --shadow-primary: 0 8px 24px -4px rgba(56, 189, 248, 0.36);
-  --shadow-primary-hover: 0 12px 30px -4px rgba(56, 189, 248, 0.52);
+  --shadow-primary: 0 8px 22px -6px rgba(91, 192, 235, 0.25);
+  --shadow-primary-hover: 0 12px 28px -6px rgba(91, 192, 235, 0.36);
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
   --shadow-xl: 0 28px 56px -10px rgba(2, 8, 20, 0.8);
 

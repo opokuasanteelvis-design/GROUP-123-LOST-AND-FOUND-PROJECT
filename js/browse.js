@@ -112,6 +112,12 @@ QF.onReady(function () {
   }
 
   function render(list, total) {
+    if (!list.length && total === 0 && D.isInitialSyncPending && D.isInitialSyncPending() && ui.skeletonCardsHtml) {
+      el.count.textContent = 'Loading campus items\u2026';
+      el.empty.hidden = true;
+      el.grid.innerHTML = ui.skeletonCardsHtml(6);
+      return;
+    }
     el.count.textContent = 'Showing ' + list.length + ' of ' + total + ' items';
     if (!list.length) {
       el.grid.innerHTML = '';
@@ -134,12 +140,15 @@ QF.onReady(function () {
       var action = it.status === 'Returned'
         ? '<span class="label-sm text-primary">Returned</span>'
         : '<button type="button" class="btn-link" data-claim="' + ui.esc(it.id) + '">' + (it.status === 'Lost' ? 'I found this' : 'Claim item') + '</button>';
+      var extraDesc = (it.photo && it.details && ui.expandableTextHtml)
+        ? ui.expandableTextHtml(it.details, 110, 'item-details-note')
+        : '';
       return '<article class="item-card anim-card-rise" style="animation-delay:' + (idx * 35) + 'ms">' +
         ui.media(it) +
         '<div class="item-body"><div class="item-meta">' + ui.statusBadge(it.status) +
         '<span class="mono-sm muted">' + ui.esc(ui.relTime(it.createdAt)) + '</span></div>' +
         '<h2 class="item-title">' + ui.esc(it.title) + '</h2>' +
-        '<p class="item-desc">' + ui.esc(it.location) + '</p></div>' +
+        '<p class="item-desc">' + ui.esc(it.location) + '</p>' + extraDesc + '</div>' +
         '<footer class="item-foot"><span class="label-sm muted">' + ui.esc(it.building) + '</span>' +
         '<div class="item-foot-actions">' + ui.shareBarHtml(it, { compact: true }) + action + '</div></footer></article>';
     }).join('');
