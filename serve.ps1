@@ -103,8 +103,8 @@ try {
     if ($rawPath -eq 'api/send-sms') {
       $envMap = Get-LocalEnvMap
       $apiKey = if ($env:MNOTIFY_API_KEY) { $env:MNOTIFY_API_KEY.Trim() } elseif ($envMap['MNOTIFY_API_KEY']) { $envMap['MNOTIFY_API_KEY'].Trim() } else { '' }
-      $senderId = if ($env:MNOTIFY_SENDER_ID) { $env:MNOTIFY_SENDER_ID.Trim() } elseif ($envMap['MNOTIFY_SENDER_ID']) { $envMap['MNOTIFY_SENDER_ID'].Trim() } else { 'mNotify' }
-      if (-not $senderId) { $senderId = 'mNotify' }
+      $senderId = if ($env:MNOTIFY_SENDER_ID) { $env:MNOTIFY_SENDER_ID.Trim() } elseif ($envMap['MNOTIFY_SENDER_ID']) { $envMap['MNOTIFY_SENDER_ID'].Trim() } else { 'QuadFind' }
+      if (-not $senderId) { $senderId = 'QuadFind' }
       if ($senderId.Length -gt 11) { $senderId = $senderId.Substring(0, 11) }
       $hasCreds = [bool]$apiKey
 

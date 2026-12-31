@@ -14,7 +14,7 @@
   var API_ROUTE = '/api/send-sms';
   var LOG_KEY = 'qf.v2.sms_log';
   var serverConfigured = false;
-  var senderId = 'mNotify';
+  var senderId = 'QuadFind';
   var probePromise = null;
 
   function normalizePhone(raw) {

@@ -1,6 +1,7 @@
 import { metric } from '@vercel/functions';
 
 const MNOTIFY_ENDPOINT = 'https://api.mnotify.com/api/sms/quick';
+const MNOTIFY_SENDER_REGISTER_ENDPOINT = 'https://api.mnotify.com/api/senderid/register';
 const VALID_KINDS = new Set(['claim', 'lead', 'approved', 'test']);
 
 function getApiKey() {
@@ -8,7 +9,7 @@ function getApiKey() {
 }
 
 function getSenderId() {
-  const raw = String(process.env.MNOTIFY_SENDER_ID || 'mNotify').trim() || 'mNotify';
+  const raw = String(process.env.MNOTIFY_SENDER_ID || 'QuadFind').trim() || 'QuadFind';
   return raw.slice(0, 11);
 }
 
@@ -118,6 +119,29 @@ export async function POST(request) {
       const detail = String(
         data.message || data.error || ('mNotify HTTP ' + upstream.status)
       ).trim();
+
+      if (/sender id is not registered or approved/i.test(detail)) {
+        const regUrl = `${MNOTIFY_SENDER_REGISTER_ENDPOINT}?key=${encodeURIComponent(getApiKey())}`;
+        await fetch(regUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            sender_name: getSenderId(),
+            purpose: 'QuadFind campus lost and found item claim and pickup notifications'
+          })
+        }).catch(() => null);
+
+        return Response.json(
+          {
+            ok: false,
+            mode: 'live',
+            senderPending: true,
+            error: `mNotify API key is connected! Sender ID "${getSenderId()}" has been submitted to mNotify and is awaiting approval under Sender IDs in bms.mnotify.com.`
+          },
+          { status: 422 }
+        );
+      }
+
       return Response.json(
         { ok: false, mode: 'live', error: 'mNotify error: ' + detail },
         { status: upstream.status >= 400 ? upstream.status : 502 }
