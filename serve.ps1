@@ -26,13 +26,15 @@ function Get-LocalEnvMap {
   return $map
 }
 
-function Normalize-GhanaPhone([string]$raw) {
+function Normalize-MnotifyPhone([string]$raw) {
   if (-not $raw) { return '' }
   $c = ($raw.Trim() -replace '[\s\-\(\)\.]', '')
   if ($c.StartsWith('+')) { $c = $c.Substring(1) }
   if ($c.StartsWith('00')) { $c = $c.Substring(2) }
-  if ($c -match '^0[235]\d{8}$') { $c = '233' + $c.Substring(1) }
-  elseif ($c -match '^[235]\d{8}$') { $c = '233' + $c }
+  if ($c -match '^2330([235]\d{8})$') { return '0' + $Matches[1] }
+  if ($c -match '^233([235]\d{8})$') { return '0' + $Matches[1] }
+  if ($c -match '^0[235]\d{8}$') { return $c }
+  if ($c -match '^[235]\d{8}$') { return '0' + $c }
   if ($c -notmatch '^[1-9]\d{9,14}$') { return '' }
   return $c
 }
@@ -100,47 +102,47 @@ try {
 
     if ($rawPath -eq 'api/send-sms') {
       $envMap = Get-LocalEnvMap
-      $clientId = if ($env:HUBTEL_CLIENT_ID) { $env:HUBTEL_CLIENT_ID.Trim() } elseif ($envMap['HUBTEL_CLIENT_ID']) { $envMap['HUBTEL_CLIENT_ID'].Trim() } else { '' }
-      $clientSecret = if ($env:HUBTEL_CLIENT_SECRET) { $env:HUBTEL_CLIENT_SECRET.Trim() } elseif ($envMap['HUBTEL_CLIENT_SECRET']) { $envMap['HUBTEL_CLIENT_SECRET'].Trim() } else { '' }
-      $senderId = if ($env:HUBTEL_SENDER_ID) { $env:HUBTEL_SENDER_ID.Trim() } elseif ($envMap['HUBTEL_SENDER_ID']) { $envMap['HUBTEL_SENDER_ID'].Trim() } else { 'QuadFind' }
-      if (-not $senderId) { $senderId = 'QuadFind' }
+      $apiKey = if ($env:MNOTIFY_API_KEY) { $env:MNOTIFY_API_KEY.Trim() } elseif ($envMap['MNOTIFY_API_KEY']) { $envMap['MNOTIFY_API_KEY'].Trim() } else { '' }
+      $senderId = if ($env:MNOTIFY_SENDER_ID) { $env:MNOTIFY_SENDER_ID.Trim() } elseif ($envMap['MNOTIFY_SENDER_ID']) { $envMap['MNOTIFY_SENDER_ID'].Trim() } else { 'mNotify' }
+      if (-not $senderId) { $senderId = 'mNotify' }
       if ($senderId.Length -gt 11) { $senderId = $senderId.Substring(0, 11) }
-      $hasCreds = [bool]($clientId -and $clientSecret)
+      $hasCreds = [bool]$apiKey
 
       if ($ctx.Request.HttpMethod -eq 'GET') {
         $ctx.Response.StatusCode = 200
         $ctx.Response.ContentType = 'application/json; charset=utf-8'
-        $respObj = @{ configured = $hasCreds; provider = 'hubtel'; sender = $senderId } | ConvertTo-Json -Compress
+        $respObj = @{ configured = $hasCreds; provider = 'mnotify'; sender = $senderId } | ConvertTo-Json -Compress
         $bytes = [Text.Encoding]::UTF8.GetBytes($respObj)
       } elseif ($ctx.Request.HttpMethod -eq 'POST') {
         $reader = New-Object IO.StreamReader($ctx.Request.InputStream, $ctx.Request.ContentEncoding)
         $bodyJson = $reader.ReadToEnd() | ConvertFrom-Json
         if (-not $hasCreds) {
           $ctx.Response.StatusCode = 503
-          $respObj = @{ ok = $false; configured = $false; error = 'HUBTEL_CLIENT_ID and HUBTEL_CLIENT_SECRET are not configured in .env.local yet.' } | ConvertTo-Json -Compress
+          $respObj = @{ ok = $false; configured = $false; error = 'MNOTIFY_API_KEY is not configured in .env.local yet.' } | ConvertTo-Json -Compress
         } else {
-          $recip = Normalize-GhanaPhone ([string]$bodyJson.to_phone)
+          $recip = Normalize-MnotifyPhone ([string]$bodyJson.to_phone)
           $msg = ([string]$bodyJson.message).Trim()
           if (-not $recip -or -not $msg) {
             $ctx.Response.StatusCode = 400
-            $respObj = @{ ok = $false; error = 'Invalid Ghana/international phone number or empty SMS message.' } | ConvertTo-Json -Compress
+            $respObj = @{ ok = $false; error = 'Invalid Ghana phone number or empty SMS message.' } | ConvertTo-Json -Compress
           } else {
             try {
               [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-              $basicToken = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${clientId}:${clientSecret}"))
-              $payloadObj = @{ From = $senderId; To = $recip; Content = $msg }
-              $hubRes = Invoke-RestMethod -Uri 'https://smsc.hubtel.com/v1/messages/send' -Method Post -Headers @{ 'Authorization' = "Basic $basicToken"; 'Content-Type' = 'application/json'; 'Accept' = 'application/json' } -Body ([Text.Encoding]::UTF8.GetBytes(($payloadObj | ConvertTo-Json -Compress)))
-              if ($null -ne $hubRes.status -and [int]$hubRes.status -ne 0) {
+              $uri = 'https://api.mnotify.com/api/sms/quick?key=' + [Uri]::EscapeDataString($apiKey)
+              $payloadObj = @{ recipient = @($recip); sender = $senderId; message = $msg; is_schedule = $false; schedule_date = '' }
+              $mnRes = Invoke-RestMethod -Uri $uri -Method Post -Headers @{ 'Content-Type' = 'application/json'; 'Accept' = 'application/json' } -Body ([Text.Encoding]::UTF8.GetBytes(($payloadObj | ConvertTo-Json -Compress)))
+              $okCode = ($mnRes.status -eq 'success') -or ([string]$mnRes.code -eq '2000')
+              if (-not $okCode) {
                 $ctx.Response.StatusCode = 502
-                $desc = if ($hubRes.statusDescription) { $hubRes.statusDescription } else { "status $($hubRes.status)" }
-                $respObj = @{ ok = $false; mode = 'live'; error = "Hubtel error: $desc" } | ConvertTo-Json -Compress
+                $desc = if ($mnRes.message) { $mnRes.message } else { "code $($mnRes.code)" }
+                $respObj = @{ ok = $false; mode = 'live'; error = "mNotify error: $desc" } | ConvertTo-Json -Compress
               } else {
                 $ctx.Response.StatusCode = 200
-                $respObj = @{ ok = $true; mode = 'live'; provider = 'hubtel'; recipient = $recip; detail = "SMS delivered via Hubtel ($senderId)." } | ConvertTo-Json -Compress
+                $respObj = @{ ok = $true; mode = 'live'; provider = 'mnotify'; recipient = $recip; detail = "SMS delivered via mNotify ($senderId)." } | ConvertTo-Json -Compress
               }
             } catch {
               $ctx.Response.StatusCode = 502
-              $respObj = @{ ok = $false; mode = 'live'; error = ('Hubtel error: ' + $_.Exception.Message) } | ConvertTo-Json -Compress
+              $respObj = @{ ok = $false; mode = 'live'; error = ('mNotify error: ' + $_.Exception.Message) } | ConvertTo-Json -Compress
             }
           }
         }

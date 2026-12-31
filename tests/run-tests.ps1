@@ -54,8 +54,8 @@ Assert-Test 'CLI-08' 'One-click share helpers and incoming claim notification ba
 
 $smsClient = if (Test-Path (Join-Path $root 'js\sms-service.js')) { Get-Content (Join-Path $root 'js\sms-service.js') -Raw } else { '' }
 $smsApi = if (Test-Path (Join-Path $root 'api\send-sms.mjs')) { Get-Content (Join-Path $root 'api\send-sms.mjs') -Raw } else { '' }
-$hasHubtelSms = ($smsClient -match 'sendNewClaimAlert') -and ($smsClient -match 'sendClaimApprovedAlert') -and ($smsApi -match 'smsc\.hubtel\.com/v1/messages/send')
-Assert-Test 'CLI-09' 'Hubtel claim and pickup SMS service and Vercel API route wired' $hasHubtelSms 'js/sms-service.js, api/send-sms.mjs'
+$hasMnotifySms = ($smsClient -match 'sendNewClaimAlert') -and ($smsClient -match 'sendClaimApprovedAlert') -and ($smsApi -match 'api\.mnotify\.com/api/sms/quick')
+Assert-Test 'CLI-09' 'mNotify claim and pickup SMS service and Vercel API route wired' $hasMnotifySms 'js/sms-service.js, api/send-sms.mjs'
 
 Write-Output ("`nSummary: {0} passed, {1} failed" -f $passed, $failed)
 if ($failed -gt 0) { exit 1 }

@@ -1,40 +1,44 @@
 import { metric } from '@vercel/functions';
 
-const HUBTEL_ENDPOINT = 'https://smsc.hubtel.com/v1/messages/send';
+const MNOTIFY_ENDPOINT = 'https://api.mnotify.com/api/sms/quick';
 const VALID_KINDS = new Set(['claim', 'lead', 'approved', 'test']);
 
-function getClientId() {
-  return String(process.env.HUBTEL_CLIENT_ID || '').trim();
-}
-
-function getClientSecret() {
-  return String(process.env.HUBTEL_CLIENT_SECRET || '').trim();
+function getApiKey() {
+  return String(process.env.MNOTIFY_API_KEY || '').trim();
 }
 
 function getSenderId() {
-  const raw = String(process.env.HUBTEL_SENDER_ID || 'QuadFind').trim() || 'QuadFind';
+  const raw = String(process.env.MNOTIFY_SENDER_ID || 'mNotify').trim() || 'mNotify';
   return raw.slice(0, 11);
 }
 
 function isSmsConfigured() {
-  return Boolean(getClientId() && getClientSecret());
+  return Boolean(getApiKey());
 }
 
 /**
- * Normalizes Ghana local numbers (e.g. 024 123 4567 -> 233241234567)
- * and international E.164 numbers (+233241234567 -> 233241234567)
- * for Hubtel SMS V1 ("To" expects international digits without '+').
+ * Normalizes Ghana phone numbers to mNotify's native 10-digit local format
+ * (e.g. "+233 24 123 4567", "233241234567", "024 123 4567" -> "0241234567")
+ * so Ghana numbers are never dropped as international, while keeping valid
+ * non-Ghana international digits intact.
  */
-export function normalizeGhanaPhone(raw) {
+export function normalizeMnotifyPhone(raw) {
   let cleaned = String(raw || '').trim().replace(/[\s\-().]/g, '');
   if (!cleaned) return '';
   if (cleaned.startsWith('+')) cleaned = cleaned.slice(1);
   if (cleaned.startsWith('00')) cleaned = cleaned.slice(2);
 
+  if (/^2330([235]\d{8})$/.test(cleaned)) {
+    return '0' + cleaned.slice(4);
+  }
+  if (/^233([235]\d{8})$/.test(cleaned)) {
+    return '0' + cleaned.slice(3);
+  }
   if (/^0[235]\d{8}$/.test(cleaned)) {
-    cleaned = '233' + cleaned.slice(1);
-  } else if (/^[235]\d{8}$/.test(cleaned)) {
-    cleaned = '233' + cleaned;
+    return cleaned;
+  }
+  if (/^[235]\d{8}$/.test(cleaned)) {
+    return '0' + cleaned;
   }
 
   if (!/^[1-9]\d{9,14}$/.test(cleaned)) return '';
@@ -45,7 +49,7 @@ export async function GET() {
   return Response.json(
     {
       configured: isSmsConfigured(),
-      provider: 'hubtel',
+      provider: 'mnotify',
       sender: getSenderId()
     },
     { headers: { 'Cache-Control': 'no-store' } }
@@ -68,34 +72,35 @@ export async function POST(request) {
         {
           ok: false,
           configured: false,
-          error: 'HUBTEL_CLIENT_ID and HUBTEL_CLIENT_SECRET are not configured on Vercel yet.'
+          error: 'MNOTIFY_API_KEY is not configured on Vercel yet.'
         },
         { status: 503 }
       );
     }
 
-    const recipient = normalizeGhanaPhone(body.to_phone);
+    const recipient = normalizeMnotifyPhone(body.to_phone);
     const message = String(body.message || '').trim().slice(0, 480);
 
     if (!recipient || !message) {
       outcome = 'bad_request';
       return Response.json(
-        { ok: false, error: 'Invalid Ghana/international phone number or empty SMS message.' },
+        { ok: false, error: 'Invalid Ghana phone number or empty SMS message.' },
         { status: 400 }
       );
     }
 
-    const basicToken = Buffer.from(`${getClientId()}:${getClientSecret()}`).toString('base64');
+    const url = `${MNOTIFY_ENDPOINT}?key=${encodeURIComponent(getApiKey())}`;
     const payload = {
-      From: getSenderId(),
-      To: recipient,
-      Content: message
+      recipient: [recipient],
+      sender: getSenderId(),
+      message,
+      is_schedule: false,
+      schedule_date: ''
     };
 
-    const upstream = await fetch(HUBTEL_ENDPOINT, {
+    const upstream = await fetch(url, {
       method: 'POST',
       headers: {
-        'Authorization': `Basic ${basicToken}`,
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
@@ -103,15 +108,18 @@ export async function POST(request) {
     });
 
     const data = await upstream.json().catch(() => ({}));
-    const statusOk = upstream.ok && (data.status === undefined || Number(data.status) === 0);
+    const okStatus = upstream.ok && (
+      String(data.status || '').toLowerCase() === 'success' ||
+      String(data.code || '') === '2000'
+    );
 
-    if (!statusOk) {
+    if (!okStatus) {
       outcome = 'provider_error';
       const detail = String(
-        data.statusDescription || data.message || data.Message || data.error || ('Hubtel HTTP ' + upstream.status)
+        data.message || data.error || ('mNotify HTTP ' + upstream.status)
       ).trim();
       return Response.json(
-        { ok: false, mode: 'live', error: 'Hubtel error: ' + detail },
+        { ok: false, mode: 'live', error: 'mNotify error: ' + detail },
         { status: upstream.status >= 400 ? upstream.status : 502 }
       );
     }
@@ -119,20 +127,20 @@ export async function POST(request) {
     return Response.json({
       ok: true,
       mode: 'live',
-      provider: 'hubtel',
+      provider: 'mnotify',
       recipient,
-      messageId: data.messageId || null,
-      detail: 'SMS delivered via Hubtel (' + getSenderId() + ').'
+      summary: data.summary || null,
+      detail: 'SMS delivered via mNotify (' + getSenderId() + ').'
     });
   } catch (error) {
     outcome = 'error';
-    console.error('[api/send-sms] Failed to send Hubtel SMS:', error);
+    console.error('[api/send-sms] Failed to send mNotify SMS:', error);
     return Response.json(
-      { ok: false, error: 'SMS delivery failed. Verify HUBTEL_CLIENT_ID, HUBTEL_CLIENT_SECRET, and HUBTEL_SENDER_ID.' },
+      { ok: false, error: 'SMS delivery failed. Verify MNOTIFY_API_KEY and MNOTIFY_SENDER_ID.' },
       { status: 500 }
     );
   } finally {
-    metric('sms.sent', 1, { outcome, kind, provider: 'hubtel' });
-    metric('sms.duration_ms', performance.now() - startedAt, { outcome, kind, provider: 'hubtel' });
+    metric('sms.sent', 1, { outcome, kind, provider: 'mnotify' });
+    metric('sms.duration_ms', performance.now() - startedAt, { outcome, kind, provider: 'mnotify' });
   }
 }

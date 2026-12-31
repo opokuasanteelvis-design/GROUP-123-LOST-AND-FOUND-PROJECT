@@ -1267,7 +1267,7 @@
     if (smsApi && smsApi.probeServer && modeBadge) {
       smsApi.probeServer().then(function (live) {
         modeBadge.className = 'badge ' + (live ? 'badge-verified' : 'badge-pending');
-        modeBadge.textContent = live ? 'Hubtel Live' : 'Sandbox Preview';
+        modeBadge.textContent = live ? 'mNotify Live' : 'Sandbox Preview';
       });
     }
     if (smsApi && smsApi.getRecentLog && logBox) {
@@ -1277,7 +1277,7 @@
         logBox.innerHTML = '';
       } else {
         var latest = logs[0];
-        var tag = latest.mode === 'live' ? 'Delivered via Hubtel' : 'Sandbox Preview';
+        var tag = latest.mode === 'live' ? 'Delivered via mNotify' : 'Sandbox Preview';
         logBox.hidden = false;
         logBox.innerHTML =
           '<div class="row between gap-xs">' +
@@ -1341,7 +1341,7 @@
               '<button type="submit" class="btn btn-secondary btn-block">Save profile changes</button>' +
             '</form>' +
 
-            /* Nested under My Profile: Hubtel Claim & Pickup SMS Notifications */
+            /* Nested under My Profile: mNotify Claim & Pickup SMS Notifications */
             '<div class="settings-subsection" id="settings-sms-subsection" aria-labelledby="settings-sms-title">' +
               '<div class="row between gap-sm">' +
                 '<div class="row gap-xs">' +
@@ -1350,7 +1350,7 @@
                 '</div>' +
                 '<span class="badge badge-pending" id="settings-sms-mode-badge">Checking\u2026</span>' +
               '</div>' +
-              '<p class="body-sm muted">Sends a Hubtel text message when someone claims your posted item or when your claim is approved for campus desk pickup.</p>' +
+              '<p class="body-sm muted">Sends an mNotify text message when someone claims your posted item or when your claim is approved for campus desk pickup.</p>' +
               '<label class="check-row">' +
                 '<input type="checkbox" id="prof-sms-alerts-toggle" checked>' +
                 '<span class="body-sm">Receive SMS notifications on my saved phone number</span>' +
@@ -1628,11 +1628,11 @@
           testSmsBtn.innerHTML = prevHtml;
           refreshSmsDrawerStatus(wrap);
           if (!r || !r.ok) {
-            smsErrEl.querySelector('span:last-child').textContent = (r && r.error) || 'Could not send test SMS. Check HUBTEL_CLIENT_ID and HUBTEL_CLIENT_SECRET.';
+            smsErrEl.querySelector('span:last-child').textContent = (r && r.error) || 'Could not send test SMS. Check MNOTIFY_API_KEY.';
             smsErrEl.hidden = false;
             return;
           }
-          var via = r.mode === 'live' ? 'to your phone via Hubtel' : '(Sandbox Preview \u2014 add Hubtel keys for live carrier delivery)';
+          var via = r.mode === 'live' ? 'to your phone via mNotify' : '(Sandbox Preview \u2014 add MNOTIFY_API_KEY for live carrier delivery)';
           ui.toast('Test SMS sent ' + via, 'sms');
         });
       });

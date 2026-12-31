@@ -1,12 +1,12 @@
 /* ==========================================================
-   QuadFind SMS Notification Service (Hubtel SMS V1)
+   QuadFind SMS Notification Service (mNotify BMS API V2.0)
    - Exclusively for Claim & Pickup Approval notifications
      (Sign-up OTP remains Email-only via EmailJS)
    - Primary: Vercel Serverless Function (/api/send-sms) using
-     HUBTEL_CLIENT_ID, HUBTEL_CLIENT_SECRET, and
-     HUBTEL_SENDER_ID (<= 11 chars)
-   - Fallback: Sandbox Preview mode when Hubtel credentials
-     are not set yet, logging recent SMS alerts locally.
+     MNOTIFY_API_KEY and MNOTIFY_SENDER_ID (defaults to
+     pre-approved 'mNotify'; switch to 'QuadFind' once approved)
+   - Fallback: Sandbox Preview mode when MNOTIFY_API_KEY is not
+     set yet, logging recent SMS alerts locally.
    ========================================================== */
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
   var API_ROUTE = '/api/send-sms';
   var LOG_KEY = 'qf.v2.sms_log';
   var serverConfigured = false;
-  var senderId = 'QuadFind';
+  var senderId = 'mNotify';
   var probePromise = null;
 
   function normalizePhone(raw) {
@@ -23,11 +23,10 @@
     if (cleaned.charAt(0) === '+') cleaned = cleaned.slice(1);
     if (cleaned.slice(0, 2) === '00') cleaned = cleaned.slice(2);
 
-    if (/^0[235]\d{8}$/.test(cleaned)) {
-      cleaned = '233' + cleaned.slice(1);
-    } else if (/^[235]\d{8}$/.test(cleaned)) {
-      cleaned = '233' + cleaned;
-    }
+    if (/^2330[235]\d{8}$/.test(cleaned)) return '0' + cleaned.slice(4);
+    if (/^233[235]\d{8}$/.test(cleaned)) return '0' + cleaned.slice(3);
+    if (/^0[235]\d{8}$/.test(cleaned)) return cleaned;
+    if (/^[235]\d{8}$/.test(cleaned)) return '0' + cleaned;
 
     if (!/^[1-9]\d{9,14}$/.test(cleaned)) return '';
     return cleaned;
@@ -36,6 +35,9 @@
   function maskPhone(raw) {
     var norm = normalizePhone(raw);
     if (!norm) return String(raw || '');
+    if (norm.length === 10 && norm.charAt(0) === '0') {
+      return norm.slice(0, 3) + ' \u2022\u2022\u2022 \u2022' + norm.slice(-3);
+    }
     if (norm.length <= 6) return '+' + norm;
     return '+' + norm.slice(0, 3) + ' \u2022\u2022\u2022 \u2022\u2022\u2022 ' + norm.slice(-3);
   }
@@ -90,7 +92,7 @@
   function getStatus() {
     return {
       configured: serverConfigured,
-      provider: 'Hubtel SMS',
+      provider: 'mNotify SMS',
       sender: senderId
     };
   }
@@ -124,7 +126,7 @@
           recipient: norm,
           masked: sbEntry.to,
           message: msg,
-          detail: 'Hubtel credentials not configured yet; logged in Sandbox Preview.'
+          detail: 'MNOTIFY_API_KEY not configured yet; logged in Sandbox Preview.'
         };
       }
 
@@ -159,7 +161,7 @@
             recipient: norm,
             masked: entry.to,
             message: msg,
-            detail: data.detail || 'Sent via Hubtel SMS.'
+            detail: data.detail || 'Sent via mNotify SMS.'
           };
         });
       }).catch(function (err) {
@@ -225,14 +227,14 @@
   }
 
   /**
-   * Settings Test SMS helper: sends a real test message via Hubtel (or previews in Sandbox).
+   * Settings Test SMS helper: sends a real test message via mNotify (or previews in Sandbox).
    */
   function sendTestSms(phone, displayName) {
     var first = trimText(String(displayName || 'Student').split(' ')[0], 18) || 'Student';
     return sendSms({
       kind: 'test',
       to_phone: phone,
-      message: 'QuadFind: Hi ' + first + ', your Hubtel SMS notifications for campus item claims & pickup approvals are active!'
+      message: 'QuadFind: Hi ' + first + ', your mNotify SMS notifications for campus item claims & pickup approvals are active!'
     });
   }
 
