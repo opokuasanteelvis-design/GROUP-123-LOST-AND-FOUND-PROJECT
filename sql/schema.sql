@@ -15,6 +15,7 @@ create table if not exists public.qf_users (
   student_id_card text,
   department text default '',
   hall text default '',
+  sms_alerts boolean not null default true,
   created_at bigint not null
 );
 

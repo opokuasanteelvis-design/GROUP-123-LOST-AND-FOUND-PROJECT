@@ -1251,6 +1251,42 @@
       badgeEl.className = 'badge ' + (isVer ? 'badge-verified' : 'badge-warn');
       badgeEl.textContent = isVer ? 'Verified' : 'Unverified';
     }
+
+    var smsToggle = root.querySelector('#prof-sms-alerts-toggle');
+    if (smsToggle) smsToggle.checked = user.smsAlerts !== false;
+    var smsErr = root.querySelector('#prof-sms-error');
+    if (smsErr) smsErr.hidden = true;
+    refreshSmsDrawerStatus(root);
+  }
+
+  function refreshSmsDrawerStatus(root) {
+    if (!root) return;
+    var modeBadge = root.querySelector('#settings-sms-mode-badge');
+    var logBox = root.querySelector('#settings-sms-last-log');
+    var smsApi = window.QF && window.QF.sms;
+    if (smsApi && smsApi.probeServer && modeBadge) {
+      smsApi.probeServer().then(function (live) {
+        modeBadge.className = 'badge ' + (live ? 'badge-verified' : 'badge-pending');
+        modeBadge.textContent = live ? 'Arkesel Live' : 'Sandbox Preview';
+      });
+    }
+    if (smsApi && smsApi.getRecentLog && logBox) {
+      var logs = smsApi.getRecentLog();
+      if (!logs.length) {
+        logBox.hidden = true;
+        logBox.innerHTML = '';
+      } else {
+        var latest = logs[0];
+        var tag = latest.mode === 'live' ? 'Delivered via Arkesel' : (latest.mode === 'arkesel-sandbox' ? 'Arkesel Sandbox' : 'Sandbox Preview');
+        logBox.hidden = false;
+        logBox.innerHTML =
+          '<div class="row between gap-xs">' +
+            '<span class="mono-sm text-gold">' + ui.esc(tag) + ' \u00B7 ' + ui.esc(latest.to || '') + '</span>' +
+            '<span class="mono-sm muted">' + ui.esc(ui.relTime(latest.createdAt)) + '</span>' +
+          '</div>' +
+          '<p class="body-sm" style="margin-top:4px">' + ui.esc(latest.message || '') + '</p>';
+      }
+    }
   }
 
   function initProfileDrawer() {
@@ -1304,6 +1340,29 @@
               '<div class="form-error" id="prof-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
               '<button type="submit" class="btn btn-secondary btn-block">Save profile changes</button>' +
             '</form>' +
+
+            /* Nested under My Profile: Arkesel Claim & Pickup SMS Notifications */
+            '<div class="settings-subsection" id="settings-sms-subsection" aria-labelledby="settings-sms-title">' +
+              '<div class="row between gap-sm">' +
+                '<div class="row gap-xs">' +
+                  '<span class="material-symbols-outlined icon-18 text-primary" aria-hidden="true">sms</span>' +
+                  '<h4 id="settings-sms-title" class="title-lg">Claim &amp; Pickup SMS Alerts</h4>' +
+                '</div>' +
+                '<span class="badge badge-pending" id="settings-sms-mode-badge">Checking\u2026</span>' +
+              '</div>' +
+              '<p class="body-sm muted">Sends an Arkesel text message when someone claims your posted item or when your claim is approved for campus desk pickup.</p>' +
+              '<label class="check-row">' +
+                '<input type="checkbox" id="prof-sms-alerts-toggle" checked>' +
+                '<span class="body-sm">Receive SMS notifications on my saved phone number</span>' +
+              '</label>' +
+              '<div class="row wrap gap-sm">' +
+                '<button type="button" class="btn btn-secondary btn-sm" id="prof-send-test-sms">' +
+                  '<span class="material-symbols-outlined icon-16" aria-hidden="true">send_to_mobile</span>Send test SMS' +
+                '</button>' +
+              '</div>' +
+              '<div class="form-error" id="prof-sms-error" role="alert" hidden><span class="material-symbols-outlined" aria-hidden="true">error</span><span></span></div>' +
+              '<div class="otp-inbox-card" id="settings-sms-last-log" role="status" aria-live="polite" hidden></div>' +
+            '</div>' +
 
             /* Nested under My Profile: USTED Student Verification */
             '<div class="settings-subsection" id="settings-verify-subsection" aria-labelledby="settings-verify-title">' +
@@ -1528,6 +1587,59 @@
       ui.renderFooter();
       document.dispatchEvent(new CustomEvent('qf:authchange'));
       ui.toast('Profile settings saved.', 'check_circle');
+    });
+
+    /* Wire Claim & Pickup SMS Preferences + Test SMS button */
+    var smsToggleEl = wrap.querySelector('#prof-sms-alerts-toggle');
+    var testSmsBtn = wrap.querySelector('#prof-send-test-sms');
+    var smsErrEl = wrap.querySelector('#prof-sms-error');
+
+    if (smsToggleEl) {
+      smsToggleEl.addEventListener('change', function () {
+        var u = auth.current();
+        if (!u) return;
+        D.updateUser(u.email, { smsAlerts: !!smsToggleEl.checked });
+        ui.toast(smsToggleEl.checked ? 'Claim & pickup SMS alerts enabled.' : 'Claim & pickup SMS alerts muted.', 'sms');
+      });
+    }
+
+    if (testSmsBtn) {
+      testSmsBtn.addEventListener('click', function () {
+        var u = auth.current();
+        if (!u) return;
+        smsErrEl.hidden = true;
+        var typedPhone = (wrap.querySelector('#prof-phone-input').value || '').trim();
+        var targetPhone = typedPhone || u.phone || '';
+        if (!targetPhone || !auth.isValidPhone(targetPhone)) {
+          smsErrEl.querySelector('span:last-child').textContent = 'Enter a valid Ghana phone number above (e.g., 024 123 4567) first.';
+          smsErrEl.hidden = false;
+          wrap.querySelector('#prof-phone-input').focus();
+          return;
+        }
+        if (typedPhone && typedPhone !== u.phone) {
+          D.updateUser(u.email, { phone: typedPhone });
+        }
+        if (!window.QF || !QF.sms || !QF.sms.sendTestSms) return;
+        testSmsBtn.disabled = true;
+        var prevHtml = testSmsBtn.innerHTML;
+        testSmsBtn.textContent = 'Sending SMS\u2026';
+        QF.sms.sendTestSms(targetPhone, u.name).then(function (r) {
+          testSmsBtn.disabled = false;
+          testSmsBtn.innerHTML = prevHtml;
+          refreshSmsDrawerStatus(wrap);
+          if (!r || !r.ok) {
+            smsErrEl.querySelector('span:last-child').textContent = (r && r.error) || 'Could not send test SMS. Check ARKESEL_API_KEY.';
+            smsErrEl.hidden = false;
+            return;
+          }
+          var via = r.mode === 'live' ? 'to your phone via Arkesel' : '(Sandbox Preview \u2014 add ARKESEL_API_KEY for live carrier delivery)';
+          ui.toast('Test SMS sent ' + via, 'sms');
+        });
+      });
+    }
+
+    document.addEventListener('qf:smslog', function () {
+      if (profileDrawer && profileDrawer.isOpen()) refreshSmsDrawerStatus(wrap);
     });
   }
 

@@ -52,5 +52,10 @@ Assert-Test 'CLI-07' 'Smart Lost/Found matcher and pending claim counter exist i
 $hasShareAndBadge = ($ui -match 'getWhatsAppShareUrl') -and ($ui -match 'copyItemLink') -and ($ui -match 'nav-notif-badge')
 Assert-Test 'CLI-08' 'One-click share helpers and incoming claim notification badge exist in ui.js' $hasShareAndBadge 'js/ui.js'
 
+$smsClient = if (Test-Path (Join-Path $root 'js\sms-service.js')) { Get-Content (Join-Path $root 'js\sms-service.js') -Raw } else { '' }
+$smsApi = if (Test-Path (Join-Path $root 'api\send-sms.mjs')) { Get-Content (Join-Path $root 'api\send-sms.mjs') -Raw } else { '' }
+$hasArkeselSms = ($smsClient -match 'sendNewClaimAlert') -and ($smsClient -match 'sendClaimApprovedAlert') -and ($smsApi -match 'sms\.arkesel\.com/api/v2/sms/send')
+Assert-Test 'CLI-09' 'Arkesel claim and pickup SMS service and Vercel API route wired' $hasArkeselSms 'js/sms-service.js, api/send-sms.mjs'
+
 Write-Output ("`nSummary: {0} passed, {1} failed" -f $passed, $failed)
 if ($failed -gt 0) { exit 1 }

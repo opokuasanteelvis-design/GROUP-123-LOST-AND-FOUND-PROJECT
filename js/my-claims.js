@@ -61,11 +61,14 @@ QF.onReady(function () {
       var actions = cl.status === 'Pending'
         ? '<button type="button" class="btn btn-secondary btn-sm" data-cancel-claim="' + ui.esc(cl.id) + '">Withdraw</button>'
         : '';
+      var pickupNote = (cl.status === 'Approved' && cl.type !== 'lead')
+        ? '<p class="body-sm" style="margin-top:6px;color:var(--success);display:flex;align-items:center;gap:5px"><span class="material-symbols-outlined icon-16" aria-hidden="true">sms</span><span>Approved for pickup at <strong>' + ui.esc(item.building || item.location) + '</strong> \u2014 bring your USTED Student ID.</span></p>'
+        : '';
       return '<article class="list-row">' +
         '<div class="who">' + ui.miniMedia(item) +
           '<div><p class="title-lg">' + ui.esc(item.title) + '</p>' +
           '<p class="mono-sm muted">' + ui.esc(item.building) + ' \u00B7 ' + ui.esc(ui.relTime(cl.createdAt)) + '</p>' +
-          '<p class="body-md muted" style="margin-top:4px">' + ui.esc(kind) + ': \u201C' + ui.esc(cl.answer) + '\u201D</p></div></div>' +
+          '<p class="body-md muted" style="margin-top:4px">' + ui.esc(kind) + ': \u201C' + ui.esc(cl.answer) + '\u201D</p>' + pickupNote + '</div></div>' +
         '<div class="actions">' + claimStatusBadge(cl.status) + actions + '</div></article>';
     }).join('');
   }
@@ -81,8 +84,11 @@ QF.onReady(function () {
       var received = allClaims.filter(function (c) { return c.itemId === it.id; });
       var recvHtml = received.length
         ? '<div class="stack gap-xs" style="margin-top:10px">' + received.map(function (c) {
+            var claimantUser = D.findUser(c.email);
+            var hasSms = !!(claimantUser && claimantUser.phone && claimantUser.smsAlerts !== false);
+            var approveLabel = hasSms ? 'Approve &amp; send pickup SMS' : 'Approve &amp; mark returned';
             var approveBtn = (c.status === 'Pending' && it.status !== 'Returned')
-              ? ' <button type="button" class="btn-link small" data-approve="' + ui.esc(c.id) + '">Approve &amp; mark returned</button>'
+              ? ' <button type="button" class="btn-link small" data-approve="' + ui.esc(c.id) + '">' + approveLabel + '</button>'
               : '';
             return '<p class="body-sm muted"><strong style="color:var(--on-surface)">' + ui.esc(c.claimantName || c.email) + '</strong> (' + ui.esc(c.email) + '): \u201C' + ui.esc(c.answer) + '\u201D \u00B7 <span>' + ui.esc(c.status) + '</span>' + approveBtn + '</p>';
           }).join('') + '</div>'
@@ -114,9 +120,19 @@ QF.onReady(function () {
     if ((t = e.target.closest('[data-approve]'))) {
       var claim = D.getAllClaims().filter(function (c) { return c.id === t.getAttribute('data-approve'); })[0];
       if (claim) {
+        var approvedItem = D.getItem(claim.itemId);
+        var claimant = D.findUser(claim.email);
         D.updateClaim(claim.id, { status: 'Approved' });
         D.updateItem(claim.itemId, { status: 'Returned' });
         ui.toast('Claim approved and item marked returned.', 'verified');
+        if (claimant && claimant.phone && claimant.smsAlerts !== false && approvedItem && QF.sms && QF.sms.sendClaimApprovedAlert) {
+          QF.sms.sendClaimApprovedAlert(claimant, approvedItem, claim.type).then(function (r) {
+            if (r && r.ok) {
+              var via = r.mode === 'live' ? 'Pickup SMS sent via Arkesel' : 'Pickup SMS logged (Sandbox)';
+              ui.toast(via + ' to ' + (claimant.name || claimant.email) + '.', 'sms');
+            }
+          });
+        }
       }
     } else if ((t = e.target.closest('[data-cancel-claim]'))) {
       D.deleteClaim(t.getAttribute('data-cancel-claim'));

@@ -28,6 +28,7 @@ async function ensureSchema(sql) {
       student_id_card TEXT,
       department TEXT DEFAULT '',
       hall TEXT DEFAULT '',
+      sms_alerts BOOLEAN NOT NULL DEFAULT TRUE,
       created_at BIGINT NOT NULL
     )
   `;
@@ -37,6 +38,7 @@ async function ensureSchema(sql) {
   await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS student_id_card TEXT`;
   await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS department TEXT DEFAULT ''`;
   await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS hall TEXT DEFAULT ''`;
+  await sql`ALTER TABLE qf_users ADD COLUMN IF NOT EXISTS sms_alerts BOOLEAN NOT NULL DEFAULT TRUE`;
   await sql`
     CREATE TABLE IF NOT EXISTS qf_items (
       id TEXT PRIMARY KEY,
@@ -102,6 +104,7 @@ function mapUser(u) {
     studentIdCard: u.student_id_card || null,
     department: u.department || '',
     hall: u.hall || '',
+    smsAlerts: u.sms_alerts !== false,
     createdAt: Number(u.created_at)
   };
 }
@@ -188,11 +191,12 @@ export async function POST(request) {
         return Response.json({ ok: false, error: 'Missing user fields.' }, { status: 400 });
       }
       await sql`
-        INSERT INTO qf_users (email, name, phone, pw, avatar, verified, student_verified, student_id, student_id_card, department, hall, created_at)
+        INSERT INTO qf_users (email, name, phone, pw, avatar, verified, student_verified, student_id, student_id_card, department, hall, sms_alerts, created_at)
         VALUES (
           ${email}, ${String(u.name)}, ${String(u.phone || '')}, ${String(u.pw)}, ${u.avatar || null},
           ${Boolean(u.verified !== false)}, ${Boolean(u.studentVerified)},
           ${String(u.studentId || '')}, ${u.studentIdCard || null}, ${String(u.department || '')}, ${String(u.hall || '')},
+          ${Boolean(u.smsAlerts !== false)},
           ${Number(u.createdAt || Date.now())}
         )
         ON CONFLICT (email) DO UPDATE SET
@@ -226,10 +230,12 @@ export async function POST(request) {
         const nextCard = patch.studentIdCard !== undefined ? (patch.studentIdCard || null) : (cur.student_id_card || null);
         const nextDept = patch.department !== undefined ? String(patch.department || '') : (cur.department || '');
         const nextHall = patch.hall !== undefined ? String(patch.hall || '') : (cur.hall || '');
+        const nextSms = patch.smsAlerts !== undefined ? Boolean(patch.smsAlerts) : (cur.sms_alerts !== false);
         await sql`
           UPDATE qf_users
           SET name = ${nextName}, phone = ${nextPhone}, avatar = ${nextAvatar}, student_verified = ${nextSv},
-              student_id = ${nextSid}, student_id_card = ${nextCard}, department = ${nextDept}, hall = ${nextHall}
+              student_id = ${nextSid}, student_id_card = ${nextCard}, department = ${nextDept}, hall = ${nextHall},
+              sms_alerts = ${nextSms}
           WHERE email = ${email}
         `;
       }

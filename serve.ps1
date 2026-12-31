@@ -9,6 +9,34 @@ $mime = @{
   '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.svg' = 'image/svg+xml'; '.ico' = 'image/x-icon'
 }
 
+function Get-LocalEnvMap {
+  $map = @{}
+  $envFile = Join-Path $root '.env.local'
+  if (Test-Path $envFile) {
+    foreach ($line in (Get-Content $envFile)) {
+      $trim = $line.Trim()
+      if ($trim -and -not $trim.StartsWith('#') -and $trim.Contains('=')) {
+        $idx = $trim.IndexOf('=')
+        $k = $trim.Substring(0, $idx).Trim()
+        $v = $trim.Substring($idx + 1).Trim().Trim('"').Trim("'")
+        $map[$k] = $v
+      }
+    }
+  }
+  return $map
+}
+
+function Normalize-GhanaPhone([string]$raw) {
+  if (-not $raw) { return '' }
+  $c = ($raw.Trim() -replace '[\s\-\(\)\.]', '')
+  if ($c.StartsWith('+')) { $c = $c.Substring(1) }
+  if ($c.StartsWith('00')) { $c = $c.Substring(2) }
+  if ($c -match '^0[235]\d{8}$') { $c = '233' + $c.Substring(1) }
+  elseif ($c -match '^[235]\d{8}$') { $c = '233' + $c }
+  if ($c -notmatch '^[1-9]\d{9,14}$') { return '' }
+  return $c
+}
+
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 $listener.Start()
@@ -47,6 +75,71 @@ try {
         $ctx.Response.StatusCode = 502
         $ctx.Response.ContentType = 'application/json; charset=utf-8'
         $bytes = [Text.Encoding]::UTF8.GetBytes('{"ok":false,"connected":false}')
+      }
+      try {
+        $ctx.Response.Headers.Add('Cache-Control', 'no-store')
+        $ctx.Response.ContentLength64 = $bytes.Length
+        $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+        $ctx.Response.OutputStream.Close()
+      } catch { }
+      continue
+    }
+
+    if ($rawPath -eq 'api/send-email' -and $ctx.Request.HttpMethod -eq 'GET') {
+      $ctx.Response.StatusCode = 200
+      $ctx.Response.ContentType = 'application/json; charset=utf-8'
+      $bytes = [Text.Encoding]::UTF8.GetBytes('{"configured":false}')
+      try {
+        $ctx.Response.Headers.Add('Cache-Control', 'no-store')
+        $ctx.Response.ContentLength64 = $bytes.Length
+        $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+        $ctx.Response.OutputStream.Close()
+      } catch { }
+      continue
+    }
+
+    if ($rawPath -eq 'api/send-sms') {
+      $envMap = Get-LocalEnvMap
+      $apiKey = if ($env:ARKESEL_API_KEY) { $env:ARKESEL_API_KEY.Trim() } elseif ($envMap['ARKESEL_API_KEY']) { $envMap['ARKESEL_API_KEY'].Trim() } else { '' }
+      $senderId = if ($env:ARKESEL_SENDER_ID) { $env:ARKESEL_SENDER_ID.Trim() } elseif ($envMap['ARKESEL_SENDER_ID']) { $envMap['ARKESEL_SENDER_ID'].Trim() } else { 'QuadFind' }
+      if (-not $senderId) { $senderId = 'QuadFind' }
+      if ($senderId.Length -gt 11) { $senderId = $senderId.Substring(0, 11) }
+      $sandboxFlag = ($env:ARKESEL_SANDBOX -eq 'true') -or ($envMap['ARKESEL_SANDBOX'] -eq 'true')
+
+      if ($ctx.Request.HttpMethod -eq 'GET') {
+        $ctx.Response.StatusCode = 200
+        $ctx.Response.ContentType = 'application/json; charset=utf-8'
+        $respObj = @{ configured = [bool]$apiKey; provider = 'arkesel'; sender = $senderId; sandbox = [bool]$sandboxFlag } | ConvertTo-Json -Compress
+        $bytes = [Text.Encoding]::UTF8.GetBytes($respObj)
+      } elseif ($ctx.Request.HttpMethod -eq 'POST') {
+        $reader = New-Object IO.StreamReader($ctx.Request.InputStream, $ctx.Request.ContentEncoding)
+        $bodyJson = $reader.ReadToEnd() | ConvertFrom-Json
+        if (-not $apiKey) {
+          $ctx.Response.StatusCode = 503
+          $respObj = @{ ok = $false; configured = $false; error = 'ARKESEL_API_KEY is not configured in .env.local yet.' } | ConvertTo-Json -Compress
+        } else {
+          $recip = Normalize-GhanaPhone ([string]$bodyJson.to_phone)
+          $msg = ([string]$bodyJson.message).Trim()
+          if (-not $recip -or -not $msg) {
+            $ctx.Response.StatusCode = 400
+            $respObj = @{ ok = $false; error = 'Invalid Ghana/international phone number or empty SMS message.' } | ConvertTo-Json -Compress
+          } else {
+            try {
+              [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+              $payloadObj = @{ sender = $senderId; message = $msg; recipients = @($recip) }
+              if ($sandboxFlag) { $payloadObj['sandbox'] = $true }
+              $arkRes = Invoke-RestMethod -Uri 'https://sms.arkesel.com/api/v2/sms/send' -Method Post -Headers @{ 'api-key' = $apiKey; 'Content-Type' = 'application/json' } -Body ([Text.Encoding]::UTF8.GetBytes(($payloadObj | ConvertTo-Json -Compress)))
+              $ctx.Response.StatusCode = 200
+              $modeVal = if ($sandboxFlag) { 'arkesel-sandbox' } else { 'live' }
+              $respObj = @{ ok = $true; mode = $modeVal; provider = 'arkesel'; recipient = $recip; detail = "SMS delivered via Arkesel ($senderId)." } | ConvertTo-Json -Compress
+            } catch {
+              $ctx.Response.StatusCode = 502
+              $respObj = @{ ok = $false; mode = 'live'; error = ('Arkesel error: ' + $_.Exception.Message) } | ConvertTo-Json -Compress
+            }
+          }
+        }
+        $ctx.Response.ContentType = 'application/json; charset=utf-8'
+        $bytes = [Text.Encoding]::UTF8.GetBytes($respObj)
       }
       try {
         $ctx.Response.Headers.Add('Cache-Control', 'no-store')

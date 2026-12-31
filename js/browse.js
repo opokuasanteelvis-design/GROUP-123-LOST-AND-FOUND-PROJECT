@@ -272,9 +272,18 @@ QF.onReady(function () {
       if (QF.email && QF.email.sendClaimNotification && item.reporter) {
         QF.email.sendClaimNotification(item.reporter, item.title, item.id, user.name, answer);
       }
+      var poster = item.reporter ? D.findUser(item.reporter) : null;
+      if (poster && poster.phone && poster.smsAlerts !== false && QF.sms && QF.sms.sendNewClaimAlert) {
+        QF.sms.sendNewClaimAlert(poster, item, user.name, answer, isLead).then(function (r) {
+          if (r && r.ok) {
+            var via = r.mode === 'live' ? 'SMS alert sent' : 'SMS alert logged (Sandbox)';
+            ui.toast((isLead ? 'Owner notified' : 'Claim submitted') + ' \u00B7 ' + via + '.', 'sms');
+          }
+        });
+      }
       showFeedback(isLead
-        ? 'Message sent! The owner will see where to collect it.'
-        : 'Claim submitted! Once approved, collect your item at the listed pickup desk.');
+        ? 'Message sent! The owner has been notified on QuadFind (and via SMS if enabled).'
+        : 'Claim submitted! The finder has been alerted via SMS; once approved, you will receive a pickup SMS.');
       ui.toast(isLead ? 'Owner notified.' : 'Claim submitted.', 'check_circle');
     }, 'Verify as a student in Settings before claiming this item.');
   });

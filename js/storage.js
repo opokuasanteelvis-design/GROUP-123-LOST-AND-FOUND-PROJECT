@@ -229,6 +229,7 @@
               studentIdCard: u.student_id_card || null,
               department: u.department || '',
               hall: u.hall || '',
+              smsAlerts: u.sms_alerts !== false,
               createdAt: Number(u.created_at)
             };
           }));
@@ -371,6 +372,7 @@
       studentIdCard: null,
       department: '',
       hall: '',
+      smsAlerts: true,
       createdAt: Date.now()
     };
     users.push(user);
@@ -408,6 +410,7 @@
         if (patch.studentIdCard !== undefined) sbPatch.student_id_card = patch.studentIdCard;
         if (patch.department !== undefined) sbPatch.department = patch.department;
         if (patch.hall !== undefined) sbPatch.hall = patch.hall;
+        if (patch.smsAlerts !== undefined) sbPatch.sms_alerts = !!patch.smsAlerts;
         sbFetch('qf_users?email=eq.' + encodeURIComponent(e), { method: 'PATCH', prefer: 'return=minimal', body: sbPatch });
         var sess = getSession();
         if (sess && sess.email === e) {
@@ -433,7 +436,8 @@
         studentId: u.studentId || '',
         studentIdCard: u.studentIdCard || null,
         department: u.department || '',
-        hall: u.hall || ''
+        hall: u.hall || '',
+        smsAlerts: u.smsAlerts !== false
       };
     }
     return s;
@@ -449,7 +453,8 @@
       studentId: user.studentId || '',
       studentIdCard: user.studentIdCard || null,
       department: user.department || '',
-      hall: user.hall || ''
+      hall: user.hall || '',
+      smsAlerts: user.smsAlerts !== false
     });
   }
   function clearSession() { try { localStorage.removeItem(KEYS.session); } catch (e) { /* ignore */ } }
