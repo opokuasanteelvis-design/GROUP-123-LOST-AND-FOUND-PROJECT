@@ -1,11 +1,12 @@
 /* ==========================================================
-   QuadFind SMS Notification Service (Arkesel SMS V2)
+   QuadFind SMS Notification Service (Hubtel SMS V1)
    - Exclusively for Claim & Pickup Approval notifications
      (Sign-up OTP remains Email-only via EmailJS)
    - Primary: Vercel Serverless Function (/api/send-sms) using
-     ARKESEL_API_KEY and ARKESEL_SENDER_ID (<= 11 chars)
-   - Fallback: Sandbox Preview mode when ARKESEL_API_KEY is not
-     set yet, logging recent SMS alerts locally for inspection.
+     HUBTEL_CLIENT_ID, HUBTEL_CLIENT_SECRET, and
+     HUBTEL_SENDER_ID (<= 11 chars)
+   - Fallback: Sandbox Preview mode when Hubtel credentials
+     are not set yet, logging recent SMS alerts locally.
    ========================================================== */
 (function () {
   'use strict';
@@ -89,7 +90,7 @@
   function getStatus() {
     return {
       configured: serverConfigured,
-      provider: 'Arkesel SMS',
+      provider: 'Hubtel SMS',
       sender: senderId
     };
   }
@@ -123,7 +124,7 @@
           recipient: norm,
           masked: sbEntry.to,
           message: msg,
-          detail: 'ARKESEL_API_KEY not configured yet; logged in Sandbox Preview.'
+          detail: 'Hubtel credentials not configured yet; logged in Sandbox Preview.'
         };
       }
 
@@ -158,7 +159,7 @@
             recipient: norm,
             masked: entry.to,
             message: msg,
-            detail: data.detail || 'Sent via Arkesel SMS.'
+            detail: data.detail || 'Sent via Hubtel SMS.'
           };
         });
       }).catch(function (err) {
@@ -224,14 +225,14 @@
   }
 
   /**
-   * Settings Test SMS helper: sends a real test message via Arkesel (or previews in Sandbox).
+   * Settings Test SMS helper: sends a real test message via Hubtel (or previews in Sandbox).
    */
   function sendTestSms(phone, displayName) {
     var first = trimText(String(displayName || 'Student').split(' ')[0], 18) || 'Student';
     return sendSms({
       kind: 'test',
       to_phone: phone,
-      message: 'QuadFind: Hi ' + first + ', your Arkesel SMS notifications for campus item claims & pickup approvals are active!'
+      message: 'QuadFind: Hi ' + first + ', your Hubtel SMS notifications for campus item claims & pickup approvals are active!'
     });
   }
 

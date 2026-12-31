@@ -100,23 +100,24 @@ try {
 
     if ($rawPath -eq 'api/send-sms') {
       $envMap = Get-LocalEnvMap
-      $apiKey = if ($env:ARKESEL_API_KEY) { $env:ARKESEL_API_KEY.Trim() } elseif ($envMap['ARKESEL_API_KEY']) { $envMap['ARKESEL_API_KEY'].Trim() } else { '' }
-      $senderId = if ($env:ARKESEL_SENDER_ID) { $env:ARKESEL_SENDER_ID.Trim() } elseif ($envMap['ARKESEL_SENDER_ID']) { $envMap['ARKESEL_SENDER_ID'].Trim() } else { 'QuadFind' }
+      $clientId = if ($env:HUBTEL_CLIENT_ID) { $env:HUBTEL_CLIENT_ID.Trim() } elseif ($envMap['HUBTEL_CLIENT_ID']) { $envMap['HUBTEL_CLIENT_ID'].Trim() } else { '' }
+      $clientSecret = if ($env:HUBTEL_CLIENT_SECRET) { $env:HUBTEL_CLIENT_SECRET.Trim() } elseif ($envMap['HUBTEL_CLIENT_SECRET']) { $envMap['HUBTEL_CLIENT_SECRET'].Trim() } else { '' }
+      $senderId = if ($env:HUBTEL_SENDER_ID) { $env:HUBTEL_SENDER_ID.Trim() } elseif ($envMap['HUBTEL_SENDER_ID']) { $envMap['HUBTEL_SENDER_ID'].Trim() } else { 'QuadFind' }
       if (-not $senderId) { $senderId = 'QuadFind' }
       if ($senderId.Length -gt 11) { $senderId = $senderId.Substring(0, 11) }
-      $sandboxFlag = ($env:ARKESEL_SANDBOX -eq 'true') -or ($envMap['ARKESEL_SANDBOX'] -eq 'true')
+      $hasCreds = [bool]($clientId -and $clientSecret)
 
       if ($ctx.Request.HttpMethod -eq 'GET') {
         $ctx.Response.StatusCode = 200
         $ctx.Response.ContentType = 'application/json; charset=utf-8'
-        $respObj = @{ configured = [bool]$apiKey; provider = 'arkesel'; sender = $senderId; sandbox = [bool]$sandboxFlag } | ConvertTo-Json -Compress
+        $respObj = @{ configured = $hasCreds; provider = 'hubtel'; sender = $senderId } | ConvertTo-Json -Compress
         $bytes = [Text.Encoding]::UTF8.GetBytes($respObj)
       } elseif ($ctx.Request.HttpMethod -eq 'POST') {
         $reader = New-Object IO.StreamReader($ctx.Request.InputStream, $ctx.Request.ContentEncoding)
         $bodyJson = $reader.ReadToEnd() | ConvertFrom-Json
-        if (-not $apiKey) {
+        if (-not $hasCreds) {
           $ctx.Response.StatusCode = 503
-          $respObj = @{ ok = $false; configured = $false; error = 'ARKESEL_API_KEY is not configured in .env.local yet.' } | ConvertTo-Json -Compress
+          $respObj = @{ ok = $false; configured = $false; error = 'HUBTEL_CLIENT_ID and HUBTEL_CLIENT_SECRET are not configured in .env.local yet.' } | ConvertTo-Json -Compress
         } else {
           $recip = Normalize-GhanaPhone ([string]$bodyJson.to_phone)
           $msg = ([string]$bodyJson.message).Trim()
@@ -126,15 +127,20 @@ try {
           } else {
             try {
               [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-              $payloadObj = @{ sender = $senderId; message = $msg; recipients = @($recip) }
-              if ($sandboxFlag) { $payloadObj['sandbox'] = $true }
-              $arkRes = Invoke-RestMethod -Uri 'https://sms.arkesel.com/api/v2/sms/send' -Method Post -Headers @{ 'api-key' = $apiKey; 'Content-Type' = 'application/json' } -Body ([Text.Encoding]::UTF8.GetBytes(($payloadObj | ConvertTo-Json -Compress)))
-              $ctx.Response.StatusCode = 200
-              $modeVal = if ($sandboxFlag) { 'arkesel-sandbox' } else { 'live' }
-              $respObj = @{ ok = $true; mode = $modeVal; provider = 'arkesel'; recipient = $recip; detail = "SMS delivered via Arkesel ($senderId)." } | ConvertTo-Json -Compress
+              $basicToken = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${clientId}:${clientSecret}"))
+              $payloadObj = @{ From = $senderId; To = $recip; Content = $msg }
+              $hubRes = Invoke-RestMethod -Uri 'https://smsc.hubtel.com/v1/messages/send' -Method Post -Headers @{ 'Authorization' = "Basic $basicToken"; 'Content-Type' = 'application/json'; 'Accept' = 'application/json' } -Body ([Text.Encoding]::UTF8.GetBytes(($payloadObj | ConvertTo-Json -Compress)))
+              if ($null -ne $hubRes.status -and [int]$hubRes.status -ne 0) {
+                $ctx.Response.StatusCode = 502
+                $desc = if ($hubRes.statusDescription) { $hubRes.statusDescription } else { "status $($hubRes.status)" }
+                $respObj = @{ ok = $false; mode = 'live'; error = "Hubtel error: $desc" } | ConvertTo-Json -Compress
+              } else {
+                $ctx.Response.StatusCode = 200
+                $respObj = @{ ok = $true; mode = 'live'; provider = 'hubtel'; recipient = $recip; detail = "SMS delivered via Hubtel ($senderId)." } | ConvertTo-Json -Compress
+              }
             } catch {
               $ctx.Response.StatusCode = 502
-              $respObj = @{ ok = $false; mode = 'live'; error = ('Arkesel error: ' + $_.Exception.Message) } | ConvertTo-Json -Compress
+              $respObj = @{ ok = $false; mode = 'live'; error = ('Hubtel error: ' + $_.Exception.Message) } | ConvertTo-Json -Compress
             }
           }
         }

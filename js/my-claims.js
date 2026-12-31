@@ -128,7 +128,7 @@ QF.onReady(function () {
         if (claimant && claimant.phone && claimant.smsAlerts !== false && approvedItem && QF.sms && QF.sms.sendClaimApprovedAlert) {
           QF.sms.sendClaimApprovedAlert(claimant, approvedItem, claim.type).then(function (r) {
             if (r && r.ok) {
-              var via = r.mode === 'live' ? 'Pickup SMS sent via Arkesel' : 'Pickup SMS logged (Sandbox)';
+              var via = r.mode === 'live' ? 'Pickup SMS sent via Hubtel' : 'Pickup SMS logged (Sandbox)';
               ui.toast(via + ' to ' + (claimant.name || claimant.email) + '.', 'sms');
             }
           });
